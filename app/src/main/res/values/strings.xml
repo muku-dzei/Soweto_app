@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">Soweto Marketplace</string>
+    <string name="app_name">Market Connect</string>
+    <string name="market_connect_setup_ok">Market Connect — setup OK</string>
 </resources>

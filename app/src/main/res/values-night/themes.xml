@@ -1,7 +1,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.SowetoMarketplace" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Theme.MarketConnect" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/blue_400</item>
+        <item name="colorOnPrimary">@color/blue_900</item>
+        <item name="colorPrimaryContainer">@color/blue_800</item>
+        <item name="colorOnPrimaryContainer">@color/blue_100</item>
+        <item name="colorSurface">#0F1729</item>
+        <item name="colorOnSurface">#E6EDF7</item>
+        <item name="android:colorBackground">#0B1220</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>
 </resources>
