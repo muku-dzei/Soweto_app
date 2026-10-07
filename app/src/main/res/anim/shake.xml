@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shake.xml -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/linear"
+    android:shareInterpolator="true"
+    android:fillAfter="true">
+
+    <!-- Decaying horizontal shake motion -->
+    <translate
+        android:fromXDelta="0dp"
+        android:toXDelta="-8dp"
+        android:duration="40" />
+
+    <translate
+        android:fromXDelta="-8dp"
+        android:toXDelta="8dp"
+        android:duration="50"
+        android:startOffset="40" />
+
+    <translate
+        android:fromXDelta="8dp"
+        android:toXDelta="-6dp"
+        android:duration="50"
+        android:startOffset="90" />
+
+    <translate
+        android:fromXDelta="-6dp"
+        android:toXDelta="6dp"
+        android:duration="50"
+        android:startOffset="140" />
+
+    <translate
+        android:fromXDelta="6dp"
+        android:toXDelta="-3dp"
+        android:duration="50"
+        android:startOffset="190" />
+
+    <translate
+        android:fromXDelta="-3dp"
+        android:toXDelta="0dp"
+        android:duration="40"
+        android:startOffset="240" />
+</set>
