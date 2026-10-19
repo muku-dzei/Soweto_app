@@ -5,7 +5,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 
@@ -32,8 +34,12 @@ public class AiLabelView extends View {
         bg.setColor(ContextCompat.getColor(getContext(), R.color.blue_100));
         glow.setColor(ContextCompat.getColor(getContext(), R.color.blue_400));
         fg.setColor(ContextCompat.getColor(getContext(), R.color.blue_800));
-        fg.setTextSize(11f * getResources().getDisplayMetrics().scaledDensity);
-        fg.setFakeBoldText(true);
+        fg.setTextSize(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                11f,
+                getResources().getDisplayMetrics()
+        ));
+        fg.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         fg.setTextAlign(Paint.Align.CENTER);
         setLayerType(LAYER_TYPE_SOFTWARE, null);
 
