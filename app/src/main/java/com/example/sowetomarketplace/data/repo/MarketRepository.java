@@ -16,17 +16,66 @@ public class MarketRepository {
         return INSTANCE;
     }
 
-    private MarketRepository() {}
+    private final List<Product> inMemoryFeed = new ArrayList<>();
+    private final MutableLiveData<List<Product>> feedLiveData = new MutableLiveData<>();
+
+    private MarketRepository() {
+        inMemoryFeed.addAll(sampleFeed());
+        feedLiveData.setValue(new ArrayList<>(inMemoryFeed));
+    }
 
     public LiveData<List<Product>> feed() {
-        MutableLiveData<List<Product>> live = new MutableLiveData<>();
-        live.setValue(sampleFeed());
-        return live;
+        return feedLiveData;
+    }
+
+    public void addProduct(Product product) {
+        if (product != null) {
+            inMemoryFeed.add(0, product);
+            feedLiveData.setValue(new ArrayList<>(inMemoryFeed));
+        }
     }
 
     public LiveData<List<Product>> discover() {
         MutableLiveData<List<Product>> live = new MutableLiveData<>();
         live.setValue(sampleDiscover());
+        return live;
+    }
+
+    /**
+     * Executes FR4 Natural Language Search powered by MarketConnectAiService.
+     */
+    public LiveData<List<Product>> searchNaturalLanguage(String query) {
+        MutableLiveData<List<Product>> live = new MutableLiveData<>();
+        com.example.sowetomarketplace.data.ai.MarketConnectAiService.getInstance()
+                .service()
+                .parseSearchAsync(query, new com.example.sowetomarketplace.data.ai.MarketConnectAiService.AiCallback<>() {
+                    @Override
+                    public void onSuccess(com.example.sowetomarketplace.data.ai.MarketConnectAiService.SearchQuery parsed) {
+                        List<Product> all = sampleDiscover();
+                        List<Product> filtered = new ArrayList<>();
+                        for (Product p : all) {
+                            boolean match = true;
+                            if (parsed.maxPrice != null && p.price > parsed.maxPrice.doubleValue()) {
+                                match = false;
+                            }
+                            if (parsed.minPrice != null && p.price < parsed.minPrice.doubleValue()) {
+                                match = false;
+                            }
+                            if (parsed.category != com.example.sowetomarketplace.data.ai.MarketConnectAiService.ProductCategory.UNKNOWN) {
+                                if (p.category == null || !p.category.toLowerCase().contains(parsed.category.label().toLowerCase())) {
+                                    match = false;
+                                }
+                            }
+                            if (match) filtered.add(p);
+                        }
+                        live.setValue(filtered);
+                    }
+
+                    @Override
+                    public void onError(com.example.sowetomarketplace.data.ai.MarketConnectAiService.AIError error) {
+                        live.setValue(sampleFeed());
+                    }
+                });
         return live;
     }
 
