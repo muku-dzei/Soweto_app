@@ -11,9 +11,24 @@ import com.example.sowetomarketplace.data.local.ProductEntity;
 import com.example.sowetomarketplace.data.model.Product;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class MarketRepository {
+
+    public static class SellerReview {
+        public final String reviewerName;
+        public final String comment;
+        public final float rating;
+        public final String date;
+
+        public SellerReview(String reviewerName, String comment, float rating, String date) {
+            this.reviewerName = reviewerName;
+            this.comment = comment;
+            this.rating = rating;
+            this.date = date;
+        }
+    }
 
     private static MarketRepository INSTANCE;
     private static Context appContext;
