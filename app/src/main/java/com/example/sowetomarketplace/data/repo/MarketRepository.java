@@ -85,4 +85,8 @@ public class MarketRepository {
             return list;
         });
     }
+
+    private List<Product> sampleDiscover() {
+        return sampleFeed();
+    }
 }

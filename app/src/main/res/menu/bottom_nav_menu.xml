@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/tab_feed"     android:icon="@drawable/ic_home"    android:title="Home" />
-    <item android:id="@+id/tab_discover" android:icon="@drawable/ic_search"  android:title="Discover" />
-    <item android:id="@+id/tab_cart"     android:icon="@drawable/ic_cart"    android:title="Cart" />
+    <item android:id="@+id/tab_trends"   android:icon="@drawable/ic_fire"    android:title="Trends" />
     <item android:id="@+id/tab_sell"     android:icon="@drawable/ic_add"     android:title="Sell" />
     <item android:id="@+id/tab_ask"      android:icon="@drawable/ic_spark"   android:title="Ask AI" />
+    <item android:id="@+id/tab_profile"  android:icon="@drawable/ic_person"  android:title="Profile" />
 </menu>
