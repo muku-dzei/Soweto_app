@@ -1,0 +1,28 @@
+package com.example.sowetomarketplace.data.local;
+
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+
+import java.util.List;
+
+@Dao
+public interface ProductDao {
+
+    @Query("SELECT * FROM products")
+    LiveData<List<ProductEntity>> getAllProducts();
+
+    @Query("SELECT * FROM products")
+    List<ProductEntity> getAllProductsSync();
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insertAll(List<ProductEntity> products);
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insert(ProductEntity product);
+
+    @Query("SELECT COUNT(*) FROM products")
+    int getCount();
+}

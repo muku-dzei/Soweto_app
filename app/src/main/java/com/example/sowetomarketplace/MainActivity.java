@@ -27,6 +27,7 @@ import coil.request.ImageRequest;
 
 import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
+import com.example.sowetomarketplace.ui.AddProductDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.ArrayList;
@@ -53,6 +54,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        MarketRepository.init(getApplicationContext());
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -84,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == R.id.tab_sell) {
-                Toast.makeText(this, "Listing flow coming soon", Toast.LENGTH_SHORT).show();
+                new AddProductDialog().show(getSupportFragmentManager(), "AddProductDialog");
                 return true;
             }
             if (id == R.id.tab_ask) {
@@ -92,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == R.id.tab_profile) {
-                Toast.makeText(this, "Profile is under construction", Toast.LENGTH_SHORT).show();
+                startActivity(new android.content.Intent(this, ProfileActivity.class));
                 return true;
             }
             return false;
