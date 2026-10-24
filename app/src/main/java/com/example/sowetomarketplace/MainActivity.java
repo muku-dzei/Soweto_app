@@ -82,18 +82,30 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         findViewById(R.id.category_all).setOnClickListener(v -> setCategory("All"));
-        findViewById(R.id.category_home).setOnClickListener(v -> setCategory("Home"));
-        findViewById(R.id.category_fashion).setOnClickListener(v -> setCategory("Fashion"));
-        findViewById(R.id.category_food).setOnClickListener(v -> setCategory("Food"));
+        findViewById(R.id.category_new_in).setOnClickListener(v -> setCategory("NEW IN"));
+        findViewById(R.id.category_sale).setOnClickListener(v -> setCategory("SALE"));
+        findViewById(R.id.category_clothing).setOnClickListener(v -> setCategory("CLOTHING"));
+        findViewById(R.id.category_jewelry).setOnClickListener(v -> setCategory("JEWELRY"));
+
+        com.google.android.material.textfield.TextInputEditText etSearchBox = findViewById(R.id.etSearchBox);
+        if (etSearchBox != null) {
+            etSearchBox.addTextChangedListener(new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    filterProductsByQuery(s != null ? s.toString() : "");
+                }
+
+                @Override
+                public void afterTextChanged(android.text.Editable s) {}
+            });
+        }
 
         ImageView profileAvatar = findViewById(R.id.imgProfileAvatar);
         if (profileAvatar != null) {
-            profileAvatar.setOnClickListener(v -> openLoginActivity());
-        }
-
-        View btnHeaderCart = findViewById(R.id.btnHeaderCart);
-        if (btnHeaderCart != null) {
-            btnHeaderCart.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
+            profileAvatar.setOnClickListener(v -> showProfileDialog());
         }
 
         View fabCart = findViewById(R.id.fabCart);
@@ -107,7 +119,6 @@ public class MainActivity extends AppCompatActivity {
             btnBottomCartBar.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
         }
 
-        TextView tvCartBadge = findViewById(R.id.tvCartBadge);
         TextView tvBottomCartCount = findViewById(R.id.tvBottomCartCount);
         TextView tvBottomCartTotal = findViewById(R.id.tvBottomCartTotal);
         com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton fabCartBtn = (com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton) fabCart;
@@ -115,15 +126,6 @@ public class MainActivity extends AppCompatActivity {
         CartRepository.get().getCartItems().observe(this, cartItems -> {
             int totalCount = CartRepository.get().getTotalItemCount();
             double totalAmount = CartRepository.get().getTotalAmount();
-
-            if (tvCartBadge != null) {
-                if (totalCount > 0) {
-                    tvCartBadge.setVisibility(View.VISIBLE);
-                    tvCartBadge.setText(String.valueOf(totalCount));
-                } else {
-                    tvCartBadge.setVisibility(View.GONE);
-                }
-            }
 
             if (fabCartBtn != null) {
                 fabCartBtn.setText(String.format(Locale.getDefault(), "🛒 Cart (%d)", totalCount));
@@ -160,12 +162,9 @@ public class MainActivity extends AppCompatActivity {
                 loadDataForCurrentRole();
                 return true;
             }
-            if (id == R.id.tab_discover) {
-                showProducts(MarketRepository.get().discover());
-                return true;
-            }
-            if (id == R.id.tab_cart) {
-                startActivity(new Intent(this, CartActivity.class));
+            if (id == R.id.tab_trends) {
+                showProducts(MarketRepository.get().trends());
+                Toast.makeText(this, "Showing Trending Picks For You & Stores", Toast.LENGTH_SHORT).show();
                 return true;
             }
             if (id == R.id.tab_sell) {
@@ -178,6 +177,10 @@ public class MainActivity extends AppCompatActivity {
             }
             if (id == R.id.tab_ask) {
                 Toast.makeText(this, "AI Shopping Assistant coming soon", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            if (id == R.id.tab_profile) {
+                showProfileDialog();
                 return true;
             }
             return false;
@@ -256,9 +259,48 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateCategoryChips() {
         setCategoryChip(R.id.category_all, "All".equals(selectedCategory));
-        setCategoryChip(R.id.category_home, "Home".equals(selectedCategory));
-        setCategoryChip(R.id.category_fashion, "Fashion".equals(selectedCategory));
-        setCategoryChip(R.id.category_food, "Food".equals(selectedCategory));
+        setCategoryChip(R.id.category_new_in, "NEW IN".equals(selectedCategory));
+        setCategoryChip(R.id.category_sale, "SALE".equals(selectedCategory));
+        setCategoryChip(R.id.category_clothing, "CLOTHING".equals(selectedCategory));
+        setCategoryChip(R.id.category_jewelry, "JEWELRY".equals(selectedCategory));
+    }
+
+    private boolean notificationsEnabled = true;
+
+    private void showProfileDialog() {
+        android.widget.Switch notificationSwitch = new android.widget.Switch(this);
+        notificationSwitch.setText("Enable Push Notifications");
+        notificationSwitch.setChecked(notificationsEnabled);
+        notificationSwitch.setPadding(32, 32, 32, 32);
+        notificationSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            notificationsEnabled = isChecked;
+            Toast.makeText(this, isChecked ? "Push notifications enabled" : "Push notifications disabled", Toast.LENGTH_SHORT).show();
+        });
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("👤 User Profile & Notifications")
+                .setMessage("Signed in as: " + UserSession.get().getUserName() + "\nRole: " + UserSession.get().getRole() + "\n\nManage your push notification access:")
+                .setView(notificationSwitch)
+                .setPositiveButton("Done", (dialog, which) -> dialog.dismiss())
+                .setNeutralButton("Switch Account / Login", (dialog, which) -> openLoginActivity())
+                .show();
+    }
+
+    private void filterProductsByQuery(String query) {
+        List<Product> filtered = new ArrayList<>();
+        String q = query.toLowerCase(Locale.getDefault()).trim();
+        for (Product p : allProducts) {
+            if (q.isEmpty()
+                    || (p.title != null && p.title.toLowerCase(Locale.getDefault()).contains(q))
+                    || (p.description != null && p.description.toLowerCase(Locale.getDefault()).contains(q))
+                    || (p.category != null && p.category.toLowerCase(Locale.getDefault()).contains(q))
+                    || (p.sellerName != null && p.sellerName.toLowerCase(Locale.getDefault()).contains(q))) {
+                filtered.add(p);
+            }
+        }
+        if (adapter != null) {
+            adapter.updateList(filtered);
+        }
     }
 
     private void openLoginActivity() {

@@ -79,36 +79,33 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Header Cart Icon with Live Badge Counter -->
-                <FrameLayout
-                    android:id="@+id/btnHeaderCart"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="#EFF6FF"
-                    android:clickable="true"
-                    android:focusable="true">
+                <!-- Fully Functional Search Bar replacing Cart Icon -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1.2"
+                    android:hint="Search products..."
+                    app:boxCornerRadiusBottomEnd="16dp"
+                    app:boxCornerRadiusBottomStart="16dp"
+                    app:boxCornerRadiusTopEnd="16dp"
+                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="#2563C9"
+                    app:startIconDrawable="@drawable/ic_search">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="🛒"
-                        android:textSize="20sp" />
-
-                    <TextView
-                        android:id="@+id/tvCartBadge"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="top|end"
-                        android:background="#EF4444"
-                        android:gravity="center"
-                        android:text="0"
-                        android:textColor="#FFFFFF"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-                </FrameLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etSearchBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:textColor="#0F172A"
+                        android:textSize="13sp" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <ImageView
                     android:id="@+id/imgProfileAvatar"
@@ -351,7 +348,7 @@
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/category_home"
+                            android:id="@+id/category_new_in"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="10dp"
@@ -360,12 +357,12 @@
                             android:paddingTop="10dp"
                             android:paddingRight="16dp"
                             android:paddingBottom="10dp"
-                            android:text="Home"
+                            android:text="NEW IN"
                             android:textColor="#334155"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/category_fashion"
+                            android:id="@+id/category_sale"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="10dp"
@@ -374,12 +371,12 @@
                             android:paddingTop="10dp"
                             android:paddingRight="16dp"
                             android:paddingBottom="10dp"
-                            android:text="Fashion"
+                            android:text="SALE"
                             android:textColor="#334155"
                             android:textStyle="bold" />
 
                         <TextView
-                            android:id="@+id/category_food"
+                            android:id="@+id/category_clothing"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="10dp"
@@ -388,7 +385,21 @@
                             android:paddingTop="10dp"
                             android:paddingRight="16dp"
                             android:paddingBottom="10dp"
-                            android:text="Food"
+                            android:text="CLOTHING"
+                            android:textColor="#334155"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/category_jewelry"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_chip"
+                            android:paddingLeft="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingRight="16dp"
+                            android:paddingBottom="10dp"
+                            android:text="JEWELRY"
                             android:textColor="#334155"
                             android:textStyle="bold" />
                     </LinearLayout>
