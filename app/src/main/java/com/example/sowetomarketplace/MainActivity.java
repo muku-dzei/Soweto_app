@@ -1,5 +1,6 @@
 package com.example.sowetomarketplace;
 
+import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -26,10 +27,15 @@ import coil.ImageLoader;
 import coil.request.ImageRequest;
 
 import com.example.sowetomarketplace.data.model.Product;
+import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.repo.CartRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
+import com.example.sowetomarketplace.ui.cart.CartActivity;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -48,6 +54,13 @@ public class MainActivity extends AppCompatActivity {
     private LiveData<List<Product>> activeSource;
     private String selectedCategory = "All";
 
+    private TextView tvGreetingTime;
+    private TextView tvUserBadge;
+    private TextView tvUserName;
+    private View layoutSellerDashboard;
+    private View layoutCustomerView;
+    private TextView tvSectionTitle;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -60,15 +73,85 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        initViews();
+        setupUserInterfaceForRole();
+
         RecyclerView recyclerView = findViewById(R.id.productList);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ProductAdapter(Coil.imageLoader(getApplicationContext()));
         recyclerView.setAdapter(adapter);
 
         findViewById(R.id.category_all).setOnClickListener(v -> setCategory("All"));
-        findViewById(R.id.category_home).setOnClickListener(v -> setCategory("Home"));
-        findViewById(R.id.category_fashion).setOnClickListener(v -> setCategory("Fashion"));
-        findViewById(R.id.category_food).setOnClickListener(v -> setCategory("Food"));
+        findViewById(R.id.category_new_in).setOnClickListener(v -> setCategory("NEW IN"));
+        findViewById(R.id.category_sale).setOnClickListener(v -> setCategory("SALE"));
+        findViewById(R.id.category_clothing).setOnClickListener(v -> setCategory("CLOTHING"));
+        findViewById(R.id.category_jewelry).setOnClickListener(v -> setCategory("JEWELRY"));
+
+        com.google.android.material.textfield.TextInputEditText etSearchBox = findViewById(R.id.etSearchBox);
+        if (etSearchBox != null) {
+            etSearchBox.addTextChangedListener(new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    filterProductsByQuery(s != null ? s.toString() : "");
+                }
+
+                @Override
+                public void afterTextChanged(android.text.Editable s) {}
+            });
+        }
+
+        ImageView profileAvatar = findViewById(R.id.imgProfileAvatar);
+        if (profileAvatar != null) {
+            profileAvatar.setOnClickListener(v -> showProfileDialog());
+        }
+
+        View fabCart = findViewById(R.id.fabCart);
+        if (fabCart != null) {
+            fabCart.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
+        }
+
+        View cardBottomCartBar = findViewById(R.id.cardBottomCartBar);
+        View btnBottomCartBar = findViewById(R.id.btnBottomCartBar);
+        if (btnBottomCartBar != null) {
+            btnBottomCartBar.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
+        }
+
+        TextView tvBottomCartCount = findViewById(R.id.tvBottomCartCount);
+        TextView tvBottomCartTotal = findViewById(R.id.tvBottomCartTotal);
+        com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton fabCartBtn = (com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton) fabCart;
+
+        CartRepository.get().getCartItems().observe(this, cartItems -> {
+            int totalCount = CartRepository.get().getTotalItemCount();
+            double totalAmount = CartRepository.get().getTotalAmount();
+
+            if (fabCartBtn != null) {
+                fabCartBtn.setText(String.format(Locale.getDefault(), "🛒 Cart (%d)", totalCount));
+            }
+
+            if (cardBottomCartBar != null) {
+                if (totalCount > 0) {
+                    cardBottomCartBar.setVisibility(View.VISIBLE);
+                    if (tvBottomCartCount != null) {
+                        tvBottomCartCount.setText(totalCount + (totalCount == 1 ? " Item in Cart" : " Items in Cart"));
+                    }
+                    if (tvBottomCartTotal != null) {
+                        tvBottomCartTotal.setText(String.format(Locale.getDefault(), "ZMW %,.2f", totalAmount));
+                    }
+                } else {
+                    cardBottomCartBar.setVisibility(View.GONE);
+                }
+            }
+        });
+
+        View btnAddListing = findViewById(R.id.btnAddListing);
+        if (btnAddListing != null) {
+            btnAddListing.setOnClickListener(v ->
+                    Toast.makeText(this, "New listing creation form coming soon!", Toast.LENGTH_SHORT).show()
+            );
+        }
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         bottomNav.setOnItemSelectedListener(item -> {
@@ -76,29 +159,88 @@ public class MainActivity extends AppCompatActivity {
             if (id == R.id.tab_feed) {
                 selectedCategory = "All";
                 updateCategoryChips();
-                showProducts(MarketRepository.get().feed());
+                loadDataForCurrentRole();
                 return true;
             }
-            if (id == R.id.tab_discover) {
-                showProducts(MarketRepository.get().discover());
+            if (id == R.id.tab_trends) {
+                showProducts(MarketRepository.get().trends());
+                Toast.makeText(this, "Showing Trending Picks For You & Stores", Toast.LENGTH_SHORT).show();
                 return true;
             }
             if (id == R.id.tab_sell) {
-                Toast.makeText(this, "Listing flow coming soon", Toast.LENGTH_SHORT).show();
+                if (UserSession.get().isSeller()) {
+                    Toast.makeText(this, "Seller Inventory Manager", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Upgrade to Seller Account to post items", Toast.LENGTH_SHORT).show();
+                }
                 return true;
             }
             if (id == R.id.tab_ask) {
-                Toast.makeText(this, "AI shopping assistant is coming soon", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "AI Shopping Assistant coming soon", Toast.LENGTH_SHORT).show();
                 return true;
             }
             if (id == R.id.tab_profile) {
-                Toast.makeText(this, "Profile is under construction", Toast.LENGTH_SHORT).show();
+                showProfileDialog();
                 return true;
             }
             return false;
         });
 
-        showProducts(MarketRepository.get().feed());
+        loadDataForCurrentRole();
+    }
+
+    private void initViews() {
+        tvGreetingTime = findViewById(R.id.tvGreetingTime);
+        tvUserBadge = findViewById(R.id.tvUserBadge);
+        tvUserName = findViewById(R.id.tvUserName);
+        layoutSellerDashboard = findViewById(R.id.layoutSellerDashboard);
+        layoutCustomerView = findViewById(R.id.layoutCustomerView);
+        tvSectionTitle = findViewById(R.id.tvSectionTitle);
+    }
+
+    private String getTimeBasedGreeting() {
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if (hour >= 5 && hour < 12) {
+            return "Good morning,";
+        } else if (hour >= 12 && hour < 18) {
+            return "Good afternoon,";
+        } else {
+            return "Good evening,";
+        }
+    }
+
+    private void setupUserInterfaceForRole() {
+        UserSession session = UserSession.get();
+        tvGreetingTime.setText(getTimeBasedGreeting());
+
+        if (session.isSeller()) {
+            tvUserBadge.setText("SELLER");
+            tvUserName.setText(session.getStoreName());
+            layoutSellerDashboard.setVisibility(View.VISIBLE);
+            layoutCustomerView.setVisibility(View.GONE);
+            tvSectionTitle.setText("My Store Products & Inventory");
+        } else if (session.isAdmin()) {
+            tvUserBadge.setText("ADMIN");
+            tvUserName.setText("System Admin Portal");
+            layoutSellerDashboard.setVisibility(View.VISIBLE);
+            layoutCustomerView.setVisibility(View.GONE);
+            tvSectionTitle.setText("All Platform Listings & Governance");
+        } else {
+            tvUserBadge.setText("CUSTOMER");
+            tvUserName.setText(session.getUserName());
+            layoutSellerDashboard.setVisibility(View.GONE);
+            layoutCustomerView.setVisibility(View.VISIBLE);
+            tvSectionTitle.setText("Trending Marketplace Products • Open Now First");
+        }
+    }
+
+    private void loadDataForCurrentRole() {
+        UserSession session = UserSession.get();
+        if (session.isSeller()) {
+            showProducts(MarketRepository.get().sellerProducts(session.getStoreName()));
+        } else {
+            showProducts(MarketRepository.get().feed());
+        }
     }
 
     private void showProducts(LiveData<List<Product>> source) {
@@ -117,14 +259,60 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateCategoryChips() {
         setCategoryChip(R.id.category_all, "All".equals(selectedCategory));
-        setCategoryChip(R.id.category_home, "Home".equals(selectedCategory));
-        setCategoryChip(R.id.category_fashion, "Fashion".equals(selectedCategory));
-        setCategoryChip(R.id.category_food, "Food".equals(selectedCategory));
+        setCategoryChip(R.id.category_new_in, "NEW IN".equals(selectedCategory));
+        setCategoryChip(R.id.category_sale, "SALE".equals(selectedCategory));
+        setCategoryChip(R.id.category_clothing, "CLOTHING".equals(selectedCategory));
+        setCategoryChip(R.id.category_jewelry, "JEWELRY".equals(selectedCategory));
+    }
+
+    private boolean notificationsEnabled = true;
+
+    private void showProfileDialog() {
+        android.widget.Switch notificationSwitch = new android.widget.Switch(this);
+        notificationSwitch.setText("Enable Push Notifications");
+        notificationSwitch.setChecked(notificationsEnabled);
+        notificationSwitch.setPadding(32, 32, 32, 32);
+        notificationSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            notificationsEnabled = isChecked;
+            Toast.makeText(this, isChecked ? "Push notifications enabled" : "Push notifications disabled", Toast.LENGTH_SHORT).show();
+        });
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("👤 User Profile & Notifications")
+                .setMessage("Signed in as: " + UserSession.get().getUserName() + "\nRole: " + UserSession.get().getRole() + "\n\nManage your push notification access:")
+                .setView(notificationSwitch)
+                .setPositiveButton("Done", (dialog, which) -> dialog.dismiss())
+                .setNeutralButton("Switch Account / Login", (dialog, which) -> openLoginActivity())
+                .show();
+    }
+
+    private void filterProductsByQuery(String query) {
+        List<Product> filtered = new ArrayList<>();
+        String q = query.toLowerCase(Locale.getDefault()).trim();
+        for (Product p : allProducts) {
+            if (q.isEmpty()
+                    || (p.title != null && p.title.toLowerCase(Locale.getDefault()).contains(q))
+                    || (p.description != null && p.description.toLowerCase(Locale.getDefault()).contains(q))
+                    || (p.category != null && p.category.toLowerCase(Locale.getDefault()).contains(q))
+                    || (p.sellerName != null && p.sellerName.toLowerCase(Locale.getDefault()).contains(q))) {
+                filtered.add(p);
+            }
+        }
+        if (adapter != null) {
+            adapter.updateList(filtered);
+        }
+    }
+
+    private void openLoginActivity() {
+        Intent intent = new Intent(this, com.example.sowetomarketplace.ui.login.LoginActivity.class);
+        startActivity(intent);
     }
 
     private void setCategoryChip(int viewId, boolean selected) {
         View chip = findViewById(viewId);
-        chip.setBackgroundResource(selected ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
+        if (chip != null) {
+            chip.setBackgroundResource(selected ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
+        }
     }
 
     private void applyCategoryFilter() {
@@ -182,7 +370,9 @@ public class MainActivity extends AppCompatActivity {
                             && Objects.equals(oldProduct.sellerName, newProduct.sellerName)
                             && oldProduct.likes == newProduct.likes
                             && oldProduct.comments == newProduct.comments
-                            && oldProduct.aiTagged == newProduct.aiTagged;
+                            && oldProduct.aiTagged == newProduct.aiTagged
+                            && oldProduct.openingHour == newProduct.openingHour
+                            && oldProduct.closingHour == newProduct.closingHour;
                 }
             });
             items.clear();
@@ -201,7 +391,7 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Product product = items.get(position);
-            String category = product.category == null ? "" : product.category;
+            String category = Objects.requireNonNullElse(product.category, "");
             holder.titleText.setText(product.title);
             holder.descriptionText.setText(product.description);
             holder.categoryText.setText(category);
@@ -211,6 +401,18 @@ public class MainActivity extends AppCompatActivity {
             holder.commentsText.setText(String.valueOf(product.comments));
             holder.aiBadge.setVisibility(product.aiTagged ? View.VISIBLE : View.GONE);
             holder.availabilityText.setText("Local seller");
+
+            if (holder.tvOperatingHours != null) {
+                holder.tvOperatingHours.setText(product.operatingHoursText());
+            }
+
+            if (holder.btnBuy != null) {
+                holder.btnBuy.setOnClickListener(v -> {
+                    CartRepository.get().addToCart(product);
+                    Toast.makeText(v.getContext(), "Added \"" + product.title + "\" to cart!", Toast.LENGTH_SHORT).show();
+                });
+            }
+
             holder.productImage.setBackground(createBackground(category));
 
             ImageRequest request = new ImageRequest.Builder(holder.productImage.getContext())
@@ -251,6 +453,8 @@ public class MainActivity extends AppCompatActivity {
             final TextView commentsText;
             final TextView aiBadge;
             final TextView availabilityText;
+            final TextView tvOperatingHours;
+            final MaterialButton btnBuy;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
@@ -264,6 +468,9 @@ public class MainActivity extends AppCompatActivity {
                 commentsText = itemView.findViewById(R.id.commentsText);
                 aiBadge = itemView.findViewById(R.id.aiBadge);
                 availabilityText = itemView.findViewById(R.id.availabilityText);
+                tvOperatingHours = itemView.findViewById(R.id.tvOperatingHours);
+                btnBuy = itemView.findViewById(R.id.btnBuy);
+
                 likesText.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_heart, 0, 0, 0);
                 commentsText.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_comment, 0, 0, 0);
             }

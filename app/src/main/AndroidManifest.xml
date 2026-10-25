@@ -33,7 +33,6 @@
         </activity>
 
 
-
         <activity
                 android:name=".RoleSelectionActivity"
                 android:exported="false" />
@@ -41,6 +40,16 @@
         <activity
                 android:name=".LoginActivity"
                 android:exported="false" />
+
+        <activity
+            android:name=".ui.login.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.cart.CartActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 
