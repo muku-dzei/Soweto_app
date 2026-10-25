@@ -232,7 +232,7 @@ public class MainActivity extends AppCompatActivity {
             int color = category != null && category.contains("Food") ? 0xFFFDE68A
                     : category != null && category.contains("Fashion") ? 0xFFDDEAFE
                     : category != null && category.contains("Decor") ? 0xFFF5D0FE
-                    : 0xFFDCFCE7;
+                    : 0xFFDBEAFE;
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.RECTANGLE);
             gd.setCornerRadius(0f);

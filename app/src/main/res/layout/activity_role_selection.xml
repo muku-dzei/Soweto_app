@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/surface"
+            android:fillViewport="true">
+
+    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+        <!-- App logo -->
+        <TextView
+                android:layout_width="90dp"
+                android:layout_height="90dp"
+                android:background="@color/blue_800"
+                android:gravity="center"
+                android:text="S"
+                android:textColor="@color/white"
+                android:textSize="48sp"
+                android:textStyle="bold" />
+
+        <!-- App name -->
+        <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="SOWETO MARKETPLACE"
+                android:textColor="@color/blue_800"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+
+        <!-- Welcome message -->
+        <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Welcome! Choose how you want to continue."
+                android:textColor="@color/ink_700"
+                android:textSize="16sp" />
+
+        <!-- Customer button -->
+        <Button
+                android:id="@+id/customerButton"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="35dp"
+                android:backgroundTint="@color/blue_600"
+                android:text="Customer Login"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+        <!-- Vendor button -->
+        <Button
+                android:id="@+id/vendorButton"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="@color/blue_700"
+                android:text="Vendor Login"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+        <!-- Administrator button -->
+        <Button
+                android:id="@+id/adminButton"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="@color/ink_900"
+                android:text="Administrator Login"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+        <!-- Footer -->
+        <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="30dp"
+                android:gravity="center"
+                android:text="Shop local. Support local businesses."
+                android:textColor="@color/ink_500"
+                android:textSize="14sp" />
+
+    </LinearLayout>
+
+</ScrollView>
+
