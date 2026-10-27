@@ -5,44 +5,39 @@
               android:orientation="vertical"
               android:gravity="center"
               android:padding="24dp"
-              android:background="@color/blue_800">
+              android:background="@color/surface">
 
-    <TextView
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:gravity="center"
-            android:text="S"
-            android:textSize="52sp"
-            android:textStyle="bold"
-            android:textColor="@color/blue_800"
-            android:background="@color/white"
+    <ImageView
+            android:layout_width="180dp"
+            android:layout_height="180dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_soweto_emblem"
             android:layout_marginBottom="28dp"/>
 
     <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SOWETO"
+            android:text="Soweto Market"
             android:textSize="32sp"
             android:textStyle="bold"
-            android:textColor="@color/white"
+            android:textColor="@color/blue_800"
             android:letterSpacing="0.12"/>
 
     <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="MARKETPLACE"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
+            android:text="Local people. Real business."
+            android:textSize="18sp"
+            android:textColor="@color/ink_700"
             android:letterSpacing="0.15"
             android:layout_marginTop="4dp"/>
 
     <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Your market, at your fingertips."
+            android:text="Finding what’s fresh…"
             android:textSize="15sp"
-            android:textColor="@color/blue_100"
+            android:textColor="@color/blue_600"
             android:gravity="center"
             android:layout_marginTop="24dp"/>
 
@@ -51,7 +46,7 @@
             android:layout_height="36dp"
             android:layout_marginTop="48dp"
             android:indeterminate="true"
-            android:indeterminateTint="@color/white"/>
+            android:indeterminateTint="@color/blue_600"/>
 
 </LinearLayout>
 

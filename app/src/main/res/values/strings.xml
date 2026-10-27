@@ -1,4 +1,11 @@
 <resources>
     <string name="app_name">Market Connect</string>
     <string name="market_connect_setup_ok">Market Connect — setup OK</string>
+    <string-array name="product_categories">
+        <item>Entertainment</item>
+        <item>Clothing and accessories</item>
+        <item>Electronics</item>
+        <item>Home and garden</item>
+        <item>Food</item>
+    </string-array>
 </resources>

@@ -37,7 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Random;
 
 public class CartActivity extends AppCompatActivity {
 
@@ -50,9 +49,7 @@ public class CartActivity extends AppCompatActivity {
     private TextView tvTotalValue;
     private RadioGroup rgPaymentMethods;
     private View layoutMobileMoneyFields;
-    private View layoutCardFields;
     private TextInputEditText etMoMoNumber;
-    private TextInputEditText etCardNumber;
     private MaterialButton btnCheckout;
 
     private CartAdapter adapter;
@@ -89,9 +86,7 @@ public class CartActivity extends AppCompatActivity {
         tvTotalValue = findViewById(R.id.tvTotalValue);
         rgPaymentMethods = findViewById(R.id.rgPaymentMethods);
         layoutMobileMoneyFields = findViewById(R.id.layoutMobileMoneyFields);
-        layoutCardFields = findViewById(R.id.layoutCardFields);
         etMoMoNumber = findViewById(R.id.etMoMoNumber);
-        etCardNumber = findViewById(R.id.etCardNumber);
         btnCheckout = findViewById(R.id.btnCheckout);
     }
 
@@ -105,13 +100,8 @@ public class CartActivity extends AppCompatActivity {
         rgPaymentMethods.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.rbMobileMoney) {
                 layoutMobileMoneyFields.setVisibility(View.VISIBLE);
-                layoutCardFields.setVisibility(View.GONE);
-            } else if (checkedId == R.id.rbCard) {
-                layoutMobileMoneyFields.setVisibility(View.GONE);
-                layoutCardFields.setVisibility(View.VISIBLE);
             } else {
                 layoutMobileMoneyFields.setVisibility(View.GONE);
-                layoutCardFields.setVisibility(View.GONE);
             }
         });
     }
@@ -152,7 +142,7 @@ public class CartActivity extends AppCompatActivity {
                 tvSubtotalValue.setText(String.format(Locale.getDefault(), "ZMW %,.2f", subtotal));
                 tvDeliveryFeeValue.setText(String.format(Locale.getDefault(), "ZMW %,.2f", deliveryFee));
                 tvTotalValue.setText(String.format(Locale.getDefault(), "ZMW %,.2f", total));
-                btnCheckout.setText(String.format(Locale.getDefault(), "Pay ZMW %,.2f & Complete Order", total));
+                btnCheckout.setText(String.format(Locale.getDefault(), "Place demo order • ZMW %,.2f", total));
             }
         });
     }
@@ -168,38 +158,31 @@ public class CartActivity extends AppCompatActivity {
         String paymentMethodName = "Mobile Money";
 
         if (selectedPaymentId == R.id.rbMobileMoney) {
-            paymentMethodName = "📱 Mobile Money";
+            paymentMethodName = "Mobile Money — simulated";
             String phone = etMoMoNumber.getText() != null ? etMoMoNumber.getText().toString().trim() : "";
             if (TextUtils.isEmpty(phone) || phone.length() < 9) {
                 Toast.makeText(this, "Please enter a valid Mobile Money phone number", Toast.LENGTH_SHORT).show();
                 return;
             }
-        } else if (selectedPaymentId == R.id.rbCard) {
-            paymentMethodName = "💳 Credit/Debit Card";
-            String card = etCardNumber.getText() != null ? etCardNumber.getText().toString().trim() : "";
-            if (TextUtils.isEmpty(card) || card.length() < 12) {
-                Toast.makeText(this, "Please enter a valid 16-digit Card Number", Toast.LENGTH_SHORT).show();
-                return;
-            }
         } else if (selectedPaymentId == R.id.rbCash) {
-            paymentMethodName = "💵 Cash on Delivery";
+            paymentMethodName = "Cash on pickup";
         }
 
         showReceiptDialog(paymentMethodName, cartRepo.getTotalAmount());
     }
 
     private void showReceiptDialog(String paymentMethod, double totalAmount) {
-        String orderId = "SOWETO-" + (100000 + new Random().nextInt(899999));
+        String orderId = "DEMO-" + System.currentTimeMillis();
         String userName = UserSession.get().getUserName();
 
         String message = "Order Reference: " + orderId + "\n"
                 + "Customer: " + userName + "\n"
                 + "Payment Method: " + paymentMethod + "\n"
-                + "Total Paid: " + String.format(Locale.getDefault(), "ZMW %,.2f", totalAmount) + "\n\n"
-                + "Thank you for supporting local Soweto makers! Your order is confirmed for delivery.";
+                + "Demo total: " + String.format(Locale.getDefault(), "ZMW %,.2f", totalAmount) + "\n\n"
+                + "This is a simulated checkout. No real payment moved and no server order was created.";
 
         new AlertDialog.Builder(this)
-                .setTitle("🎉 Order Successful!")
+                .setTitle("Demo order prepared")
                 .setMessage(message)
                 .setCancelable(false)
                 .setPositiveButton("Done", (dialog, which) -> {
@@ -273,7 +256,7 @@ public class CartActivity extends AppCompatActivity {
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.RECTANGLE);
             gd.setCornerRadius(0f);
-            gd.setColor(0xFFDBEAFE);
+            gd.setColor(0xFFF3E6CF);
             holder.imgCartProduct.setBackground(gd);
 
             ImageRequest request = new ImageRequest.Builder(holder.imgCartProduct.getContext())

@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -62,7 +61,14 @@ public class LoginActivity extends AppCompatActivity {
         initViews();
         setupRoleToggle();
         setupClickListeners();
-        updateRoleUi(UserSession.UserRole.CUSTOMER);
+        String requestedRole = getIntent().getStringExtra("USER_ROLE");
+        if ("Vendor".equals(requestedRole)) {
+            ((MaterialButtonToggleGroup) findViewById(R.id.toggleGroupRoles)).check(R.id.btnRoleSeller);
+            updateRoleUi(UserSession.UserRole.SELLER);
+        } else {
+            updateRoleUi(UserSession.UserRole.CUSTOMER);
+        }
+        if ("Administrator".equals(requestedRole)) showAdminLoginDialog();
     }
 
     private void initViews() {
@@ -112,8 +118,8 @@ public class LoginActivity extends AppCompatActivity {
             layoutSignUp.setVisibility(View.VISIBLE);
             tvSignUpPrefix.setText("Don't have an account? ");
             tvSignUp.setText("Sign Up");
-            etEmail.setText("buyer@soweto.com");
-            etPassword.setText("password123");
+            etEmail.setText("");
+            etPassword.setText("");
         } else if (role == UserSession.UserRole.SELLER) {
             tvSubtitle.setText("Grow your local Soweto business");
             tvRoleHeader.setText("Seller Sign In");
@@ -125,9 +131,9 @@ public class LoginActivity extends AppCompatActivity {
             layoutSignUp.setVisibility(View.VISIBLE);
             tvSignUpPrefix.setText("Want to sell on Soweto Marketplace? ");
             tvSignUp.setText("Register Shop");
-            etEmail.setText("seller@soweto.com");
-            etPassword.setText("sellerpass");
-            etExtraField.setText("Chikondi Woodworks");
+            etEmail.setText("");
+            etPassword.setText("");
+            etExtraField.setText("");
         }
     }
 
@@ -152,38 +158,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void showAdminLoginDialog() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(48, 32, 48, 16);
-
-        final EditText etAdminEmail = new EditText(this);
-        etAdminEmail.setHint("Admin Email (" + UserSession.ADMIN_EMAIL + ")");
-        etAdminEmail.setText(UserSession.ADMIN_EMAIL);
-        layout.addView(etAdminEmail);
-
-        final EditText etAdminPasskey = new EditText(this);
-        etAdminPasskey.setHint("Admin Passkey (" + UserSession.ADMIN_PASSKEY + ")");
-        etAdminPasskey.setText(UserSession.ADMIN_PASSKEY);
-        etAdminPasskey.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        layout.addView(etAdminPasskey);
-
         new AlertDialog.Builder(this)
-                .setTitle("🔐 Pre-configured Admin Access")
-                .setMessage("Enter the system administrator credentials below:")
-                .setView(layout)
-                .setPositiveButton("Sign In as Admin", (dialog, which) -> {
-                    String email = etAdminEmail.getText().toString().trim();
-                    String passkey = etAdminPasskey.getText().toString().trim();
-
-                    if (UserSession.ADMIN_EMAIL.equalsIgnoreCase(email) && UserSession.ADMIN_PASSKEY.equals(passkey)) {
-                        UserSession.get().loginAsAdmin(email);
-                        Toast.makeText(this, "Welcome Administrator!", Toast.LENGTH_LONG).show();
-                        navigateToMain();
-                    } else {
-                        Toast.makeText(this, "Invalid Admin Credentials. Try " + UserSession.ADMIN_EMAIL + " / " + UserSession.ADMIN_PASSKEY, Toast.LENGTH_LONG).show();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
+                .setIcon(R.drawable.ic_soweto_emblem)
+                .setTitle("Market office access")
+                .setMessage("Administrator sign-in is available through the secured market-office portal.")
+                .setPositiveButton("Close", null)
                 .show();
     }
 

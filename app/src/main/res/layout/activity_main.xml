@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC"
+    android:background="@color/surface"
     tools:context=".MainActivity">
 
     <androidx.core.widget.NestedScrollView
@@ -33,6 +33,13 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="10dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_soweto_emblem" />
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -50,7 +57,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Good morning,"
-                            android:textColor="#64748B"
+                            android:textColor="#687269"
                             android:textSize="14sp" />
 
                         <TextView
@@ -58,13 +65,13 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:background="#DBEAFE"
+                            android:background="#F3E6CF"
                             android:paddingLeft="6dp"
                             android:paddingTop="2dp"
                             android:paddingRight="6dp"
                             android:paddingBottom="2dp"
                             android:text="CUSTOMER"
-                            android:textColor="#1D4ED8"
+                            android:textColor="#C85A3D"
                             android:textSize="10sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -74,7 +81,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Lindiwe M."
-                        android:textColor="#0F172A"
+                        android:textColor="#183A2C"
                         android:textSize="26sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -92,7 +99,7 @@
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusTopEnd="16dp"
                     app:boxCornerRadiusTopStart="16dp"
-                    app:boxStrokeColor="#2563C9"
+                    app:boxStrokeColor="#C85A3D"
                     app:startIconDrawable="@drawable/ic_search">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -103,7 +110,7 @@
                         android:inputType="text"
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
-                        android:textColor="#0F172A"
+                        android:textColor="#183A2C"
                         android:textSize="13sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -111,7 +118,7 @@
                     android:id="@+id/imgProfileAvatar"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:background="#DBEAFE"
+                    android:background="#F3E6CF"
                     android:clickable="true"
                     android:contentDescription="@string/app_name"
                     android:focusable="true"
@@ -132,7 +139,7 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="#0F172A"
+                    app:cardBackgroundColor="#183A2C"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp">
 
@@ -146,7 +153,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="STORE PERFORMANCE &amp; ANALYTICS"
-                            android:textColor="#94A3B8"
+                            android:textColor="#93A090"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -175,7 +182,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Listings"
-                                    android:textColor="#CBD5E1"
+                                    android:textColor="#E9DDC8"
                                     android:textSize="12sp" />
                             </LinearLayout>
 
@@ -198,7 +205,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Total Likes"
-                                    android:textColor="#CBD5E1"
+                                    android:textColor="#E9DDC8"
                                     android:textSize="12sp" />
                             </LinearLayout>
 
@@ -221,7 +228,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="65 Reviews"
-                                    android:textColor="#CBD5E1"
+                                    android:textColor="#E9DDC8"
                                     android:textSize="12sp" />
                             </LinearLayout>
                         </LinearLayout>
@@ -232,7 +239,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="46dp"
                             android:layout_marginTop="16dp"
-                            android:backgroundTint="#2563C9"
+                            android:backgroundTint="#C85A3D"
                             android:text="+ Add Product Listing"
                             android:textColor="#FFFFFF"
                             android:textSize="13sp"
@@ -248,7 +255,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="Recent Customer Reviews"
-                    android:textColor="#0F172A"
+                    android:textColor="#183A2C"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -278,7 +285,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="#0F172A"
+                    app:cardBackgroundColor="#183A2C"
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp">
 
@@ -306,7 +313,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:text="Fresh finds from Soweto makers and growers"
-                            android:textColor="#F8FAFC"
+                            android:textColor="#FFFDF8"
                             android:textSize="24sp"
                             android:textStyle="bold" />
 
@@ -316,7 +323,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="🟢 Curated for open makers near you right now."
-                            android:textColor="#CBD5E1"
+                            android:textColor="#E9DDC8"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -344,7 +351,7 @@
                             android:paddingRight="16dp"
                             android:paddingBottom="10dp"
                             android:text="All"
-                            android:textColor="#0F172A"
+                            android:textColor="#183A2C"
                             android:textStyle="bold" />
 
                         <TextView
@@ -402,6 +409,34 @@
                             android:text="JEWELRY"
                             android:textColor="#334155"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/category_home"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_chip"
+                            android:paddingLeft="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingRight="16dp"
+                            android:paddingBottom="10dp"
+                            android:text="Home &amp; Decor"
+                            android:textColor="#334155"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/category_food"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_chip"
+                            android:paddingLeft="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingRight="16dp"
+                            android:paddingBottom="10dp"
+                            android:text="Food"
+                            android:textColor="#334155"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </HorizontalScrollView>
             </LinearLayout>
@@ -412,7 +447,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
                 android:text="Trending Marketplace Products"
-                android:textColor="#0F172A"
+                android:textColor="#183A2C"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -451,7 +486,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
         android:visibility="gone"
-        app:cardBackgroundColor="#2563C9"
+        app:cardBackgroundColor="#C85A3D"
         app:cardCornerRadius="20dp"
         app:cardElevation="8dp"
         app:layout_constraintBottom_toTopOf="@id/bottomNav"
@@ -502,7 +537,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#1D4ED8"
+                android:background="#C85A3D"
                 android:paddingLeft="12dp"
                 android:paddingTop="8dp"
                 android:paddingRight="12dp"
@@ -521,7 +556,7 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="16dp"
-        android:backgroundTint="#2563C9"
+        android:backgroundTint="#C85A3D"
         android:text="🛒 Cart (0)"
         android:textColor="#FFFFFF"
         android:textSize="14sp"

@@ -5,7 +5,7 @@
     android:id="@+id/cart_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC"
+    android:background="#FFFDF8"
     tools:context=".ui.cart.CartActivity">
 
     <androidx.core.widget.NestedScrollView
@@ -43,7 +43,7 @@
                     android:focusable="true"
                     android:padding="8dp"
                     android:src="@drawable/ic_home"
-                    app:tint="#0F172A" />
+                    app:tint="#183A2C" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -56,7 +56,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="My Shopping Cart"
-                        android:textColor="#0F172A"
+                        android:textColor="#183A2C"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -66,7 +66,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="0 Items Selected"
-                        android:textColor="#64748B"
+                        android:textColor="#687269"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -93,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Your Cart is Empty"
-                    android:textColor="#0F172A"
+                    android:textColor="#183A2C"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -103,7 +103,7 @@
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="Browse fresh items from local Soweto makers and add them to your cart!"
-                    android:textColor="#64748B"
+                    android:textColor="#687269"
                     android:textSize="14sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -111,7 +111,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:backgroundTint="#2563C9"
+                    android:backgroundTint="#C85A3D"
                     android:text="Explore Products"
                     android:textColor="#FFFFFF"
                     app:cornerRadius="12dp" />
@@ -140,7 +140,7 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E2E8F0"
+                    app:strokeColor="#E9DDC8"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -153,7 +153,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="ORDER SUMMARY"
-                            android:textColor="#64748B"
+                            android:textColor="#687269"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -177,7 +177,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="ZMW 0.00"
-                                android:textColor="#0F172A"
+                                android:textColor="#183A2C"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -202,7 +202,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="ZMW 25.00"
-                                android:textColor="#0F172A"
+                                android:textColor="#183A2C"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -211,7 +211,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:layout_marginTop="12dp"
-                            android:background="#E2E8F0" />
+                            android:background="#E9DDC8" />
 
                         <!-- Total -->
                         <LinearLayout
@@ -225,7 +225,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="Total Amount"
-                                android:textColor="#0F172A"
+                                android:textColor="#183A2C"
                                 android:textSize="17sp"
                                 android:textStyle="bold" />
 
@@ -234,7 +234,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="ZMW 25.00"
-                                android:textColor="#2563C9"
+                                android:textColor="#C85A3D"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -250,7 +250,7 @@
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E2E8F0"
+                    app:strokeColor="#E9DDC8"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -263,7 +263,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="SELECT PAYMENT METHOD"
-                            android:textColor="#64748B"
+                            android:textColor="#687269"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -280,18 +280,7 @@
                                 android:checked="true"
                                 android:paddingLeft="8dp"
                                 android:text="📱 Mobile Money (MTN MoMo, Airtel Money, Zamtel)"
-                                android:textColor="#0F172A"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <RadioButton
-                                android:id="@+id/rbCard"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:paddingLeft="8dp"
-                                android:text="💳 Credit / Debit Card (Visa, Mastercard)"
-                                android:textColor="#0F172A"
+                                android:textColor="#183A2C"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
 
@@ -302,10 +291,20 @@
                                 android:layout_marginTop="8dp"
                                 android:paddingLeft="8dp"
                                 android:text="💵 Cash on Delivery / Local Pickup"
-                                android:textColor="#0F172A"
+                                android:textColor="#183A2C"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
                         </RadioGroup>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@color/blue_100"
+                            android:padding="12dp"
+                            android:text="Demo checkout: Mobile Money is simulated and no real money moves."
+                            android:textColor="@color/ink_700"
+                            android:textSize="13sp" />
 
                         <!-- Dynamic Mobile Money Input Fields -->
                         <LinearLayout
@@ -325,7 +324,7 @@
                                 app:boxCornerRadiusBottomStart="12dp"
                                 app:boxCornerRadiusTopEnd="12dp"
                                 app:boxCornerRadiusTopStart="12dp"
-                                app:boxStrokeColor="#2563C9">
+                                app:boxStrokeColor="#C85A3D">
 
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/etMoMoNumber"
@@ -333,89 +332,8 @@
                                     android:layout_height="wrap_content"
                                     android:inputType="phone"
                                     android:text="0971234567"
-                                    android:textColor="#0F172A" />
+                                    android:textColor="#183A2C" />
                             </com.google.android.material.textfield.TextInputLayout>
-                        </LinearLayout>
-
-                        <!-- Dynamic Card Input Fields -->
-                        <LinearLayout
-                            android:id="@+id/layoutCardFields"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <com.google.android.material.textfield.TextInputLayout
-                                android:id="@+id/tilCardNumber"
-                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:hint="Card Number (16 digits)"
-                                app:boxCornerRadiusBottomEnd="12dp"
-                                app:boxCornerRadiusBottomStart="12dp"
-                                app:boxCornerRadiusTopEnd="12dp"
-                                app:boxCornerRadiusTopStart="12dp"
-                                app:boxStrokeColor="#2563C9">
-
-                                <com.google.android.material.textfield.TextInputEditText
-                                    android:id="@+id/etCardNumber"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:inputType="number"
-                                    android:text="4111 2222 3333 4444"
-                                    android:textColor="#0F172A" />
-                            </com.google.android.material.textfield.TextInputLayout>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.textfield.TextInputLayout
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:hint="MM/YY"
-                                    app:boxCornerRadiusBottomEnd="12dp"
-                                    app:boxCornerRadiusBottomStart="12dp"
-                                    app:boxCornerRadiusTopEnd="12dp"
-                                    app:boxCornerRadiusTopStart="12dp"
-                                    app:boxStrokeColor="#2563C9">
-
-                                    <com.google.android.material.textfield.TextInputEditText
-                                        android:id="@+id/etCardExpiry"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:inputType="date"
-                                        android:text="12/26"
-                                        android:textColor="#0F172A" />
-                                </com.google.android.material.textfield.TextInputLayout>
-
-                                <com.google.android.material.textfield.TextInputLayout
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="10dp"
-                                    android:layout_weight="1"
-                                    android:hint="CVV"
-                                    app:boxCornerRadiusBottomEnd="12dp"
-                                    app:boxCornerRadiusBottomStart="12dp"
-                                    app:boxCornerRadiusTopEnd="12dp"
-                                    app:boxCornerRadiusTopStart="12dp"
-                                    app:boxStrokeColor="#2563C9">
-
-                                    <com.google.android.material.textfield.TextInputEditText
-                                        android:id="@+id/etCardCvv"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:inputType="numberPassword"
-                                        android:text="123"
-                                        android:textColor="#0F172A" />
-                                </com.google.android.material.textfield.TextInputLayout>
-                            </LinearLayout>
                         </LinearLayout>
 
                     </LinearLayout>
@@ -427,8 +345,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="22dp"
-                    android:backgroundTint="#2563C9"
-                    android:text="Pay &amp; Complete Order"
+                    android:backgroundTint="@color/blue_600"
+                    android:text="Place demo order"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold"

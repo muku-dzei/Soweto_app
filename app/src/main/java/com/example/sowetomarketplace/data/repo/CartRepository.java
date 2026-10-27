@@ -50,15 +50,24 @@ public class CartRepository {
     }
 
     public synchronized void removeFromCart(CartItem item) {
-        itemList.remove(item);
+        if (item == null) return;
+        itemList.removeIf(existing -> existing.product.id.equalsIgnoreCase(item.product.id));
         notifyChanges();
     }
 
     public synchronized void updateQuantity(CartItem item, int delta) {
         if (item == null) return;
-        item.quantity += delta;
-        if (item.quantity <= 0) {
-            itemList.remove(item);
+        CartItem stored = null;
+        for (CartItem existing : itemList) {
+            if (existing.product.id.equalsIgnoreCase(item.product.id)) {
+                stored = existing;
+                break;
+            }
+        }
+        if (stored == null) return;
+        stored.quantity += delta;
+        if (stored.quantity <= 0) {
+            itemList.remove(stored);
         }
         notifyChanges();
     }
@@ -93,6 +102,10 @@ public class CartRepository {
     }
 
     private void notifyChanges() {
-        cartLiveData.setValue(new ArrayList<>(itemList));
+        List<CartItem> snapshot = new ArrayList<>();
+        for (CartItem item : itemList) {
+            snapshot.add(new CartItem(item.product, item.quantity));
+        }
+        cartLiveData.setValue(snapshot);
     }
 }

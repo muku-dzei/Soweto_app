@@ -1,74 +1,106 @@
 package com.example.sowetomarketplace.data.repo;
 
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-
+import androidx.lifecycle.Transformations;
+import com.example.sowetomarketplace.data.ai.MarketConnectAiService;
+import com.example.sowetomarketplace.data.local.*;
 import com.example.sowetomarketplace.data.model.Product;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class MarketRepository {
-
     public static class SellerReview {
-        public final String reviewerName;
-        public final String comment;
+        public final String reviewerName, comment, date;
         public final float rating;
-        public final String date;
-
         public SellerReview(String reviewerName, String comment, float rating, String date) {
-            this.reviewerName = reviewerName;
-            this.comment = comment;
-            this.rating = rating;
-            this.date = date;
+            this.reviewerName = reviewerName; this.comment = comment;
+            this.rating = rating; this.date = date;
         }
     }
-
     private static MarketRepository INSTANCE;
+    private final ProductDao productDao;
+    private final LiveData<List<Product>> catalog;
+
+    public static synchronized void init(Context context) {
+        if (INSTANCE == null) INSTANCE = new MarketRepository(context.getApplicationContext());
+    }
     public static MarketRepository get() {
-        if (INSTANCE == null) INSTANCE = new MarketRepository();
+        if (INSTANCE == null) throw new IllegalStateException("Initialize MarketRepository with application context first");
         return INSTANCE;
     }
-
-    private MarketRepository() {}
-
-    public LiveData<List<Product>> feed() {
-        MutableLiveData<List<Product>> live = new MutableLiveData<>();
-        List<Product> list = sampleFeed();
-        Collections.sort(list, (p1, p2) -> Boolean.compare(p2.isOpenNow(), p1.isOpenNow()));
-        live.setValue(list);
-        return live;
+    private MarketRepository(Context context) {
+        productDao = AppDatabase.getDatabase(context).productDao();
+        catalog = Transformations.map(productDao.getAllProducts(), entities -> {
+            List<Product> products = new ArrayList<>();
+            if (entities != null) for (ProductEntity entity : entities) products.add(entity.toDomain());
+            products.sort((a, b) -> Boolean.compare(b.isOpenNow(), a.isOpenNow()));
+            return products;
+        });
     }
-
+    public LiveData<List<Product>> feed() { return catalog; }
+    public LiveData<List<Product>> discover() { return catalog; }
     public LiveData<List<Product>> trends() {
-        MutableLiveData<List<Product>> live = new MutableLiveData<>();
-        live.setValue(sampleTrends());
-        return live;
+        return Transformations.map(catalog, products -> {
+            List<Product> sorted = new ArrayList<>(products);
+            sorted.sort((a, b) -> Integer.compare(b.likes, a.likes));
+            return new ArrayList<>(sorted.subList(0, Math.min(3, sorted.size())));
+        });
     }
-
-    public LiveData<List<Product>> discover() {
-        MutableLiveData<List<Product>> live = new MutableLiveData<>();
-        live.setValue(sampleDiscover());
-        return live;
-    }
-
     public LiveData<List<Product>> sellerProducts(String sellerName) {
-        MutableLiveData<List<Product>> live = new MutableLiveData<>();
-        List<Product> all = sampleFeed();
-        List<Product> filtered = new ArrayList<>();
-        for (Product p : all) {
-            if (sellerName == null || p.sellerName.equalsIgnoreCase(sellerName) || p.sellerName.toLowerCase().contains("chikondi")) {
-                filtered.add(p);
-            }
-        }
-        if (filtered.isEmpty()) {
-            filtered.addAll(all);
-        }
-        live.setValue(filtered);
-        return live;
+        return Transformations.map(catalog, products -> {
+            List<Product> mine = new ArrayList<>();
+            for (Product product : products) if (sellerName != null && sellerName.equalsIgnoreCase(product.sellerName)) mine.add(product);
+            return mine;
+        });
     }
-
+    public void addProduct(Product product) { addProduct(product, () -> {}); }
+    public void addProduct(Product product, Runnable onSaved) {
+        if (product == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            productDao.insert(ProductEntity.fromDomain(product));
+            new Handler(Looper.getMainLooper()).post(onSaved);
+        });
+    }
+    public LiveData<List<Product>> searchNaturalLanguage(String query) {
+        MutableLiveData<MarketConnectAiService.SearchQuery> parsedQuery = new MutableLiveData<>();
+        LiveData<List<Product>> results = Transformations.switchMap(parsedQuery, parsed ->
+            Transformations.map(catalog, products -> {
+                List<Product> matches = new ArrayList<>();
+                for (Product product : products) {
+                    if (parsed.minPrice != null && product.price < parsed.minPrice.doubleValue()) continue;
+                    if (parsed.maxPrice != null && product.price > parsed.maxPrice.doubleValue()) continue;
+                    String text = (product.title + " " + product.description + " " + product.category).toLowerCase(Locale.ROOT);
+                    MarketConnectAiService.ProductCategory category = MarketConnectAiService.ProductCategory.parse(product.category);
+                    if (category == MarketConnectAiService.ProductCategory.UNKNOWN) {
+                        MarketConnectAiService.AIResult<MarketConnectAiService.ProductCategorisation> guess =
+                            MarketConnectAiService.getInstance().service().categoriseProduct(
+                                new MarketConnectAiService.ProductDraft(product.title, product.description, product.category));
+                        if (guess instanceof MarketConnectAiService.AIResult.Success) category =
+                            ((MarketConnectAiService.AIResult.Success<MarketConnectAiService.ProductCategorisation>) guess).data().category;
+                    }
+                    if (parsed.category.isKnown() && category != parsed.category) continue;
+                    if (!parsed.keywords.isEmpty() && parsed.keywords.stream().noneMatch(k -> text.contains(k.toLowerCase(Locale.ROOT)))) continue;
+                    matches.add(product);
+                }
+                if (parsed.sort == MarketConnectAiService.SortOrder.PRICE_ASC) matches.sort((a,b) -> Double.compare(a.price,b.price));
+                if (parsed.sort == MarketConnectAiService.SortOrder.PRICE_DESC) matches.sort((a,b) -> Double.compare(b.price,a.price));
+                return matches;
+            }));
+        MarketConnectAiService.getInstance().service().parseSearchAsync(query, new MarketConnectAiService.AiCallback<>() {
+            public void onSuccess(MarketConnectAiService.SearchQuery parsed) { parsedQuery.setValue(parsed); }
+            public void onError(MarketConnectAiService.AIError error) {
+                parsedQuery.setValue(new MarketConnectAiService.SearchQuery(query, Collections.emptyList(),
+                    MarketConnectAiService.ProductCategory.UNKNOWN, null, null, null, "ZMW", null, null, null, null, null));
+            }
+        });
+        return results;
+    }
     public LiveData<List<SellerReview>> sellerReviews() {
         MutableLiveData<List<SellerReview>> live = new MutableLiveData<>();
         List<SellerReview> reviews = new ArrayList<>();
@@ -79,71 +111,4 @@ public class MarketRepository {
         return live;
     }
 
-    private List<Product> sampleFeed() {
-        List<Product> list = new ArrayList<>();
-        list.add(new Product("p1", "Handcrafted Zambezi Bowl",
-                "Locally carved from Mukwa wood. Food-safe finish.",
-                "NEW IN", 240.00, "ZMW",
-                "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=1200",
-                "Chikondi Woodworks", null, 128, 14, true, 8, 18));
-
-        list.add(new Product("p2", "Chitenge Tote Bag",
-                "Bright chitenge fabric, leather trim, hand-stitched in Lusaka.",
-                "CLOTHING", 180.00, "ZMW",
-                "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=1200",
-                "Mwaba Studio", null, 342, 27, true, 9, 17));
-
-        list.add(new Product("p3", "Roasted Zambian Coffee Beans",
-                "Single-origin from Mbala, medium roast, 500g.",
-                "SALE", 95.00, "ZMW",
-                "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1200",
-                "Mbala Roasters", null, 76, 5, true, 6, 15));
-
-        list.add(new Product("p4", "Woven Grass Basket",
-                "Traditional Tonga basket, natural dyes, one-of-a-kind.",
-                "HOME", 310.00, "ZMW",
-                "https://images.unsplash.com/photo-1595079676339-1534801ad6cf?w=1200",
-                "Southern Weavers", null, 210, 19, false, 8, 16));
-
-        list.add(new Product("p5", "Handmade Beaded Necklace",
-                "Authentic Zambian beadwork, vibrant royal colors.",
-                "JEWELRY", 150.00, "ZMW",
-                "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=1200",
-                "Soweto Bead Masters", null, 412, 38, true, 8, 19));
-
-        list.add(new Product("p6", "Ankara Print Jacket",
-                "Bold statement jacket crafted by Soweto fashion designers.",
-                "CLOTHING", 650.00, "ZMW",
-                "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1200",
-                "Orlando Fashion Hub", null, 520, 45, true, 9, 20));
-
-        return list;
-    }
-
-    private List<Product> sampleTrends() {
-        List<Product> list = new ArrayList<>();
-        list.add(new Product("t1", "Gold-Plated Copper Bangles",
-                "Hand-forged by local metal artisans in Soweto.",
-                "JEWELRY", 290.00, "ZMW",
-                "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1200",
-                "Soweto Metalsmiths", null, 890, 62, true, 9, 18));
-
-        list.add(new Product("t2", "Organic Moringa Face Serum",
-                "Pure botanical glow serum harvested locally.",
-                "NEW IN", 195.00, "ZMW",
-                "https://images.unsplash.com/photo-1608248597359-994b630327f3?w=1200",
-                "Zambezi Botanicals", null, 645, 51, true, 8, 17));
-
-        list.add(new Product("t3", "Chitenge Wrap Dress",
-                "Comfortable breathable cotton wrap dress on special seasonal discount.",
-                "SALE", 320.00, "ZMW",
-                "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=1200",
-                "Vili Creations", null, 1200, 94, true, 9, 19));
-
-        return list;
-    }
-
-    private List<Product> sampleDiscover() {
-        return sampleFeed();
-    }
 }
