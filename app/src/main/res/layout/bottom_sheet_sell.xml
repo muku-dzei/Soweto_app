@@ -13,7 +13,7 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="#CBD5E1" />
+        android:background="#E9DDC8" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Create New Listing"
-            android:textColor="#0F172A"
+            android:textColor="#183A2C"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="AI auto-categorizes your item and suggests optimal local prices."
-        android:textColor="#64748B"
+        android:textColor="#687269"
         android:textSize="13sp" />
 
     <!-- Title Input -->
@@ -49,8 +49,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="Product Title (e.g. Handcrafted Mukwa Bowl)"
-        app:boxBackgroundColor="#F8FAFC"
-        app:boxStrokeColor="#2563C9">
+        app:boxBackgroundColor="#FFFDF8"
+        app:boxStrokeColor="#C85A3D">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/editTitle"
@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:inputType="textCapWords"
             android:text="Handcrafted Mukwa Bowl"
-            android:textColor="#0F172A" />
+            android:textColor="#183A2C" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Description Input -->
@@ -67,8 +67,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:hint="Description"
-        app:boxBackgroundColor="#F8FAFC"
-        app:boxStrokeColor="#2563C9">
+        app:boxBackgroundColor="#FFFDF8"
+        app:boxStrokeColor="#C85A3D">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/editDescription"
@@ -77,7 +77,7 @@
             android:inputType="textMultiLine"
             android:lines="2"
             android:text="Locally carved from Mukwa wood in Lusaka. Food-safe finish."
-            android:textColor="#0F172A" />
+            android:textColor="#183A2C" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- AI Auto-Categorization & Manual Override Card -->
@@ -85,7 +85,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        app:cardBackgroundColor="#EFF6FF"
+        app:cardBackgroundColor="#FFF8EE"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeColor="#BFDBFE"
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Auto-selected by AI based on image &amp; title. Tap a chip below to manually override if incorrect:"
-                android:textColor="#3B82F6"
+                android:textColor="#D66C4E"
                 android:textSize="12sp" />
 
             <!-- Manual Category Override Chips -->
@@ -138,7 +138,7 @@
                         android:paddingRight="14dp"
                         android:paddingBottom="8dp"
                         android:text="Home &amp; Decor"
-                        android:textColor="#0F172A"
+                        android:textColor="#183A2C"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -234,8 +234,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="Listing Price (ZMW)"
-        app:boxBackgroundColor="#F8FAFC"
-        app:boxStrokeColor="#2563C9">
+        app:boxBackgroundColor="#FFFDF8"
+        app:boxStrokeColor="#C85A3D">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/editPrice"
@@ -243,7 +243,7 @@
             android:layout_height="wrap_content"
             android:inputType="numberDecimal"
             android:text="240.00"
-            android:textColor="#0F172A" />
+            android:textColor="#183A2C" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Publish Button -->
@@ -252,7 +252,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginTop="20dp"
-        android:backgroundTint="#2563C9"
+        android:backgroundTint="#C85A3D"
         android:text="Publish Listing to Soweto Feed"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"

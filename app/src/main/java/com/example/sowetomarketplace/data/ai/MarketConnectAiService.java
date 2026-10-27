@@ -40,6 +40,11 @@ public final class MarketConnectAiService {
 
     private final AIService service = new DefaultAIService();
 
+    private static boolean containsWord(String text, String word) {
+        return Pattern.compile("(?:^|\\W)" + Pattern.quote(word) + "(?:$|\\W)", Pattern.CASE_INSENSITIVE)
+                .matcher(text).find();
+    }
+
     private MarketConnectAiService() {}
 
     public AIService service() {
@@ -452,7 +457,7 @@ public final class MarketConnectAiService {
 
         private ProductCategory detectCategory(String lower) {
             if (lower.contains("tomato") || lower.contains("onion") || lower.contains("corn") || lower.contains("produce") || lower.contains("fruit")) return ProductCategory.PRODUCE;
-            if (lower.contains("rice") || lower.contains("meal") || lower.contains("sugar") || lower.contains("groceries")) return ProductCategory.GROCERIES;
+            if (MarketConnectAiService.containsWord(lower, "rice") || MarketConnectAiService.containsWord(lower, "meal") || MarketConnectAiService.containsWord(lower, "sugar") || lower.contains("groceries")) return ProductCategory.GROCERIES;
             if (lower.contains("kapenta") || lower.contains("fish") || lower.contains("chicken") || lower.contains("beef") || lower.contains("meat")) return ProductCategory.MEAT_AND_FISH;
             if (lower.contains("shirt") || lower.contains("dress") || lower.contains("bag") || lower.contains("chitenge") || lower.contains("shoes")) return ProductCategory.CLOTHING;
             if (lower.contains("phone") || lower.contains("charger") || lower.contains("tv") || lower.contains("radio") || lower.contains("laptop")) return ProductCategory.ELECTRONICS;
@@ -505,7 +510,7 @@ public final class MarketConnectAiService {
             BigDecimal low = base.multiply(new BigDecimal("0.85")).setScale(2, RoundingMode.HALF_UP);
             BigDecimal high = base.multiply(new BigDecimal("1.25")).setScale(2, RoundingMode.HALF_UP);
 
-            String reason = "Based on recent " + (request != null && request.category != null ? request.category.label() : "marketplace") + " transactions in Lusaka.";
+            String reason = "Rule-based estimate from sample " + (request != null && request.category != null ? request.category.label() : "marketplace") + " listings in Lusaka. Confirm the final price with the seller.";
             PriceAdvice advice = new PriceAdvice(low, base, high, "ZMW", reason, 0.90f);
             return AIResult.success(advice, Confidence.HIGH, new Meta("local-price-rules", 5, false));
         }
@@ -526,7 +531,7 @@ public final class MarketConnectAiService {
             } else if (full.contains("coffee") || full.contains("tomato") || full.contains("beans") || full.contains("corn") || full.contains("produce") || full.contains("fruit") || full.contains("veg")) {
                 cat = ProductCategory.PRODUCE;
                 unit = Unit.KG;
-            } else if (full.contains("rice") || full.contains("meal") || full.contains("sugar") || full.contains("oil") || full.contains("grocer")) {
+            } else if (containsWord(full, "rice") || containsWord(full, "meal") || containsWord(full, "sugar") || containsWord(full, "oil") || full.contains("grocer")) {
                 cat = ProductCategory.GROCERIES;
                 unit = Unit.BAG;
             } else if (full.contains("kapenta") || full.contains("fish") || full.contains("chicken") || full.contains("beef") || full.contains("meat")) {

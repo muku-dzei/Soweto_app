@@ -7,7 +7,7 @@
     app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="18dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E2E8F0"
+    app:strokeColor="#E9DDC8"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -21,7 +21,7 @@
             android:id="@+id/imgCartProduct"
             android:layout_width="72dp"
             android:layout_height="72dp"
-            android:background="#DBEAFE"
+            android:background="#F3E6CF"
             android:contentDescription="@string/app_name"
             android:scaleType="centerCrop" />
 
@@ -39,7 +39,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="Handcrafted Zambezi Bowl"
-                android:textColor="#0F172A"
+                android:textColor="#183A2C"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Chikondi Woodworks"
-                android:textColor="#64748B"
+                android:textColor="#687269"
                 android:textSize="12sp" />
 
             <TextView
@@ -58,7 +58,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="ZMW 240.00 each"
-                android:textColor="#2563C9"
+                android:textColor="#C85A3D"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -74,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ZMW 240.00"
-                android:textColor="#0F172A"
+                android:textColor="#183A2C"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -97,10 +97,10 @@
                     android:insetBottom="0dp"
                     android:padding="0dp"
                     android:text="-"
-                    android:textColor="#0F172A"
+                    android:textColor="#183A2C"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    app:strokeColor="#CBD5E1" />
+                    app:strokeColor="#E9DDC8" />
 
                 <TextView
                     android:id="@+id/tvCartQuantity"
@@ -109,7 +109,7 @@
                     android:paddingLeft="8dp"
                     android:paddingRight="8dp"
                     android:text="1"
-                    android:textColor="#0F172A"
+                    android:textColor="#183A2C"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -124,10 +124,10 @@
                     android:insetBottom="0dp"
                     android:padding="0dp"
                     android:text="+"
-                    android:textColor="#0F172A"
+                    android:textColor="#183A2C"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    app:strokeColor="#CBD5E1" />
+                    app:strokeColor="#E9DDC8" />
 
             </LinearLayout>
         </LinearLayout>

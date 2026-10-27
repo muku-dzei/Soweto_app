@@ -470,7 +470,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setChipStyle(TextView chip, boolean selected) {
         chip.setBackgroundResource(selected ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
-        chip.setTextColor(selected ? 0xFF0F172A : 0xFF334155);
+        chip.setTextColor(selected ? 0xFF183A2C : 0xFF334155);
     }
 
     private void fetchPriceAdvice(String categoryLabel, String title, TextView textPriceAdvice, TextView textPriceReasoning, EditText editPrice) {
@@ -557,7 +557,7 @@ public class MainActivity extends AppCompatActivity {
         tv.setPadding(28, 20, 28, 20);
 
         GradientDrawable gd = new GradientDrawable();
-        gd.setColor(0xFF2563C9);
+        gd.setColor(0xFFC85A3D);
         gd.setCornerRadius(24f);
         tv.setBackground(gd);
 
@@ -573,7 +573,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void addAiChatMessage(LinearLayout container, String text) {
         com.google.android.material.card.MaterialCardView card = new com.google.android.material.card.MaterialCardView(this);
-        card.setCardBackgroundColor(0xFF0F172A);
+        card.setCardBackgroundColor(0xFF183A2C);
         card.setRadius(24f);
         card.setCardElevation(0f);
 
@@ -712,7 +712,7 @@ public class MainActivity extends AppCompatActivity {
             int color = category != null && category.contains("Food") ? 0xFFFDE68A
                     : category != null && category.contains("Fashion") ? 0xFFDDEAFE
                     : category != null && category.contains("Decor") ? 0xFFF5D0FE
-                    : 0xFFDBEAFE;
+                    : 0xFFF3E6CF;
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.RECTANGLE);
             gd.setCornerRadius(0f);

@@ -8,9 +8,6 @@ public class UserSession {
         ADMIN
     }
 
-    public static final String ADMIN_EMAIL = "admin@sowetomarketplace.com";
-    public static final String ADMIN_PASSKEY = "ADMIN2025";
-
     private static UserSession INSTANCE;
 
     private UserRole role = UserRole.CUSTOMER;
@@ -71,7 +68,7 @@ public class UserSession {
     public void loginAsAdmin(String email) {
         this.role = UserRole.ADMIN;
         this.userName = "System Administrator";
-        this.email = (email != null && !email.trim().isEmpty()) ? email : ADMIN_EMAIL;
+        this.email = (email != null && !email.trim().isEmpty()) ? email : "";
     }
 
     public void logout() {

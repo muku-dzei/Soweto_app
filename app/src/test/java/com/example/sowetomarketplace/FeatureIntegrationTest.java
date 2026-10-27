@@ -73,6 +73,19 @@ public class FeatureIntegrationTest {
         db.close();
     }
 
+    @Test public void cartPublishesImmutableQuantitySnapshots() {
+        CartRepository cart = CartRepository.get();
+        cart.addToCart(product("cart-snapshot", "Food", 25, "Chileshe Farms"));
+        List<CartItem> firstSnapshot = cart.getCartItems().getValue();
+        assertNotNull(firstSnapshot);
+        assertEquals(1, firstSnapshot.get(0).quantity);
+
+        cart.updateQuantity(firstSnapshot.get(0), 1);
+
+        assertEquals("Old snapshots must not mutate under DiffUtil", 1, firstSnapshot.get(0).quantity);
+        assertEquals(2, cart.getCartItems().getValue().get(0).quantity);
+    }
+
     @Test public void aiListingsReachLiveFeedAndSearch() throws Exception {
         MarketRepository.init(RuntimeEnvironment.getApplication());
         MarketRepository repo = MarketRepository.get();
@@ -107,6 +120,8 @@ public class FeatureIntegrationTest {
         com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
                 com.example.sowetomarketplace.ui.login.LoginActivity.class).setup().get();
         ((MaterialButtonToggleGroup) login.findViewById(R.id.toggleGroupRoles)).check(R.id.btnRoleSeller);
+        ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
+        ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
         ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
         login.findViewById(R.id.btnSignIn).performClick();
         assertTrue(UserSession.get().isSeller());

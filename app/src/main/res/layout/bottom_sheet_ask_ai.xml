@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC"
+    android:background="#FFFDF8"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -13,7 +13,7 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="12dp"
-        android:background="#CBD5E1" />
+        android:background="#E9DDC8" />
 
     <!-- AI Header -->
     <LinearLayout
@@ -32,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Ask AI Assistant"
-                android:textColor="#0F172A"
+                android:textColor="#183A2C"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Your personal Soweto Market shopping guide."
-                android:textColor="#64748B"
+                android:textColor="#687269"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -128,7 +128,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="#0F172A"
+                app:cardBackgroundColor="#183A2C"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp">
 
@@ -151,7 +151,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="Halo! I can help you find products, check prices in Kwacha (ZMW), or recommend local artisans in Soweto Market. What are you looking for today?"
-                        android:textColor="#F8FAFC"
+                        android:textColor="#FFFDF8"
                         android:textSize="14sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -177,7 +177,7 @@
             app:boxCornerRadiusBottomStart="16dp"
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusTopStart="16dp"
-            app:boxStrokeColor="#2563C9">
+            app:boxStrokeColor="#C85A3D">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editPrompt"
@@ -185,7 +185,7 @@
                 android:layout_height="wrap_content"
                 android:imeOptions="actionSend"
                 android:inputType="textCapSentences"
-                android:textColor="#0F172A" />
+                android:textColor="#183A2C" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -193,7 +193,7 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:layout_marginStart="8dp"
-            android:backgroundTint="#2563C9"
+            android:backgroundTint="#C85A3D"
             android:insetLeft="0dp"
             android:insetTop="0dp"
             android:insetRight="0dp"
