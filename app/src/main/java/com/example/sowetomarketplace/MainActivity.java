@@ -30,8 +30,7 @@ import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.example.sowetomarketplace.data.repo.CartRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
-import com.example.sowetomarketplace.ui.cart.CartActivity;
-import com.google.android.material.button.MaterialButton;
+import com.example.sowetomarketplace.ui.AddProductDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.ArrayList;
@@ -66,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        MarketRepository.init(getApplicationContext());
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -162,9 +163,12 @@ public class MainActivity extends AppCompatActivity {
                 loadDataForCurrentRole();
                 return true;
             }
-            if (id == R.id.tab_trends) {
-                showProducts(MarketRepository.get().trends());
-                Toast.makeText(this, "Showing Trending Picks For You & Stores", Toast.LENGTH_SHORT).show();
+            if (id == R.id.tab_discover) {
+                showProducts(MarketRepository.get().discover());
+                return true;
+            }
+            if (id == R.id.tab_sell) {
+                new AddProductDialog().show(getSupportFragmentManager(), "AddProductDialog");
                 return true;
             }
             if (id == R.id.tab_sell) {
@@ -175,8 +179,8 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return true;
             }
-            if (id == R.id.tab_ask) {
-                Toast.makeText(this, "AI Shopping Assistant coming soon", Toast.LENGTH_SHORT).show();
+            if (id == R.id.tab_profile) {
+                startActivity(new android.content.Intent(this, ProfileActivity.class));
                 return true;
             }
             if (id == R.id.tab_profile) {

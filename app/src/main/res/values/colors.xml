@@ -30,6 +30,18 @@
     <color name="warning">#F59E0B</color>
     <color name="error">#DC2626</color>
 
+    <!-- Shelf Calm Dashboard Colors -->
+    <color name="shelf_accent">#2F5BD3</color>
+    <color name="shelf_bg">#F5F6F8</color>
+    <color name="shelf_text">#1B2230</color>
+    <color name="shelf_secondary">#566074</color>
+    <color name="shelf_urgent">#9A4A06</color>
+    <color name="shelf_border">#DDE1E8</color>
+    <color name="shelf_divider">#ECEFF3</color>
+    <color name="shelf_thumb">#DCE1EA</color>
+    <color name="shelf_input_border">#C9CFDA</color>
+    <color name="shelf_track">#E6E9EF</color>
+
     <!-- Overlay -->
     <color name="scrim_top">#99000000</color>
     <color name="scrim_bottom">#CC000000</color>

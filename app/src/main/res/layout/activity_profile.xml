@@ -1,0 +1,809 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/shelf_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="32dp"
+        android:paddingBottom="64dp"
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp"
+        android:maxWidth="1280dp"
+        android:layout_gravity="center_horizontal">
+
+        <!-- TOP BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="36dp">
+
+            <!-- Left: Accent square + "Your shelf" -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <View
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:background="@drawable/bg_shelf_square"
+                    android:layout_marginEnd="10dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your shelf"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_text" />
+
+            </LinearLayout>
+
+            <!-- Right: "New listing" button -->
+            <Button
+                android:id="@+id/btnNewListing"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minHeight="44dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="New listing"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/shelf_accent"
+                android:stateListAnimator="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp" />
+
+        </LinearLayout>
+
+        <!-- HEADLINE -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="28dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="14 things for sale.\n2 need you."
+                android:textSize="40sp"
+                android:textStyle="bold"
+                android:lineSpacingMultiplier="1.1"
+                android:textColor="@color/shelf_text" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="The rest are fine. Open a group only when you want to."
+                android:textSize="17sp"
+                android:textColor="@color/shelf_secondary"
+                android:layout_marginTop="10dp" />
+
+        </LinearLayout>
+
+        <!-- CONTROLS ROW -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="32dp">
+
+            <!-- Left: Segmented pill control -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:background="@drawable/bg_segment_track"
+                android:padding="4dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/segToday"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:minHeight="44dp"
+                    android:gravity="center"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="Today"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:background="@drawable/bg_segment_active" />
+
+                <TextView
+                    android:id="@+id/segAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:minHeight="44dp"
+                    android:gravity="center"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="All 14"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_secondary" />
+
+                <TextView
+                    android:id="@+id/segPaused"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:minHeight="44dp"
+                    android:gravity="center"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="Paused 3"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_secondary" />
+
+            </LinearLayout>
+
+            <!-- Right: Search input -->
+            <EditText
+                android:id="@+id/inputSearchShelf"
+                android:layout_width="260dp"
+                android:layout_height="44dp"
+                android:minHeight="44dp"
+                android:minWidth="260dp"
+                android:background="@drawable/bg_shelf_search"
+                android:hint="Search your shelf"
+                android:textColorHint="@color/shelf_secondary"
+                android:textColor="@color/shelf_text"
+                android:textSize="14sp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:inputType="text"
+                android:importantForAutofill="no" />
+
+        </LinearLayout>
+
+        <!-- SECTION 1: "Needs you" -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="32dp">
+
+            <!-- Header Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Needs you"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2 ITEMS"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08"
+                    android:textColor="@color/shelf_secondary" />
+
+            </LinearLayout>
+
+            <!-- White Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_shelf_card"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
+
+                <!-- Row 1 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Walnut side table"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="Offer · 5h left"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_urgent"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$165"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/shelf_divider" />
+
+                <!-- Row 2 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Brass desk lamp"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="Question waiting"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_urgent"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$40"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- SECTION 2: "Selling steadily" -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp">
+
+            <!-- Header Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Selling steadily"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Showing 5 of 9"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_secondary" />
+
+            </LinearLayout>
+
+            <!-- White Card with 5 rows -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_shelf_card"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
+
+                <!-- Row 1: Oak bookshelf -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Oak bookshelf"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="31 views"
+                        android:textSize="14sp"
+                        android:textColor="@color/shelf_secondary"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$220"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/shelf_divider" />
+
+                <!-- Row 2: Ceramic planter set -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Ceramic planter set"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="2 saves"
+                        android:textSize="14sp"
+                        android:textColor="@color/shelf_secondary"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$35"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/shelf_divider" />
+
+                <!-- Row 3: Vintage film camera -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Vintage film camera"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="1 save"
+                        android:textSize="14sp"
+                        android:textColor="@color/shelf_secondary"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$110"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/shelf_divider" />
+
+                <!-- Row 4: Standing desk -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Standing desk"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="9 views"
+                        android:textSize="14sp"
+                        android:textColor="@color/shelf_secondary"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$300"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/shelf_divider" />
+
+                <!-- Row 5: Wool throw blanket -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_shelf_thumb"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Wool throw blanket"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="wrap_content"
+                        android:text="3 views"
+                        android:textSize="14sp"
+                        android:textColor="@color/shelf_secondary"
+                        android:layout_marginEnd="16dp" />
+
+                    <TextView
+                        android:layout_width="72dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="$28"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:layout_marginEnd="16dp" />
+
+                    <Button
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Open"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/shelf_text"
+                        android:background="@drawable/bg_shelf_btn_outlined"
+                        android:stateListAnimator="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- "Show 4 more" Button -->
+        <Button
+            android:id="@+id/btnShowMore"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minHeight="44dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="Show 4 more"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/shelf_text"
+            android:background="@drawable/bg_shelf_btn_outlined"
+            android:stateListAnimator="@null"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- PAUSED FOLD -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_shelf_card"
+            android:paddingTop="20dp"
+            android:paddingBottom="20dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:layout_marginBottom="40dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Paused · 3"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/shelf_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Hidden from buyers. Nothing to do."
+                    android:textSize="14sp"
+                    android:textColor="@color/shelf_secondary"
+                    android:layout_marginTop="2dp" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnExpandPaused"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minHeight="44dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="Expand"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/shelf_text"
+                android:background="@drawable/bg_shelf_btn_outlined"
+                android:stateListAnimator="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp" />
+
+        </LinearLayout>
+
+        <!-- END-OF-LIST MARKER -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="That's your whole shelf."
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="@color/shelf_text" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Next check-in at 5:00 pm."
+                android:textSize="15sp"
+                android:textColor="@color/shelf_secondary"
+                android:layout_marginTop="4dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
