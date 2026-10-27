@@ -1,10 +1,15 @@
 package com.example.sowetomarketplace.ui;
 
 import android.app.Dialog;
-import android.content.ContentValues;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.InputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import com.example.sowetomarketplace.data.repo.MarketRepository;
+import com.example.sowetomarketplace.data.model.UserSession;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -20,7 +25,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.sowetomarketplace.R;
-import com.example.sowetomarketplace.data.local.AppDatabase;
 import com.example.sowetomarketplace.data.local.ProductEntity;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
@@ -54,8 +58,19 @@ public class AddProductDialog extends BottomSheetDialogFragment {
                 new ActivityResultContracts.GetContent(),
                 uri -> {
                     if (uri != null) {
-                        selectedImageUri = uri;
-                        loadPreview(uri.toString());
+                        // Retain our own copy: GetContent grants temporary URI access only.
+                        try (InputStream input = requireContext().getContentResolver().openInputStream(uri)) {
+                            File image = createImageFile();
+                            try (FileOutputStream output = new FileOutputStream(image)) {
+                                byte[] buffer = new byte[8192]; int count;
+                                if (input == null) throw new IOException("Unable to read selected image");
+                                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                            }
+                            selectedImageUri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".files", image);
+                            loadPreview(selectedImageUri.toString());
+                        } catch (IOException | SecurityException error) {
+                            Toast.makeText(requireContext(), "Unable to load selected photo", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
         );
@@ -96,22 +111,23 @@ public class AddProductDialog extends BottomSheetDialogFragment {
         btnPickGallery.setOnClickListener(v -> galleryLauncher.launch("image/*"));
 
         btnCapturePhoto.setOnClickListener(v -> {
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.Images.Media.TITLE, "New Product Photo");
-            values.put(MediaStore.Images.Media.DESCRIPTION, "Captured from camera for listing");
-            cameraImageUri = requireContext().getContentResolver().insert(
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
-            );
-            if (cameraImageUri != null) {
+            try {
+                cameraImageUri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".files", createImageFile());
                 cameraLauncher.launch(cameraImageUri);
-            } else {
-                Toast.makeText(requireContext(), "Unable to create camera file", Toast.LENGTH_SHORT).show();
+            } catch (IOException | android.content.ActivityNotFoundException error) {
+                Toast.makeText(requireContext(), "Camera unavailable. Choose a gallery photo instead.", Toast.LENGTH_SHORT).show();
             }
         });
 
         btnSubmit.setOnClickListener(v -> saveProduct());
 
         return dialog;
+    }
+
+    private File createImageFile() throws IOException {
+        File directory = new File(requireContext().getFilesDir(), "listing-images");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create image directory");
+        return File.createTempFile("listing-", ".jpg", directory);
     }
 
     private void loadPreview(String data) {
@@ -139,6 +155,7 @@ public class AddProductDialog extends BottomSheetDialogFragment {
         double price;
         try {
             price = Double.parseDouble(priceStr);
+            if (!Double.isFinite(price) || price <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
             Toast.makeText(requireContext(), "Invalid price format", Toast.LENGTH_SHORT).show();
             return;
@@ -156,19 +173,19 @@ public class AddProductDialog extends BottomSheetDialogFragment {
                 price,
                 "ZMW",
                 imageUrl,
-                "Soweto Vendor",
+                UserSession.get().getStoreName(),
                 null,
                 0,
                 0,
                 true
         );
 
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            AppDatabase.getDatabase(requireContext()).productDao().insert(newProduct);
-            requireActivity().runOnUiThread(() -> {
-                Toast.makeText(requireContext(), "Item listed successfully!", Toast.LENGTH_SHORT).show();
-                dismiss();
-            });
+        MarketRepository.init(requireContext().getApplicationContext());
+        btnSubmit.setEnabled(false);
+        MarketRepository.get().addProduct(newProduct.toDomain(), () -> {
+            if (!isAdded()) return;
+            Toast.makeText(requireContext(), "Item listed successfully!", Toast.LENGTH_SHORT).show();
+            dismiss();
         });
     }
 }

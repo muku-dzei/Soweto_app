@@ -1,92 +1,114 @@
 package com.example.sowetomarketplace.data.repo;
 
 import android.content.Context;
-
+import android.os.Handler;
+import android.os.Looper;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
-
-import com.example.sowetomarketplace.data.local.AppDatabase;
-import com.example.sowetomarketplace.data.local.ProductDao;
-import com.example.sowetomarketplace.data.local.ProductEntity;
+import com.example.sowetomarketplace.data.ai.MarketConnectAiService;
+import com.example.sowetomarketplace.data.local.*;
 import com.example.sowetomarketplace.data.model.Product;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class MarketRepository {
-
     public static class SellerReview {
-        public final String reviewerName;
-        public final String comment;
+        public final String reviewerName, comment, date;
         public final float rating;
-        public final String date;
-
         public SellerReview(String reviewerName, String comment, float rating, String date) {
-            this.reviewerName = reviewerName;
-            this.comment = comment;
-            this.rating = rating;
-            this.date = date;
+            this.reviewerName = reviewerName; this.comment = comment;
+            this.rating = rating; this.date = date;
         }
     }
-
     private static MarketRepository INSTANCE;
-    private static Context appContext;
     private final ProductDao productDao;
+    private final LiveData<List<Product>> catalog;
 
-    public static void init(Context context) {
-        if (context != null) {
-            appContext = context.getApplicationContext();
-        }
-        if (INSTANCE == null && appContext != null) {
-            INSTANCE = new MarketRepository(appContext);
-        }
+    public static synchronized void init(Context context) {
+        if (INSTANCE == null) INSTANCE = new MarketRepository(context.getApplicationContext());
     }
-
     public static MarketRepository get() {
-        if (INSTANCE == null) {
-            if (appContext == null) {
-                throw new IllegalStateException("MarketRepository must be initialized with Context using MarketRepository.init(context) before calling get().");
-            }
-            INSTANCE = new MarketRepository(appContext);
-        }
+        if (INSTANCE == null) throw new IllegalStateException("Initialize MarketRepository with application context first");
         return INSTANCE;
     }
-
     private MarketRepository(Context context) {
-        AppDatabase db = AppDatabase.getDatabase(context);
-        productDao = db.productDao();
-    }
-
-    public LiveData<List<Product>> feed() {
-        LiveData<List<ProductEntity>> entityLiveData = productDao.getAllProducts();
-        return Transformations.map(entityLiveData, entities -> {
-            List<Product> list = new ArrayList<>();
-            if (entities != null) {
-                for (ProductEntity entity : entities) {
-                    list.add(entity.toDomain());
-                }
-            }
-            return list;
+        productDao = AppDatabase.getDatabase(context).productDao();
+        catalog = Transformations.map(productDao.getAllProducts(), entities -> {
+            List<Product> products = new ArrayList<>();
+            if (entities != null) for (ProductEntity entity : entities) products.add(entity.toDomain());
+            products.sort((a, b) -> Boolean.compare(b.isOpenNow(), a.isOpenNow()));
+            return products;
         });
     }
-
-    public LiveData<List<Product>> discover() {
-        LiveData<List<ProductEntity>> entityLiveData = productDao.getAllProducts();
-        return Transformations.map(entityLiveData, entities -> {
-            List<Product> list = new ArrayList<>();
-            if (entities != null) {
-                for (ProductEntity entity : entities) {
-                    list.add(entity.toDomain());
-                }
-            }
-            // Duplicate to simulate discover feed variety
-            list.addAll(list);
-            return list;
+    public LiveData<List<Product>> feed() { return catalog; }
+    public LiveData<List<Product>> discover() { return catalog; }
+    public LiveData<List<Product>> trends() {
+        return Transformations.map(catalog, products -> {
+            List<Product> sorted = new ArrayList<>(products);
+            sorted.sort((a, b) -> Integer.compare(b.likes, a.likes));
+            return new ArrayList<>(sorted.subList(0, Math.min(3, sorted.size())));
         });
     }
-
-    private List<Product> sampleDiscover() {
-        return sampleFeed();
+    public LiveData<List<Product>> sellerProducts(String sellerName) {
+        return Transformations.map(catalog, products -> {
+            List<Product> mine = new ArrayList<>();
+            for (Product product : products) if (sellerName != null && sellerName.equalsIgnoreCase(product.sellerName)) mine.add(product);
+            return mine;
+        });
     }
+    public void addProduct(Product product) { addProduct(product, () -> {}); }
+    public void addProduct(Product product, Runnable onSaved) {
+        if (product == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            productDao.insert(ProductEntity.fromDomain(product));
+            new Handler(Looper.getMainLooper()).post(onSaved);
+        });
+    }
+    public LiveData<List<Product>> searchNaturalLanguage(String query) {
+        MutableLiveData<MarketConnectAiService.SearchQuery> parsedQuery = new MutableLiveData<>();
+        LiveData<List<Product>> results = Transformations.switchMap(parsedQuery, parsed ->
+            Transformations.map(catalog, products -> {
+                List<Product> matches = new ArrayList<>();
+                for (Product product : products) {
+                    if (parsed.minPrice != null && product.price < parsed.minPrice.doubleValue()) continue;
+                    if (parsed.maxPrice != null && product.price > parsed.maxPrice.doubleValue()) continue;
+                    String text = (product.title + " " + product.description + " " + product.category).toLowerCase(Locale.ROOT);
+                    MarketConnectAiService.ProductCategory category = MarketConnectAiService.ProductCategory.parse(product.category);
+                    if (category == MarketConnectAiService.ProductCategory.UNKNOWN) {
+                        MarketConnectAiService.AIResult<MarketConnectAiService.ProductCategorisation> guess =
+                            MarketConnectAiService.getInstance().service().categoriseProduct(
+                                new MarketConnectAiService.ProductDraft(product.title, product.description, product.category));
+                        if (guess instanceof MarketConnectAiService.AIResult.Success) category =
+                            ((MarketConnectAiService.AIResult.Success<MarketConnectAiService.ProductCategorisation>) guess).data().category;
+                    }
+                    if (parsed.category.isKnown() && category != parsed.category) continue;
+                    if (!parsed.keywords.isEmpty() && parsed.keywords.stream().noneMatch(k -> text.contains(k.toLowerCase(Locale.ROOT)))) continue;
+                    matches.add(product);
+                }
+                if (parsed.sort == MarketConnectAiService.SortOrder.PRICE_ASC) matches.sort((a,b) -> Double.compare(a.price,b.price));
+                if (parsed.sort == MarketConnectAiService.SortOrder.PRICE_DESC) matches.sort((a,b) -> Double.compare(b.price,a.price));
+                return matches;
+            }));
+        MarketConnectAiService.getInstance().service().parseSearchAsync(query, new MarketConnectAiService.AiCallback<>() {
+            public void onSuccess(MarketConnectAiService.SearchQuery parsed) { parsedQuery.setValue(parsed); }
+            public void onError(MarketConnectAiService.AIError error) {
+                parsedQuery.setValue(new MarketConnectAiService.SearchQuery(query, Collections.emptyList(),
+                    MarketConnectAiService.ProductCategory.UNKNOWN, null, null, null, "ZMW", null, null, null, null, null));
+            }
+        });
+        return results;
+    }
+    public LiveData<List<SellerReview>> sellerReviews() {
+        MutableLiveData<List<SellerReview>> live = new MutableLiveData<>();
+        List<SellerReview> reviews = new ArrayList<>();
+        reviews.add(new SellerReview("Thabo M.", "The handcrafted Zambezi bowl is magnificent! Real Mukwa wood and food-safe finish.", 5.0f, "2 days ago"));
+        reviews.add(new SellerReview("Sipho K.", "Prompt delivery in Orlando West. Beautiful craftsmanship.", 5.0f, "1 week ago"));
+        reviews.add(new SellerReview("Nandi Z.", "Great communication from Chikondi Woodworks. Highly recommended local maker!", 4.8f, "2 weeks ago"));
+        live.setValue(reviews);
+        return live;
+    }
+
 }

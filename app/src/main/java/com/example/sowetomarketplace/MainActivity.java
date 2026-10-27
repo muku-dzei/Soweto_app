@@ -26,12 +26,19 @@ import coil.Coil;
 import coil.ImageLoader;
 import coil.request.ImageRequest;
 
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import com.example.sowetomarketplace.data.ai.MarketConnectAiService;
 import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.example.sowetomarketplace.data.repo.CartRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
 import com.example.sowetomarketplace.ui.AddProductDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
+import com.example.sowetomarketplace.ui.cart.CartActivity;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -52,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
     private ProductAdapter adapter;
     private LiveData<List<Product>> activeSource;
     private String selectedCategory = "All";
+    private String searchQuery = "";
 
     private TextView tvGreetingTime;
     private TextView tvUserBadge;
@@ -86,6 +94,8 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.category_new_in).setOnClickListener(v -> setCategory("NEW IN"));
         findViewById(R.id.category_sale).setOnClickListener(v -> setCategory("SALE"));
         findViewById(R.id.category_clothing).setOnClickListener(v -> setCategory("CLOTHING"));
+        findViewById(R.id.category_home).setOnClickListener(v -> setCategory("Home & Decor"));
+        findViewById(R.id.category_food).setOnClickListener(v -> setCategory("Food"));
         findViewById(R.id.category_jewelry).setOnClickListener(v -> setCategory("JEWELRY"));
 
         com.google.android.material.textfield.TextInputEditText etSearchBox = findViewById(R.id.etSearchBox);
@@ -150,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
         View btnAddListing = findViewById(R.id.btnAddListing);
         if (btnAddListing != null) {
             btnAddListing.setOnClickListener(v ->
-                    Toast.makeText(this, "New listing creation form coming soon!", Toast.LENGTH_SHORT).show()
+                    new AddProductDialog().show(getSupportFragmentManager(), "AddProductDialog")
             );
         }
 
@@ -163,28 +173,20 @@ public class MainActivity extends AppCompatActivity {
                 loadDataForCurrentRole();
                 return true;
             }
-            if (id == R.id.tab_discover) {
-                showProducts(MarketRepository.get().discover());
+            if (id == R.id.tab_trends) {
+                showProducts(MarketRepository.get().trends());
                 return true;
             }
             if (id == R.id.tab_sell) {
-                new AddProductDialog().show(getSupportFragmentManager(), "AddProductDialog");
+                showSellBottomSheet();
                 return true;
             }
-            if (id == R.id.tab_sell) {
-                if (UserSession.get().isSeller()) {
-                    Toast.makeText(this, "Seller Inventory Manager", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(this, "Upgrade to Seller Account to post items", Toast.LENGTH_SHORT).show();
-                }
+            if (id == R.id.tab_ask) {
+                showAskAiBottomSheet();
                 return true;
             }
             if (id == R.id.tab_profile) {
                 startActivity(new android.content.Intent(this, ProfileActivity.class));
-                return true;
-            }
-            if (id == R.id.tab_profile) {
-                showProfileDialog();
                 return true;
             }
             return false;
@@ -266,6 +268,8 @@ public class MainActivity extends AppCompatActivity {
         setCategoryChip(R.id.category_new_in, "NEW IN".equals(selectedCategory));
         setCategoryChip(R.id.category_sale, "SALE".equals(selectedCategory));
         setCategoryChip(R.id.category_clothing, "CLOTHING".equals(selectedCategory));
+        setCategoryChip(R.id.category_home, "Home & Decor".equals(selectedCategory));
+        setCategoryChip(R.id.category_food, "Food".equals(selectedCategory));
         setCategoryChip(R.id.category_jewelry, "JEWELRY".equals(selectedCategory));
     }
 
@@ -291,20 +295,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void filterProductsByQuery(String query) {
-        List<Product> filtered = new ArrayList<>();
-        String q = query.toLowerCase(Locale.getDefault()).trim();
-        for (Product p : allProducts) {
-            if (q.isEmpty()
-                    || (p.title != null && p.title.toLowerCase(Locale.getDefault()).contains(q))
-                    || (p.description != null && p.description.toLowerCase(Locale.getDefault()).contains(q))
-                    || (p.category != null && p.category.toLowerCase(Locale.getDefault()).contains(q))
-                    || (p.sellerName != null && p.sellerName.toLowerCase(Locale.getDefault()).contains(q))) {
-                filtered.add(p);
-            }
-        }
-        if (adapter != null) {
-            adapter.updateList(filtered);
-        }
+        searchQuery = query.toLowerCase(Locale.ROOT).trim();
+        applyCategoryFilter();
     }
 
     private void openLoginActivity() {
@@ -322,14 +314,296 @@ public class MainActivity extends AppCompatActivity {
     private void applyCategoryFilter() {
         List<Product> filtered = new ArrayList<>();
         for (Product product : allProducts) {
-            if ("All".equals(selectedCategory)
-                    || (product.category != null
-                    && product.category.toLowerCase(Locale.ROOT)
-                    .contains(selectedCategory.toLowerCase(Locale.ROOT)))) {
-                filtered.add(product);
+            boolean categoryMatches = "All".equals(selectedCategory)
+                || (product.category != null && product.category.equalsIgnoreCase(selectedCategory));
+            if (!categoryMatches && ("CLOTHING".equals(selectedCategory) || "Home & Decor".equals(selectedCategory) || "Food".equals(selectedCategory))) {
+                MarketConnectAiService.ProductCategory category = MarketConnectAiService.ProductCategory.parse(product.category);
+                if (!category.isKnown()) {
+                    MarketConnectAiService.AIResult<MarketConnectAiService.ProductCategorisation> guess = MarketConnectAiService.getInstance()
+                        .service().categoriseProduct(new MarketConnectAiService.ProductDraft(product.title, product.description, ""));
+                    if (guess instanceof MarketConnectAiService.AIResult.Success) category =
+                        ((MarketConnectAiService.AIResult.Success<MarketConnectAiService.ProductCategorisation>) guess).data().category;
+                }
+                categoryMatches = ("CLOTHING".equals(selectedCategory) && category == MarketConnectAiService.ProductCategory.CLOTHING)
+                    || ("Home & Decor".equals(selectedCategory) && category == MarketConnectAiService.ProductCategory.HOME_DECOR)
+                    || ("Food".equals(selectedCategory) && category.isFood());
             }
+            String searchable = (product.title + " " + product.description + " " + product.category + " " + product.sellerName).toLowerCase(Locale.ROOT);
+            if (categoryMatches && (searchQuery.isEmpty() || searchable.contains(searchQuery))) filtered.add(product);
         }
-        adapter.updateList(filtered);
+        if (adapter != null) adapter.updateList(filtered);
+    }
+
+    private void showSellBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_sell, null);
+        dialog.setContentView(sheetView);
+
+        EditText editTitle = sheetView.findViewById(R.id.editTitle);
+        EditText editDescription = sheetView.findViewById(R.id.editDescription);
+        EditText editPrice = sheetView.findViewById(R.id.editPrice);
+        TextView textAiCategory = sheetView.findViewById(R.id.textAiCategory);
+        TextView textCategoryStatus = sheetView.findViewById(R.id.textCategoryStatus);
+        TextView textPriceAdvice = sheetView.findViewById(R.id.textPriceAdvice);
+        TextView textPriceReasoning = sheetView.findViewById(R.id.textPriceReasoning);
+
+        TextView chipHome = sheetView.findViewById(R.id.chipHome);
+        TextView chipFashion = sheetView.findViewById(R.id.chipFashion);
+        TextView chipFood = sheetView.findViewById(R.id.chipFood);
+        TextView chipElectronics = sheetView.findViewById(R.id.chipElectronics);
+
+        final String[] currentCategory = {"Home & Decor"};
+        final boolean[] isHumanOverridden = {false};
+        final int[] categoryRequest = {0};
+
+        Runnable updateCategoryAndPrice = () -> {
+            String title = editTitle.getText() != null ? editTitle.getText().toString() : "";
+            String desc = editDescription.getText() != null ? editDescription.getText().toString() : "";
+
+            final int request = ++categoryRequest[0];
+            if (!isHumanOverridden[0]) {
+                MarketConnectAiService.ProductDraft draft = new MarketConnectAiService.ProductDraft(title, desc, "");
+                MarketConnectAiService.getInstance().service().categoriseProductAsync(draft, new MarketConnectAiService.AiCallback<>() {
+                    @Override
+                    public void onSuccess(MarketConnectAiService.ProductCategorisation result) {
+                        if (request != categoryRequest[0] || isHumanOverridden[0] || !dialog.isShowing()) return;
+                        currentCategory[0] = result.category != null && result.category.isKnown() ? result.category.label() : "Home & Decor";
+                        textAiCategory.setText("✨ AI Category Prediction: " + currentCategory[0] + " (" + (int)(result.confidenceScore * 100) + "% confidence)");
+                        textCategoryStatus.setText("Auto-selected by AI. Tap a chip below if incorrect:");
+
+                        updateCategoryChipsUI(currentCategory[0], chipHome, chipFashion, chipFood, chipElectronics);
+                        fetchPriceAdvice(currentCategory[0], title, textPriceAdvice, textPriceReasoning, editPrice);
+                    }
+
+                    @Override
+                    public void onError(MarketConnectAiService.AIError error) {
+                        fetchPriceAdvice(currentCategory[0], title, textPriceAdvice, textPriceReasoning, editPrice);
+                    }
+                });
+            } else {
+                fetchPriceAdvice(currentCategory[0], title, textPriceAdvice, textPriceReasoning, editPrice);
+            }
+        };
+
+        View.OnClickListener onChipClickListener = v -> {
+            isHumanOverridden[0] = true;
+            if (v.getId() == R.id.chipHome) currentCategory[0] = "Home & Decor";
+            else if (v.getId() == R.id.chipFashion) currentCategory[0] = "Fashion";
+            else if (v.getId() == R.id.chipFood) currentCategory[0] = "Food";
+            else if (v.getId() == R.id.chipElectronics) currentCategory[0] = "Electronics";
+
+            textAiCategory.setText("⚡ Category: " + currentCategory[0] + " (Human Override)");
+            textCategoryStatus.setText("Manual override active. Price advisor recalculated below:");
+            updateCategoryChipsUI(currentCategory[0], chipHome, chipFashion, chipFood, chipElectronics);
+
+            String title = editTitle.getText() != null ? editTitle.getText().toString() : "";
+            fetchPriceAdvice(currentCategory[0], title, textPriceAdvice, textPriceReasoning, editPrice);
+        };
+
+        chipHome.setOnClickListener(onChipClickListener);
+        chipFashion.setOnClickListener(onChipClickListener);
+        chipFood.setOnClickListener(onChipClickListener);
+        chipElectronics.setOnClickListener(onChipClickListener);
+
+        android.text.TextWatcher draftWatcher = new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) { updateCategoryAndPrice.run(); }
+            public void afterTextChanged(android.text.Editable s) {}
+        };
+        editTitle.addTextChangedListener(draftWatcher);
+        editDescription.addTextChangedListener(draftWatcher);
+
+        sheetView.findViewById(R.id.buttonPublish).setOnClickListener(v -> {
+            String title = editTitle.getText() != null ? editTitle.getText().toString().trim() : "";
+            String desc = editDescription.getText() != null ? editDescription.getText().toString().trim() : "";
+            String priceStr = editPrice.getText() != null ? editPrice.getText().toString().trim() : "";
+            double price;
+            try {
+                price = Double.parseDouble(priceStr);
+                if (!Double.isFinite(price) || price <= 0) throw new NumberFormatException();
+            } catch (NumberFormatException invalid) {
+                editPrice.setError("Enter a price greater than zero");
+                return;
+            }
+
+            if (title.isEmpty()) {
+                Toast.makeText(this, "Please enter a product title", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            String imgUrl = "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=1200";
+            if ("Fashion".equals(currentCategory[0])) imgUrl = "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=1200";
+            else if ("Food".equals(currentCategory[0])) imgUrl = "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1200";
+
+            Product newProduct = new Product(
+                    "p_" + System.currentTimeMillis(),
+                    title,
+                    desc,
+                    currentCategory[0],
+                    price,
+                    "ZMW",
+                    imgUrl,
+                    UserSession.get().getStoreName(),
+                    null,
+                    1,
+                    0,
+                    true
+            );
+
+            MarketRepository.get().addProduct(newProduct, () -> {
+                Toast.makeText(this, "Listing published successfully to Soweto Feed!", Toast.LENGTH_LONG).show();
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+        updateCategoryAndPrice.run();
+    }
+
+    private void updateCategoryChipsUI(String selected, TextView chipHome, TextView chipFashion, TextView chipFood, TextView chipElectronics) {
+        MarketConnectAiService.ProductCategory category = MarketConnectAiService.ProductCategory.parse(selected);
+        setChipStyle(chipHome, category == MarketConnectAiService.ProductCategory.HOME_DECOR);
+        setChipStyle(chipFashion, category == MarketConnectAiService.ProductCategory.CLOTHING);
+        setChipStyle(chipFood, category.isFood());
+        setChipStyle(chipElectronics, category == MarketConnectAiService.ProductCategory.ELECTRONICS);
+    }
+
+    private void setChipStyle(TextView chip, boolean selected) {
+        chip.setBackgroundResource(selected ? R.drawable.bg_chip_selected : R.drawable.bg_chip);
+        chip.setTextColor(selected ? 0xFF0F172A : 0xFF334155);
+    }
+
+    private void fetchPriceAdvice(String categoryLabel, String title, TextView textPriceAdvice, TextView textPriceReasoning, EditText editPrice) {
+        MarketConnectAiService.ProductCategory cat = MarketConnectAiService.ProductCategory.parse(categoryLabel);
+        MarketConnectAiService.PriceAdviceRequest request = new MarketConnectAiService.PriceAdviceRequest(
+                title, cat, MarketConnectAiService.Unit.PIECE, null, "Soweto Market"
+        );
+        MarketConnectAiService.getInstance().service().advisePriceAsync(request, new MarketConnectAiService.AiCallback<>() {
+            @Override
+            public void onSuccess(MarketConnectAiService.PriceAdvice advice) {
+                textPriceAdvice.setText(String.format(Locale.getDefault(),
+                        "💡 AI Price Advisor: Suggested ZMW %,.2f (Range: ZMW %,.2f - ZMW %,.2f)",
+                        advice.suggestedPrice.doubleValue(),
+                        advice.lowPrice.doubleValue(),
+                        advice.highPrice.doubleValue()));
+                textPriceReasoning.setText(advice.reasoning);
+                if (editPrice.getText() == null || editPrice.getText().toString().isEmpty()) {
+                    editPrice.setText(String.format(Locale.getDefault(), "%.2f", advice.suggestedPrice.doubleValue()));
+                }
+            }
+
+            @Override
+            public void onError(MarketConnectAiService.AIError error) {}
+        });
+    }
+
+    private void showAskAiBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_ask_ai, null);
+        dialog.setContentView(sheetView);
+
+        EditText editPrompt = sheetView.findViewById(R.id.editPrompt);
+        LinearLayout chatContainer = sheetView.findViewById(R.id.chatContainer);
+        ScrollView chatScrollView = sheetView.findViewById(R.id.chatScrollView);
+
+        TextView promptBowls = sheetView.findViewById(R.id.promptBowls);
+        TextView promptCoffee = sheetView.findViewById(R.id.promptCoffee);
+        TextView promptBags = sheetView.findViewById(R.id.promptBags);
+
+        Runnable sendAction = () -> {
+            String query = editPrompt.getText() != null ? editPrompt.getText().toString().trim() : "";
+            if (query.isEmpty()) return;
+
+            editPrompt.setText("");
+            addUserChatMessage(chatContainer, query);
+            chatScrollView.post(() -> chatScrollView.fullScroll(View.FOCUS_DOWN));
+
+            LiveData<List<Product>> results = MarketRepository.get().searchNaturalLanguage(query);
+            results.observe(this, new Observer<List<Product>>() {
+                @Override public void onChanged(List<Product> matches) {
+                    if (matches == null) return;
+                    results.removeObserver(this);
+                    if (!dialog.isShowing()) return;
+                    String reply = matches.isEmpty() ? "No matching products found. Try another category or budget."
+                        : "I found " + matches.get(0).title + " for " + matches.get(0).formattedPrice()
+                            + (matches.size() > 1 ? " and " + (matches.size() - 1) + " other matching item(s)." : ".");
+                    addAiChatMessage(chatContainer, reply);
+                    chatScrollView.post(() -> chatScrollView.fullScroll(View.FOCUS_DOWN));
+                }
+            });
+        };
+
+        sheetView.findViewById(R.id.buttonSend).setOnClickListener(v -> sendAction.run());
+
+        View.OnClickListener promptClickListener = v -> {
+            if (v.getId() == R.id.promptBowls) editPrompt.setText("handcrafted wooden bowl under 300 ZMW");
+            else if (v.getId() == R.id.promptCoffee) editPrompt.setText("roasted coffee beans from Mbala");
+            else if (v.getId() == R.id.promptBags) editPrompt.setText("Chitenge tote bag in Fashion");
+            sendAction.run();
+        };
+
+        promptBowls.setOnClickListener(promptClickListener);
+        promptCoffee.setOnClickListener(promptClickListener);
+        promptBags.setOnClickListener(promptClickListener);
+
+        dialog.show();
+    }
+
+    private void addUserChatMessage(LinearLayout container, String text) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(0xFFFFFFFF);
+        tv.setTextSize(14f);
+        tv.setPadding(28, 20, 28, 20);
+
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(0xFF2563C9);
+        gd.setCornerRadius(24f);
+        tv.setBackground(gd);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        lp.gravity = android.view.Gravity.END;
+        lp.setMargins(60, 10, 0, 10);
+        tv.setLayoutParams(lp);
+        container.addView(tv);
+    }
+
+    private void addAiChatMessage(LinearLayout container, String text) {
+        com.google.android.material.card.MaterialCardView card = new com.google.android.material.card.MaterialCardView(this);
+        card.setCardBackgroundColor(0xFF0F172A);
+        card.setRadius(24f);
+        card.setCardElevation(0f);
+
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        inner.setPadding(28, 20, 28, 20);
+
+        TextView title = new TextView(this);
+        title.setText("✨ AI Assistant");
+        title.setTextColor(0xFFBAE6FD);
+        title.setTextSize(12f);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        TextView body = new TextView(this);
+        body.setText(text);
+        body.setTextColor(0xFFF8FAFC);
+        body.setTextSize(14f);
+        body.setPadding(0, 8, 0, 0);
+
+        inner.addView(title);
+        inner.addView(body);
+        card.addView(inner);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        lp.setMargins(0, 10, 60, 10);
+        card.setLayoutParams(lp);
+        container.addView(card);
     }
 
     private static class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHolder> {

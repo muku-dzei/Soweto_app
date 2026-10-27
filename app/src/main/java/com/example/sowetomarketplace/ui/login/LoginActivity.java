@@ -62,7 +62,14 @@ public class LoginActivity extends AppCompatActivity {
         initViews();
         setupRoleToggle();
         setupClickListeners();
-        updateRoleUi(UserSession.UserRole.CUSTOMER);
+        String requestedRole = getIntent().getStringExtra("USER_ROLE");
+        if ("Vendor".equals(requestedRole)) {
+            ((MaterialButtonToggleGroup) findViewById(R.id.toggleGroupRoles)).check(R.id.btnRoleSeller);
+            updateRoleUi(UserSession.UserRole.SELLER);
+        } else {
+            updateRoleUi(UserSession.UserRole.CUSTOMER);
+        }
+        if ("Administrator".equals(requestedRole)) showAdminLoginDialog();
     }
 
     private void initViews() {

@@ -2,6 +2,8 @@ package com.example.sowetomarketplace.data.local;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.ColumnInfo;
 import androidx.room.PrimaryKey;
 
 import com.example.sowetomarketplace.data.model.Product;
@@ -29,6 +31,12 @@ public class ProductEntity {
         this.id = "";
     }
 
+    @ColumnInfo(defaultValue = "8")
+    public int openingHour = 8;
+    @ColumnInfo(defaultValue = "17")
+    public int closingHour = 17;
+
+    @Ignore
     public ProductEntity(@NonNull String id, String title, String description, String category,
                          double price, String currency, String imageUrl,
                          String sellerName, String sellerAvatarUrl,
@@ -48,7 +56,7 @@ public class ProductEntity {
     }
 
     public static ProductEntity fromDomain(Product product) {
-        return new ProductEntity(
+        ProductEntity entity = new ProductEntity(
                 product.id,
                 product.title,
                 product.description,
@@ -62,6 +70,9 @@ public class ProductEntity {
                 product.comments,
                 product.aiTagged
         );
+        entity.openingHour = product.openingHour;
+        entity.closingHour = product.closingHour;
+        return entity;
     }
 
     public Product toDomain() {
@@ -77,7 +88,7 @@ public class ProductEntity {
                 sellerAvatarUrl,
                 likes,
                 comments,
-                aiTagged
+                aiTagged, openingHour, closingHour
         );
     }
 }
