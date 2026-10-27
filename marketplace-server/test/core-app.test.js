@@ -60,7 +60,11 @@ test('creates a normalized listing and rejects invalid title or price', async ()
     for (const payload of [
       { title: ' ', price: 25, sellerId: 'seller-7' },
       { title: 'Eggs', price: 0, sellerId: 'seller-7' },
-      { title: 'Eggs', price: 'not-a-number', sellerId: 'seller-7' }
+      { title: 'Eggs', price: 'not-a-number', sellerId: 'seller-7' },
+      { title: 'Eggs', price: true, sellerId: 'seller-7' },
+      { title: 'Eggs', price: [12], sellerId: 'seller-7' },
+      { title: 'Eggs', price: 0.001, sellerId: 'seller-7' },
+      { title: 'Eggs', price: 1e308, sellerId: 'seller-7' }
     ]) {
       const invalid = await json(await fetch(`${base}/api/internal/listings`, {
         method: 'POST', headers, body: JSON.stringify(payload)
@@ -68,5 +72,8 @@ test('creates a normalized listing and rejects invalid title or price', async ()
       assert.equal(invalid.status, 400);
       assert.equal(invalid.body.error.code, 'INVALID_LISTING');
     }
+
+    const remaining = await json(await fetch(`${base}/api/internal/listings`, { headers }));
+    assert.equal(remaining.body.count, 1);
   });
 });

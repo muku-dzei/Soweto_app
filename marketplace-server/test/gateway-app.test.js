@@ -81,3 +81,26 @@ test('core unavailability returns a stable 503 error', async () => {
     });
   });
 });
+
+test('a timeout while reading the core response body returns 503, not the upstream success status', async () => {
+  const app = appWith(async () => ({
+    status: 200,
+    async json() {
+      throw new DOMException('The operation was aborted', 'AbortError');
+    }
+  }));
+  await withServer(app, async base => {
+    const response = await fetch(`${base}/api/v1/marketplace/items`);
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, 'CORE_UNAVAILABLE');
+  });
+});
+
+test('malformed core JSON returns a 502 response', async () => {
+  const app = appWith(async () => new Response('not-json', { status: 200 }));
+  await withServer(app, async base => {
+    const response = await fetch(`${base}/api/v1/marketplace/items`);
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).error.code, 'INVALID_CORE_RESPONSE');
+  });
+});

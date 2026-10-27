@@ -4,8 +4,11 @@ import cors from 'cors';
 async function responseBody(response) {
   try {
     return await response.json();
-  } catch {
-    return { error: { code: 'INVALID_CORE_RESPONSE', message: 'Marketplace service returned an invalid response' } };
+  } catch (error) {
+    if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error;
+    const invalidResponse = new Error('Marketplace service returned an invalid response');
+    invalidResponse.code = 'INVALID_CORE_RESPONSE';
+    throw invalidResponse;
   }
 }
 
@@ -36,7 +39,8 @@ export function createGatewayApp({
   };
 
   const relay = async (response, coreResponse) => {
-    response.status(coreResponse.status).json(await responseBody(coreResponse));
+    const body = await responseBody(coreResponse);
+    response.status(coreResponse.status).json(body);
   };
 
   app.get('/health', (_request, response) => response.json({ status: 'healthy', service: 'marketplace-gateway' }));
@@ -74,6 +78,11 @@ export function createGatewayApp({
   app.use((error, _request, response, _next) => {
     if (error instanceof SyntaxError) {
       return response.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON' } });
+    }
+    if (error?.code === 'INVALID_CORE_RESPONSE') {
+      return response.status(502).json({
+        error: { code: error.code, message: 'Marketplace service returned an invalid response' }
+      });
     }
     response.status(503).json({
       error: { code: 'CORE_UNAVAILABLE', message: 'Marketplace service is temporarily unavailable' }
