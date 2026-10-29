@@ -131,4 +131,3 @@ The UI release includes functional local persistence for listing drafts, stock q
 - Cart totals and quantity behavior remain correct, and checkout stays explicitly simulated.
 - Existing Android and marketplace-server tests pass; new role/navigation tests cover both roles and invalid role input.
 - Rendered screenshots are produced from the implemented Android layouts for review.
-

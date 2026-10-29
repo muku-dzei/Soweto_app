@@ -194,4 +194,3 @@
 - [ ] **Step 3: Run `npm test` and `npm audit --omit=dev` in `marketplace-server`; require 13 tests and zero production vulnerabilities unless the unchanged upstream dependency state has changed.**
 - [ ] **Step 4: Render the implemented Android layouts with native Robolectric graphics, inspect every image, and store JPEG/PNG copies outside the repository.**
 - [ ] **Step 5: Review the complete diff against the spec, fix material gaps through failing tests, rerun verification, and commit `test: verify role-aware marketplace redesign`.**
-
