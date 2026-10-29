@@ -31,7 +31,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ask AI Assistant"
+                android:text="Market Guide"
                 android:textColor="#183A2C"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -171,7 +171,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Ask AI anything (e.g. cheap coffee beans)..."
+            android:hint="What are you looking for?"
             app:boxBackgroundColor="#FFFFFF"
             app:boxCornerRadiusBottomEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
