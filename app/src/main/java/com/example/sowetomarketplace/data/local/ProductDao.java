@@ -25,4 +25,10 @@ public interface ProductDao {
 
     @Query("SELECT COUNT(*) FROM products")
     int getCount();
+
+    @Query("SELECT * FROM products WHERE sellerName = :seller AND listingStatus = :status")
+    LiveData<List<ProductEntity>> sellerProductsByStatus(String seller, String status);
+
+    @Query("UPDATE products SET listingStatus = :status, isDraft = :isDraft WHERE id = :id")
+    void updateListingStatus(String id, String status, boolean isDraft);
 }

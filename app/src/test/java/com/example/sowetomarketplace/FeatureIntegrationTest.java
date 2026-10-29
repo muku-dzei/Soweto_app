@@ -265,12 +265,15 @@ public class FeatureIntegrationTest {
         old.execSQL("INSERT INTO products VALUES ('old', 'Old listing', 'Before merge', 'Fashion', 80, 'ZMW', '', 'My Store', NULL, 1, 0, 1)");
         old.setVersion(1); old.close();
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-test")
-            .addMigrations(AppDatabase.MIGRATION_1_2).allowMainThreadQueries().build();
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3).allowMainThreadQueries().build();
         Product restored = migrated.productDao().getAllProductsSync().get(0).toDomain();
         assertEquals("old", restored.id);
         assertEquals(80, restored.price, 0);
         assertEquals(8, restored.openingHour);
         assertEquals(17, restored.closingHour);
+        assertEquals(10, restored.stockQuantity);
+        assertEquals("LIVE", restored.listingStatus);
+        assertTrue(restored.pickupEnabled);
         migrated.close();
     }
 

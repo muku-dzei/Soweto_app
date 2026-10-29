@@ -59,6 +59,16 @@ public class MarketRepository {
             return mine;
         });
     }
+    public LiveData<List<Product>> sellerProductsByStatus(String sellerName, String status) {
+        return Transformations.map(productDao.sellerProductsByStatus(sellerName, status), entities -> {
+            List<Product> products = new ArrayList<>();
+            if (entities != null) for (ProductEntity entity : entities) products.add(entity.toDomain());
+            return products;
+        });
+    }
+    public void updateListingStatus(String id, String status, boolean draft) {
+        AppDatabase.databaseWriteExecutor.execute(() -> productDao.updateListingStatus(id, status, draft));
+    }
     public void addProduct(Product product) { addProduct(product, () -> {}); }
     public void addProduct(Product product, Runnable onSaved) {
         if (product == null) return;

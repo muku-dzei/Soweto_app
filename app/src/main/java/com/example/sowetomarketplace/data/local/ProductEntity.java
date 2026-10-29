@@ -35,6 +35,13 @@ public class ProductEntity {
     public int openingHour = 8;
     @ColumnInfo(defaultValue = "17")
     public int closingHour = 17;
+    @ColumnInfo(defaultValue = "10") public int stockQuantity = 10;
+    @ColumnInfo(defaultValue = "'LIVE'") public String listingStatus = "LIVE";
+    @ColumnInfo(defaultValue = "1") public boolean pickupEnabled = true;
+    @ColumnInfo(defaultValue = "1") public boolean deliveryEnabled = true;
+    @ColumnInfo(defaultValue = "0") public boolean isDraft = false;
+    @ColumnInfo(defaultValue = "'Soweto'") public String sellerLocation = "Soweto";
+    @ColumnInfo(defaultValue = "4.8") public float rating = 4.8f;
 
     @Ignore
     public ProductEntity(@NonNull String id, String title, String description, String category,
@@ -72,11 +79,18 @@ public class ProductEntity {
         );
         entity.openingHour = product.openingHour;
         entity.closingHour = product.closingHour;
+        entity.stockQuantity = product.stockQuantity;
+        entity.listingStatus = product.listingStatus;
+        entity.pickupEnabled = product.pickupEnabled;
+        entity.deliveryEnabled = product.deliveryEnabled;
+        entity.isDraft = product.isDraft;
+        entity.sellerLocation = product.sellerLocation;
+        entity.rating = product.rating;
         return entity;
     }
 
     public Product toDomain() {
-        return new Product(
+        Product product = new Product(
                 id,
                 title,
                 description,
@@ -90,5 +104,13 @@ public class ProductEntity {
                 comments,
                 aiTagged, openingHour, closingHour
         );
+        product.stockQuantity = stockQuantity;
+        product.listingStatus = listingStatus;
+        product.pickupEnabled = pickupEnabled;
+        product.deliveryEnabled = deliveryEnabled;
+        product.isDraft = isDraft;
+        product.sellerLocation = sellerLocation;
+        product.rating = rating;
+        return product;
     }
 }
