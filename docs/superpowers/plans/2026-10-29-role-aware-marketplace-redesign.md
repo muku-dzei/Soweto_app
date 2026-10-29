@@ -13,6 +13,7 @@
 ## Global Constraints
 
 - Preserve `@drawable/ic_soweto_emblem` as launcher, splash/loadout, login, and compact in-app logo.
+- Write all Android production and test code in Java with Android XML resources; do not introduce Kotlin or Jetpack Compose.
 - Keep the existing forest `#183A2C`, terracotta `#C85A3D`, sand, ivory, charcoal, and muted-olive palette.
 - Customer sessions cannot see or open seller shelf, inventory, Sell, listing, or publish controls.
 - Login represents exactly one preselected customer or vendor role and never contains a role toggle.

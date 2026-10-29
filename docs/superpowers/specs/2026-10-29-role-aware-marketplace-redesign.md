@@ -18,6 +18,8 @@ Make the attached six-screen Soweto Marketplace concept the visual and interacti
 
 This is a complete UI release using the current local/demo services. It does not add real authentication, payment-provider processing, production image storage, a web admin portal, or new server endpoints.
 
+All Android production and test code introduced or modified by this redesign must be Java with Android XML resources. Do not introduce Kotlin, Jetpack Compose, or mixed-language UI code.
+
 The UI release includes functional local persistence for listing drafts, stock quantity/status, pickup/delivery choices, favourites, customer addresses, seller notes, and demo order history. Room schema/model changes must migrate existing installed data safely. Seller ratings and aggregate performance totals remain clearly labelled sample/demo metrics until the backend supplies them.
 
 ## Visual standard
