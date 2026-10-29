@@ -6,6 +6,9 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.sowetomarketplace.auth.RoleContract;
+import com.example.sowetomarketplace.data.model.UserSession;
+
 public class RoleSelectionActivity extends AppCompatActivity {
 
 
@@ -16,16 +19,13 @@ public class RoleSelectionActivity extends AppCompatActivity {
 
         Button customerButton = findViewById(R.id.customerButton);
         Button vendorButton = findViewById(R.id.vendorButton);
-        Button adminButton = findViewById(R.id.adminButton);
-
-        customerButton.setOnClickListener(v -> openLogin("Customer"));
-        vendorButton.setOnClickListener(v -> openLogin("Vendor"));
-        adminButton.setOnClickListener(v -> openLogin("Administrator"));
+        customerButton.setOnClickListener(v -> openLogin(UserSession.UserRole.CUSTOMER));
+        vendorButton.setOnClickListener(v -> openLogin(UserSession.UserRole.SELLER));
     }
 
-    private void openLogin(String role) {
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.putExtra("USER_ROLE", role);
+    private void openLogin(UserSession.UserRole role) {
+        Intent intent = new Intent(this, com.example.sowetomarketplace.ui.login.LoginActivity.class);
+        RoleContract.putRole(intent, role);
         startActivity(intent);
     }
 

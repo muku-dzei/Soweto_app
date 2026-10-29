@@ -165,6 +165,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        boolean isSeller = UserSession.get().isSeller();
+        bottomNav.getMenu().findItem(R.id.tab_sell).setVisible(isSeller);
+        bottomNav.getMenu().findItem(R.id.tab_profile).setTitle(isSeller ? "My Store" : "Profile");
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.tab_feed) {

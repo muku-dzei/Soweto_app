@@ -13,7 +13,6 @@ import com.example.sowetomarketplace.data.local.*;
 import com.example.sowetomarketplace.data.model.*;
 import com.example.sowetomarketplace.data.repo.*;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import org.junit.Test;
 import org.junit.Before;
 import org.junit.runner.RunWith;
@@ -117,9 +116,11 @@ public class FeatureIntegrationTest {
     }
 
     @Test public void sellerCanSignInWithStoreName() {
+        android.content.Intent intent = new android.content.Intent(RuntimeEnvironment.getApplication(),
+                com.example.sowetomarketplace.ui.login.LoginActivity.class);
+        com.example.sowetomarketplace.auth.RoleContract.putRole(intent, UserSession.UserRole.SELLER);
         com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
-                com.example.sowetomarketplace.ui.login.LoginActivity.class).setup().get();
-        ((MaterialButtonToggleGroup) login.findViewById(R.id.toggleGroupRoles)).check(R.id.btnRoleSeller);
+                com.example.sowetomarketplace.ui.login.LoginActivity.class, intent).setup().get();
         ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
         ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
         ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
@@ -216,13 +217,17 @@ public class FeatureIntegrationTest {
         assertTrue(prediction.getText().toString().contains("Human Override"));
     }
 
-    @Test public void sellerEntryCanSwitchBackToCustomer() {
-        android.content.Intent intent = new android.content.Intent(RuntimeEnvironment.getApplication(), LoginActivity.class);
-        intent.putExtra("USER_ROLE", "Vendor");
-        LoginActivity login = Robolectric.buildActivity(LoginActivity.class, intent).setup().get();
-        ((MaterialButtonToggleGroup) login.findViewById(R.id.toggleGroupRoles)).check(R.id.btnRoleCustomer);
+    @Test public void sellerLoginCannotSwitchRoleInsideForm() {
+        android.content.Intent intent = new android.content.Intent(RuntimeEnvironment.getApplication(),
+                com.example.sowetomarketplace.ui.login.LoginActivity.class);
+        com.example.sowetomarketplace.auth.RoleContract.putRole(intent, UserSession.UserRole.SELLER);
+        com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
+                com.example.sowetomarketplace.ui.login.LoginActivity.class, intent).setup().get();
+        ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
+        ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
+        ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
         login.findViewById(R.id.btnSignIn).performClick();
-        assertTrue(UserSession.get().isCustomer());
+        assertTrue(UserSession.get().isSeller());
     }
 
     @Test public void fashionListingsAreIncludedByClothingFilter() throws Exception {
