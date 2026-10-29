@@ -182,7 +182,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == R.id.tab_sell) {
-                showSellBottomSheet();
+                if (UserSession.get().isSeller()) startActivity(new Intent(this, com.example.sowetomarketplace.ui.listing.NewListingActivity.class));
                 return true;
             }
             if (id == R.id.tab_ask) {

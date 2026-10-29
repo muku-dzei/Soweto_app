@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/customerProfileRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/ic_soweto_emblem" android:contentDescription="Soweto Marketplace emblem"/>
+    <TextView android:id="@+id/textCustomerName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="My profile" android:textColor="@color/blue_900" android:textSize="28sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Your marketplace activity and delivery details" android:textColor="@color/ink_500" android:textSize="15sp"/>
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp">
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="♡  Saved favourites" android:textColor="@color/blue_800" android:textSize="17sp" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="⌂  Delivery addresses" android:textColor="@color/blue_800" android:textSize="17sp" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="▤  Demo order history" android:textColor="@color/blue_800" android:textSize="17sp" android:textStyle="bold"/>
+      </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnOpenVendorAccount" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="24dp" android:text="Open a vendor account"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnLogoutCustomer" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="12dp" android:text="Sign out"/>
+  </LinearLayout>
+</ScrollView>

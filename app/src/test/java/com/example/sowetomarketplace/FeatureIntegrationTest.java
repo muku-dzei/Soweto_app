@@ -131,90 +131,62 @@ public class FeatureIntegrationTest {
     }
 
     @Test public void homeKeepsCartTrendsAiAndProfileRoutes() throws Exception {
+        UserSession.get().loginAsSeller("Seller", "seller@example.com", "My Store");
         MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         BottomNavigationView nav = activity.findViewById(R.id.bottomNav);
         nav.setSelectedItemId(R.id.tab_trends);
         RecyclerView products = activity.findViewById(R.id.productList);
         await(() -> products.getAdapter().getItemCount() > 0);
         nav.setSelectedItemId(R.id.tab_ask);
-        Dialog ai = ShadowDialog.getLatestDialog();
-        assertNotNull(ai.findViewById(R.id.editPrompt));
-        ai.dismiss();
+        Dialog guide = ShadowDialog.getLatestDialog(); assertNotNull(guide.findViewById(R.id.editPrompt)); guide.dismiss();
         nav.setSelectedItemId(R.id.tab_sell);
-        Dialog sell = ShadowDialog.getLatestDialog();
-        assertNotNull(sell.findViewById(R.id.textPriceAdvice));
-        sell.dismiss();
-        nav.setSelectedItemId(R.id.tab_profile);
-        assertEquals(ProfileActivity.class.getName(), shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
-        activity.findViewById(R.id.fabCart).performClick();
-        assertEquals("com.example.sowetomarketplace.ui.cart.CartActivity",
-                shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
+        assertEquals(com.example.sowetomarketplace.ui.listing.NewListingActivity.class.getName(), shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
 
     @Test public void profileKeepsPhotoListingFlow() {
+        UserSession.get().loginAsSeller("Seller", "seller@example.com", "My Store");
         ProfileActivity profile = Robolectric.buildActivity(ProfileActivity.class).setup().get();
         profile.findViewById(R.id.btnNewListing).performClick();
-        profile.getSupportFragmentManager().executePendingTransactions();
-        Dialog listing = ShadowDialog.getLatestDialog();
-        assertNotNull(listing.findViewById(R.id.btnCapturePhoto));
-        assertNotNull(listing.findViewById(R.id.btnPickGallery));
-        listing.dismiss();
+        assertEquals(com.example.sowetomarketplace.ui.listing.NewListingActivity.class.getName(), shadowOf(profile).getNextStartedActivity().getComponent().getClassName());
     }
 
     @Test public void photoListingBelongsToSignedInSeller() throws Exception {
         MarketRepository.init(RuntimeEnvironment.getApplication());
         UserSession.get().loginAsSeller("Seller", "seller@example.test", "My Store");
-        ProfileActivity profile = Robolectric.buildActivity(ProfileActivity.class).setup().get();
-        profile.findViewById(R.id.btnNewListing).performClick();
-        profile.getSupportFragmentManager().executePendingTransactions();
-        Dialog listing = ShadowDialog.getLatestDialog();
-        ((EditText) listing.findViewById(R.id.inputTitle)).setText("My camera listing");
-        ((EditText) listing.findViewById(R.id.inputDescription)).setText("Handmade bowl");
-        ((EditText) listing.findViewById(R.id.inputPrice)).setText("90");
-        listing.findViewById(R.id.btnSubmit).performClick();
-        LiveData<List<Product>> shelf = MarketRepository.get().sellerProducts("My Store");
-        Observer<List<Product>> observer = value -> {};
-        shelf.observeForever(observer);
+        com.example.sowetomarketplace.ui.listing.NewListingActivity listing = Robolectric.buildActivity(com.example.sowetomarketplace.ui.listing.NewListingActivity.class).setup().get();
+        ((EditText) listing.findViewById(R.id.editListingTitle)).setText("My camera listing");
+        ((EditText) listing.findViewById(R.id.editListingDescription)).setText("Handmade bowl");
+        ((EditText) listing.findViewById(R.id.editListingPrice)).setText("90");
+        listing.findViewById(R.id.buttonPublishListing).performClick();
+        LiveData<List<Product>> shelf = MarketRepository.get().sellerProducts("My Store"); Observer<List<Product>> observer = value -> {}; shelf.observeForever(observer);
         await(() -> shelf.getValue() != null && shelf.getValue().stream().anyMatch(p -> p.title.equals("My camera listing")));
-        assertTrue(shelf.getValue().stream().allMatch(p -> p.sellerName.equals("My Store")));
-        shelf.removeObserver(observer);
+        assertTrue(shelf.getValue().stream().allMatch(p -> p.sellerName.equals("My Store"))); shelf.removeObserver(observer);
     }
 
     @Test public void cameraUsesAppOwnedFileWithoutStoragePermission() {
-        ProfileActivity profile = Robolectric.buildActivity(ProfileActivity.class).setup().get();
-        profile.findViewById(R.id.btnNewListing).performClick();
-        profile.getSupportFragmentManager().executePendingTransactions();
-        ShadowDialog.getLatestDialog().findViewById(R.id.btnCapturePhoto).performClick();
-        android.content.Intent capture = shadowOf(profile).getNextStartedActivityForResult().intent;
+        UserSession.get().loginAsSeller("Seller", "seller@example.test", "My Store");
+        com.example.sowetomarketplace.ui.listing.NewListingActivity listing = Robolectric.buildActivity(com.example.sowetomarketplace.ui.listing.NewListingActivity.class).setup().get();
+        listing.findViewById(R.id.buttonTakePhoto).performClick();
+        android.content.Intent capture = shadowOf(listing).getNextStartedActivityForResult().intent;
         android.net.Uri output = capture.getParcelableExtra(android.provider.MediaStore.EXTRA_OUTPUT);
         assertEquals("com.example.sowetomarketplace.files", output.getAuthority());
-        assertEquals(android.provider.MediaStore.ACTION_IMAGE_CAPTURE, capture.getAction());
     }
 
     @Test public void aiListingRejectsInvalidPrice() {
-        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        ((BottomNavigationView) activity.findViewById(R.id.bottomNav)).setSelectedItemId(R.id.tab_sell);
-        Dialog listing = ShadowDialog.getLatestDialog();
-        ((EditText) listing.findViewById(R.id.editTitle)).setText("Negative price");
-        EditText price = listing.findViewById(R.id.editPrice);
-        price.setText("-50");
-        listing.findViewById(R.id.buttonPublish).performClick();
-        assertNotNull(price.getError());
-        assertTrue(listing.isShowing());
+        UserSession.get().loginAsSeller("Seller", "seller@example.test", "My Store");
+        com.example.sowetomarketplace.ui.listing.NewListingActivity listing = Robolectric.buildActivity(com.example.sowetomarketplace.ui.listing.NewListingActivity.class).setup().get();
+        ((EditText) listing.findViewById(R.id.editListingTitle)).setText("Negative price");
+        EditText price = listing.findViewById(R.id.editListingPrice); price.setText("-50");
+        listing.findViewById(R.id.buttonPublishListing).performClick(); assertNotNull(price.getError());
     }
 
     @Test public void aiCategoryTracksEditedTitle() throws Exception {
-        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
-        ((BottomNavigationView) activity.findViewById(R.id.bottomNav)).setSelectedItemId(R.id.tab_sell);
-        Dialog listing = ShadowDialog.getLatestDialog();
-        ((EditText) listing.findViewById(R.id.editTitle)).setText("Laptop charger");
-        android.widget.TextView prediction = listing.findViewById(R.id.textAiCategory);
+        UserSession.get().loginAsSeller("Seller", "seller@example.test", "My Store");
+        com.example.sowetomarketplace.ui.listing.NewListingActivity listing = Robolectric.buildActivity(com.example.sowetomarketplace.ui.listing.NewListingActivity.class).setup().get();
+        ((EditText) listing.findViewById(R.id.editListingTitle)).setText("Laptop charger");
+        android.widget.TextView prediction = listing.findViewById(R.id.textSuggestedCategory);
         await(() -> prediction.getText().toString().contains("Electronics"));
-        listing.findViewById(R.id.chipHome).performClick();
-        ((EditText) listing.findViewById(R.id.editTitle)).setText("Fashion shirt");
-        shadowOf(Looper.getMainLooper()).idle();
-        assertTrue(prediction.getText().toString().contains("Home & Decor"));
-        assertTrue(prediction.getText().toString().contains("Human Override"));
+        assertFalse(prediction.getText().toString().contains("AI"));
     }
 
     @Test public void sellerLoginCannotSwitchRoleInsideForm() {

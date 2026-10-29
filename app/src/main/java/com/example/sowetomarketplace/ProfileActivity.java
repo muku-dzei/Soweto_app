@@ -1,6 +1,7 @@
 package com.example.sowetomarketplace;
 
 import android.os.Bundle;
+import android.content.Intent;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -8,7 +9,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.sowetomarketplace.ui.AddProductDialog;
+import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.auth.RoleContract;
+import com.example.sowetomarketplace.ui.listing.NewListingActivity;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -21,6 +24,17 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!UserSession.get().isSeller()) {
+            setContentView(R.layout.activity_customer_profile);
+            ((TextView) findViewById(R.id.textCustomerName)).setText(UserSession.get().getUserName().isEmpty() ? "My profile" : UserSession.get().getUserName());
+            findViewById(R.id.btnOpenVendorAccount).setOnClickListener(v -> {
+                Intent intent = new Intent(this, com.example.sowetomarketplace.ui.login.LoginActivity.class);
+                RoleContract.putRole(intent, UserSession.UserRole.SELLER);
+                startActivity(intent);
+            });
+            findViewById(R.id.btnLogoutCustomer).setOnClickListener(v -> signOut());
+            return;
+        }
         setContentView(R.layout.activity_profile);
 
         btnNewListing = findViewById(R.id.btnNewListing);
@@ -31,9 +45,7 @@ public class ProfileActivity extends AppCompatActivity {
         btnShowMore = findViewById(R.id.btnShowMore);
         btnExpandPaused = findViewById(R.id.btnExpandPaused);
 
-        btnNewListing.setOnClickListener(v ->
-                new AddProductDialog().show(getSupportFragmentManager(), "AddProductDialog")
-        );
+        btnNewListing.setOnClickListener(v -> startActivity(new Intent(this, NewListingActivity.class)));
 
         segToday.setOnClickListener(v -> {
             setActiveSegment(segToday);
@@ -57,6 +69,14 @@ public class ProfileActivity extends AppCompatActivity {
         btnExpandPaused.setOnClickListener(v ->
                 Toast.makeText(this, "Expanded paused items fold", Toast.LENGTH_SHORT).show()
         );
+    }
+
+    private void signOut() {
+        UserSession.get().logout();
+        Intent intent = new Intent(this, RoleSelectionActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void setActiveSegment(TextView active) {

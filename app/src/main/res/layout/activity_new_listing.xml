@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Create New Listing" android:textColor="@color/blue_800" android:textSize="24sp" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="1  Photos     2  Details     3  Price     4  Review" android:textColor="@color/blue_700" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Add photos" android:textColor="@color/blue_800" android:textSize="18sp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonTakePhoto" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="88dp" android:layout_weight="1" android:text="Take photo"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonChoosePhoto" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="88dp" android:layout_weight="1" android:layout_marginStart="10dp" android:text="Choose gallery"/>
+        </LinearLayout>
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/editListingTitle" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="18dp" android:hint="Product title"/>
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/editListingDescription" android:layout_width="match_parent" android:layout_height="96dp" android:gravity="top" android:hint="Description"/>
+        <TextView android:id="@+id/textSuggestedCategory" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@color/sand_100" android:padding="14dp" android:text="Suggested category: Home &amp; Decor" android:textColor="@color/blue_800" android:textStyle="bold"/>
+        <TextView android:id="@+id/textPriceGuidance" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@color/sand_100" android:padding="14dp" android:textColor="@color/blue_700"/>
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/editListingPrice" android:layout_width="match_parent" android:layout_height="56dp" android:hint="Your price (ZMW)" android:inputType="numberDecimal"/>
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/editListingStock" android:layout_width="match_parent" android:layout_height="56dp" android:hint="Stock quantity" android:inputType="number" android:text="1"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonSaveDraft" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:text="Save draft"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonPublishListing" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:layout_marginStart="10dp" android:text="Review &amp; publish"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
