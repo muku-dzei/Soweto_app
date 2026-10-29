@@ -6,12 +6,19 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.example.sowetomarketplace.auth.RoleContract;
 import com.example.sowetomarketplace.ui.listing.NewListingActivity;
+import com.example.sowetomarketplace.data.repo.CustomerRepository;
+import com.example.sowetomarketplace.data.repo.DemoOrderRepository;
+import com.example.sowetomarketplace.data.repo.MarketRepository;
+import com.example.sowetomarketplace.data.model.Product;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -20,6 +27,8 @@ public class ProfileActivity extends AppCompatActivity {
     private EditText inputSearchShelf;
     private Button btnShowMore;
     private Button btnExpandPaused;
+    private TextView textShelfResults;
+    private List<Product> sellerListings = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,7 +41,13 @@ public class ProfileActivity extends AppCompatActivity {
                 RoleContract.putRole(intent, UserSession.UserRole.SELLER);
                 startActivity(intent);
             });
-            findViewById(R.id.btnLogoutCustomer).setOnClickListener(v -> signOut());
+            String email = UserSession.get().getEmail();
+            CustomerRepository customers = CustomerRepository.get(this);
+            customers.favorites(email).observe(this, values -> ((TextView)findViewById(R.id.textFavoriteCount)).setText("♡  " + (values == null ? 0 : values.size()) + " saved favourites"));
+            customers.address(email).observe(this, value -> ((TextView)findViewById(R.id.textAddress)).setText(value == null ? "⌂  Add delivery address" : "⌂  " + value.addressLine));
+            DemoOrderRepository.get(this).orders(email).observe(this, values -> ((TextView)findViewById(R.id.textOrderCount)).setText("▤  " + (values == null ? 0 : values.size()) + " demo orders"));
+            findViewById(R.id.textAddress).setOnClickListener(v -> editAddress(customers, email));
+            findViewById(R.id.btnLogoutCustomer).setOnClickListener(v -> confirmSignOut());
             return;
         }
         setContentView(R.layout.activity_profile);
@@ -44,22 +59,23 @@ public class ProfileActivity extends AppCompatActivity {
         inputSearchShelf = findViewById(R.id.inputSearchShelf);
         btnShowMore = findViewById(R.id.btnShowMore);
         btnExpandPaused = findViewById(R.id.btnExpandPaused);
+        textShelfResults = findViewById(R.id.textShelfResults);
 
         btnNewListing.setOnClickListener(v -> startActivity(new Intent(this, NewListingActivity.class)));
 
         segToday.setOnClickListener(v -> {
             setActiveSegment(segToday);
-            Toast.makeText(this, "Showing items needing attention today", Toast.LENGTH_SHORT).show();
+            showListings("LOW_STOCK");
         });
 
         segAll.setOnClickListener(v -> {
             setActiveSegment(segAll);
-            Toast.makeText(this, "Showing all 14 items on your shelf", Toast.LENGTH_SHORT).show();
+            showListings(null);
         });
 
         segPaused.setOnClickListener(v -> {
             setActiveSegment(segPaused);
-            Toast.makeText(this, "Showing 3 paused items", Toast.LENGTH_SHORT).show();
+            showListings("PAUSED");
         });
 
         btnShowMore.setOnClickListener(v ->
@@ -67,8 +83,38 @@ public class ProfileActivity extends AppCompatActivity {
         );
 
         btnExpandPaused.setOnClickListener(v ->
-                Toast.makeText(this, "Expanded paused items fold", Toast.LENGTH_SHORT).show()
+                showListings("PAUSED")
         );
+        findViewById(R.id.btnLogoutVendor).setOnClickListener(v -> confirmSignOut());
+        MarketRepository.init(getApplicationContext());
+        MarketRepository.get().sellerProducts(UserSession.get().getStoreName()).observe(this, values -> {
+            sellerListings = values == null ? new ArrayList<>() : values;
+            showListings(null);
+        });
+    }
+
+    private void showListings(String status) {
+        if (textShelfResults == null) return;
+        StringBuilder output = new StringBuilder(); int count = 0;
+        for (Product product : sellerListings) {
+            if (status == null || status.equals(product.listingStatus)) {
+                output.append(product.title).append("  ·  ").append(product.listingStatus).append("  ·  ").append(product.stockQuantity).append(" in stock\n"); count++;
+            }
+        }
+        textShelfResults.setText(count == 0 ? "No saved listings in this group." : count + " saved listings\n\n" + output);
+    }
+
+    private void editAddress(CustomerRepository repository, String email) {
+        EditText input = new EditText(this); input.setHint("Delivery address");
+        new AlertDialog.Builder(this).setTitle("Delivery address").setView(input)
+                .setPositiveButton("Save", (d,w) -> repository.saveAddress(email, "Home", input.getText().toString().trim()))
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private void confirmSignOut() {
+        new AlertDialog.Builder(this).setIcon(R.drawable.ic_soweto_emblem).setTitle("Sign out?")
+                .setMessage("You can choose Customer or Vendor again next time.")
+                .setPositiveButton("Sign out", (d,w) -> signOut()).setNegativeButton("Cancel", null).show();
     }
 
     private void signOut() {

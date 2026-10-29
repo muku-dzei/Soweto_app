@@ -73,6 +73,8 @@ public class CartActivity extends AppCompatActivity {
         initViews();
         setupRecyclerView();
         setupPaymentSelection();
+        View paymentCard = (View) rgPaymentMethods.getParent().getParent();
+        paymentCard.setVisibility(View.GONE);
         setupClickListeners();
         observeCartData();
     }

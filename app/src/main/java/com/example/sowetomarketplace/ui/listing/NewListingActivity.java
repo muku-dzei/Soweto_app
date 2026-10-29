@@ -87,6 +87,9 @@ public class NewListingActivity extends AppCompatActivity {
                 description.getText().toString().trim(), draft.category.getValue(), amount, "ZMW", selectedImageUri == null ? "" : selectedImageUri.toString(),
                 UserSession.get().getStoreName(), "", 0, 0, false);
         product.stockQuantity = Math.max(0, quantity); product.isDraft = asDraft;
+        product.pickupEnabled = ((android.widget.CheckBox)findViewById(R.id.checkPickup)).isChecked();
+        product.deliveryEnabled = ((android.widget.CheckBox)findViewById(R.id.checkDelivery)).isChecked();
+        product.sellerLocation = "Soweto Market, Lusaka";
         product.listingStatus = asDraft ? "DRAFT" : (quantity <= 2 ? "LOW_STOCK" : "LIVE");
         MarketRepository.get().addProduct(product, () -> { Toast.makeText(this, asDraft ? "Draft saved" : "Listing published", Toast.LENGTH_LONG).show(); finish(); });
     }

@@ -6,6 +6,12 @@
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Delivery address" android:textColor="@color/blue_800" android:textStyle="bold"/>
   <EditText android:id="@+id/editDeliveryAddress" android:layout_width="match_parent" android:layout_height="60dp" android:hint="Soweto Market, Lusaka" android:text="Soweto Market, Lusaka"/>
   <EditText android:id="@+id/editSellerNotes" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="top" android:hint="Note for seller (optional)"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fulfilment" android:textColor="@color/blue_800" android:textStyle="bold"/>
+  <RadioGroup android:id="@+id/groupFulfilment" android:layout_width="match_parent" android:layout_height="wrap_content">
+   <RadioButton android:id="@+id/radioLocalDelivery" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:text="Local delivery · ZMW 25.00"/>
+   <RadioButton android:id="@+id/radioPickup" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pickup from market · Free"/>
+  </RadioGroup>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Payment method" android:textColor="@color/blue_800" android:textStyle="bold"/>
   <RadioGroup android:id="@+id/groupReviewPayment" android:layout_width="match_parent" android:layout_height="wrap_content">
    <RadioButton android:id="@+id/radioReviewMobile" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:text="Mobile Money (simulated)"/>
    <RadioButton android:id="@+id/radioReviewCash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cash on delivery (simulated)"/>

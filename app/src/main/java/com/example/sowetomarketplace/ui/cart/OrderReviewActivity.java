@@ -24,8 +24,10 @@ public class OrderReviewActivity extends AppCompatActivity {
   CartRepository cart = CartRepository.get(); if (cart.getTotalItemCount() == 0) { finish(); return; }
   String id = "DEMO-" + System.currentTimeMillis();
   String notes = ((EditText)findViewById(R.id.editSellerNotes)).getText().toString();
+  String fulfilment = ((android.widget.RadioGroup)findViewById(R.id.groupFulfilment)).getCheckedRadioButtonId() == R.id.radioPickup ? "Pickup from Soweto Market" : "Local delivery";
+  String payment = ((android.widget.RadioGroup)findViewById(R.id.groupReviewPayment)).getCheckedRadioButtonId() == R.id.radioReviewCash ? "Cash (simulated)" : "Mobile Money (simulated)";
   DemoOrderRepository.get(this).placeDemoOrder(new DemoOrderEntity(id, UserSession.get().getEmail(),
-    ((EditText)findViewById(R.id.editDeliveryAddress)).getText().toString(), notes, cart.getTotalAmount(), cart.getTotalItemCount(), System.currentTimeMillis()));
+    fulfilment, notes + (notes.isEmpty() ? "" : " · ") + payment, cart.getTotalAmount(), cart.getTotalItemCount(), System.currentTimeMillis()));
   new AlertDialog.Builder(this).setIcon(R.drawable.ic_soweto_emblem).setTitle("Demo order placed")
    .setMessage("Reference: " + id + "\nNo real payment was taken.").setCancelable(false)
    .setPositiveButton("Done", (dialog, which) -> { cart.clearCart(); finish(); }).show();
