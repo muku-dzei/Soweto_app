@@ -1,21 +1,115 @@
-seller_id,seller_name,market_area,location,stall_type,category_focus,seller_segment,contact_status,notes
-S001,Mandela Produce Stall,Orlando East,Near taxi rank,Open-air stall,Vegetables & Fruit,Independent,Confirmed,"Known in local produce area; prefers cash"
-S002,Chimwemwe Fresh Foods,Jabavu,Main road market,Open-air stall,Vegetables,Independent,Confirmed,"Good for leafy greens and tomatoes"
-S003,Soweto Poultry Hub,Mecca,Side lane,Open-air stall,Poultry & Eggs,Independent,Confirmed,"Sells chicken, eggs, and fresh feed"
-S004,Zola Grain Co-op,Zola,Market block,Covered stall,Grains & Staples,Co-op,Confirmed,"Bulk grains and maize meal"
-S005,Maponya Meat & Fish,Protea South,Market edge,Open-air stall,Meat & Fish,Independent,Confirmed,"Reliable for fresh meat and fish"
-S006,Ngubane Dairy Corner,Diepkloof,Near school,Open-air stall,Dairy & Refrigerated,Independent,Confirmed,"Milk, yogurt, sour milk"
-S007,Tshabalala Herbs & Spices,Dlamini,Main road,Open-air stall,Herbs & Seasonings,Independent,Confirmed,"Herbs, chilies, spices"
-S008,Lehlohonolo Pantry,Rockville,Near bus stop,Covered stall,Pantry & Cooking Essentials,Independent,Confirmed,"Beans, oil, flour, maize meal"
-S009,Soweto Green Basket,Soweto West,Community market,Open-air stall,Vegetables & Fruit,Independent,Confirmed,"Seasonal produce and fruit"
-S010,Phiri Family Stall,Orlando West,Street corner,Open-air stall,Street-food ingredients,Family stall,Confirmed,"Onions, tomatoes, potatoes, peppers"
-S011,Thabo Root Market,Dobie Road,Market lane,Covered stall,Roots & Tubers,Independent,Confirmed,"Sweet potatoes, potatoes, cassava"
-S012,The Market Table,Central Soweto,Inside market,Covered stall,General groceries,Small business,Confirmed,"Mixed goods, value packs"
-S013,Maphephu Fresh Veg,Klipspruit,Supply zone,Open-air stall,Vegetables,Independent,Confirmed,"Good volume on tomatoes and cabbage"
-S014,Lebohang Poultry & Eggs,Orlando East,Side street,Open-air stall,Poultry & Eggs,Independent,Confirmed,"Eggs and broiler chicken"
-S015,Bandile FoodWorks,Protea North,Community market,Open-air stall,Staples & Flour,Independent,Confirmed,"Maize meal, flour, beans"
-S016,Fresh Harvest Corner,Diepkloof,Near clinic,Open-air stall,Fruit & Vegetables,Independent,Confirmed,"Bananas, oranges, cabbage, onions"
-S017,Phambili Spice House,Central Soweto,Market block,Covered stall,Herbs & Seasonings,Independent,Confirmed,"Local spices and dried foods"
-S018,Nozizwe Dairy & Eggs,Orlando West,Near church,Open-air stall,Dairy & Eggs,Independent,Confirmed,"Milk, eggs, yogurt"
-S019,Khaya Fruit & Veg,Mecca,Taxi rank,Open-air stall,Fruit & Vegetables,Independent,Confirmed,"Good pricing on fruit"
-S020,Nandi Pantry Supplies,Soweto West,Main road,Covered stall,Pantry Staples,Independent,Confirmed,"Cooking oil, tea, rice, beans"
+# Soweto Marketplace
+
+Soweto Marketplace is a Java/XML Android marketplace prototype for discovering local products and helping small vendors manage listings. The project demonstrates role-aware mobile flows, local persistence, marketplace guidance, cart handling, and a clearly labelled simulated checkout.
+
+> **Academic prototype:** authentication and payment are demonstrations. The app does not store a real admin password, process real payments, or claim production-ready security.
+
+## Current interface
+
+The latest role-aware implementation is maintained on the [`feature/role-aware-ui-redesign`](https://github.com/muku-dzei/Soweto_app/tree/feature/role-aware-ui-redesign) branch. It includes:
+
+- An orange Soweto Marketplace emblem and warm ivory, green, and terracotta visual system
+- Separate Customer and Vendor entry and login flows
+- Customer marketplace, Market Guide, profile, favourites, address, cart, and demo-order flows
+- Vendor shelf, photo-enabled listings, drafts, stock status, pickup, and delivery options
+- Room persistence for listings and customer marketplace state
+- An explicit **demo-only** order review with no real payment
+- JVM Android tests, Android lint checks, and a separately tested Node gateway/core prototype
+
+Design proposal boards in the project documentation are labelled **implementation pending**. They illustrate the planned academic-quality refactor and should not be mistaken for screenshots of the current APK.
+
+## Technology
+
+| Area | Technology |
+|---|---|
+| Android application | Java 17 and XML Views |
+| UI components | AndroidX and Material Components |
+| Local data | Room and SharedPreferences |
+| Images | Coil |
+| Android tests | JUnit and Robolectric |
+| Server prototype | Node.js, Express, and `node:test` |
+
+Android configuration:
+
+- Minimum SDK: 24
+- Compile SDK: 34
+- Target SDK: 34
+- Required JDK: 17
+
+## Run in Android Studio
+
+1. Install Android Studio and Android SDK 34.
+2. Select **Get from VCS** and clone:
+
+   ```text
+   https://github.com/muku-dzei/Soweto_app.git
+   ```
+
+3. For the latest role-aware UI, check out the feature branch:
+
+   ```bash
+   git fetch origin
+   git switch --track origin/feature/role-aware-ui-redesign
+   ```
+
+4. Open the repository root in Android Studio.
+5. Allow Gradle sync to finish and select JDK 17 if prompted.
+6. Create or start an Android emulator. Android 14 / API 34 is recommended.
+7. Select the `app` run configuration and press **Run**.
+
+The app starts with the emblem, followed by Customer or Vendor role selection. The prototype login accepts any non-empty email/username and password; it does not validate credentials against a production identity service.
+
+## Build and test
+
+macOS or Linux:
+
+```bash
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+```
+
+Windows PowerShell or Command Prompt:
+
+```bat
+gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+```
+
+The debug APK is created at:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+To test the separate server prototype:
+
+```bash
+cd marketplace-server
+npm install
+npm test
+```
+
+See [marketplace-server/README.md](marketplace-server/README.md) for its environment variables and API boundary. The Android application currently uses local repositories and does not yet consume this Node prototype end to end.
+
+## Repository guide
+
+```text
+app/                         Android application
+marketplace-server/          Separately tested Node prototype
+docs/                        Design, integration, and planning documents
+docs/data/sellers.csv        Seller research/demo dataset
+gradle/                      Gradle wrapper configuration
+```
+
+The seller CSV that previously appeared as the GitHub README has been preserved at [docs/data/sellers.csv](docs/data/sellers.csv).
+
+## Security and limitations
+
+- Customer and Vendor login are local demonstrations and accept any non-empty password.
+- There is no implemented admin login or admin password.
+- Checkout is simulated and never transfers money.
+- Server secrets and seller tokens must be supplied through environment variables.
+- The Node listing store is currently in memory.
+- The Android package identifier still uses `com.example.sowetomarketplace` and should be changed before production publication.
+
+## License
+
+This repository is distributed under the [MIT License](LICENSE).
