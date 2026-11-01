@@ -15,10 +15,12 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {ProductEntity.class}, version = 2, exportSchema = false)
+@Database(entities = {ProductEntity.class, FavoriteEntity.class, AddressEntity.class, DemoOrderEntity.class}, version = 3, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract ProductDao productDao();
+    public abstract CustomerDao customerDao();
+    public abstract OrderDao orderDao();
 
     private static volatile AppDatabase INSTANCE;
     private static final int NUMBER_OF_THREADS = 4;
@@ -31,7 +33,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, "soweto_market_database")
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .addCallback(sRoomDatabaseCallback)
                             .build();
                 }
@@ -44,6 +46,21 @@ public abstract class AppDatabase extends RoomDatabase {
         @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
             db.execSQL("ALTER TABLE products ADD COLUMN openingHour INTEGER NOT NULL DEFAULT 8");
             db.execSQL("ALTER TABLE products ADD COLUMN closingHour INTEGER NOT NULL DEFAULT 17");
+        }
+    };
+
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE products ADD COLUMN stockQuantity INTEGER NOT NULL DEFAULT 10");
+            db.execSQL("ALTER TABLE products ADD COLUMN listingStatus TEXT DEFAULT 'LIVE'");
+            db.execSQL("ALTER TABLE products ADD COLUMN pickupEnabled INTEGER NOT NULL DEFAULT 1");
+            db.execSQL("ALTER TABLE products ADD COLUMN deliveryEnabled INTEGER NOT NULL DEFAULT 1");
+            db.execSQL("ALTER TABLE products ADD COLUMN isDraft INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE products ADD COLUMN sellerLocation TEXT DEFAULT 'Soweto'");
+            db.execSQL("ALTER TABLE products ADD COLUMN rating REAL NOT NULL DEFAULT 4.8");
+            db.execSQL("CREATE TABLE IF NOT EXISTS favorites (userEmail TEXT NOT NULL, productId TEXT NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(userEmail, productId))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS addresses (userEmail TEXT NOT NULL, label TEXT, addressLine TEXT, PRIMARY KEY(userEmail))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS demo_orders (orderId TEXT NOT NULL, customerEmail TEXT, deliveryMethod TEXT, sellerNotes TEXT, total REAL NOT NULL, itemCount INTEGER NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(orderId))");
         }
     };
 

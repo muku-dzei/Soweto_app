@@ -5,6 +5,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
+        android:name=".SowetoMarketplaceApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -37,10 +38,6 @@
                 android:exported="false" />
 
         <activity
-                android:name=".LoginActivity"
-                android:exported="false" />
-
-        <activity
             android:name=".ProfileActivity"
             android:exported="false"
             android:theme="@style/Theme.MarketConnect" />
@@ -48,6 +45,8 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.cart.CartActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.cart.OrderReviewActivity" android:exported="false" />
+        <activity android:name=".ui.listing.NewListingActivity" android:exported="false" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files" android:exported="false"
             android:grantUriPermissions="true">

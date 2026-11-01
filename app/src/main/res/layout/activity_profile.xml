@@ -779,6 +779,8 @@
 
         </LinearLayout>
 
+        <TextView android:id="@+id/textShelfResults" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:padding="16dp" android:background="@drawable/bg_shelf_card" android:text="Loading your saved listings…" android:textColor="@color/shelf_text" android:textSize="16sp" />
+
         <!-- END-OF-LIST MARKER -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -803,6 +805,8 @@
                 android:layout_marginTop="4dp" />
 
         </LinearLayout>
+
+        <Button android:id="@+id/btnLogoutVendor" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="24dp" android:text="Sign out" android:textColor="@color/shelf_text" />
 
     </LinearLayout>
 

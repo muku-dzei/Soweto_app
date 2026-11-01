@@ -20,6 +20,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import coil.Coil;
@@ -86,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
         setupUserInterfaceForRole();
 
         RecyclerView recyclerView = findViewById(R.id.productList);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         adapter = new ProductAdapter(Coil.imageLoader(getApplicationContext()));
         recyclerView.setAdapter(adapter);
 
@@ -165,6 +166,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        boolean isSeller = UserSession.get().isSeller();
+        bottomNav.getMenu().findItem(R.id.tab_sell).setVisible(isSeller);
+        bottomNav.getMenu().findItem(R.id.tab_profile).setTitle(isSeller ? "My Store" : "Profile");
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.tab_feed) {
@@ -178,7 +182,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == R.id.tab_sell) {
-                showSellBottomSheet();
+                if (UserSession.get().isSeller()) startActivity(new Intent(this, com.example.sowetomarketplace.ui.listing.NewListingActivity.class));
                 return true;
             }
             if (id == R.id.tab_ask) {
@@ -368,8 +372,8 @@ public class MainActivity extends AppCompatActivity {
                     public void onSuccess(MarketConnectAiService.ProductCategorisation result) {
                         if (request != categoryRequest[0] || isHumanOverridden[0] || !dialog.isShowing()) return;
                         currentCategory[0] = result.category != null && result.category.isKnown() ? result.category.label() : "Home & Decor";
-                        textAiCategory.setText("✨ AI Category Prediction: " + currentCategory[0] + " (" + (int)(result.confidenceScore * 100) + "% confidence)");
-                        textCategoryStatus.setText("Auto-selected by AI. Tap a chip below if incorrect:");
+                        textAiCategory.setText("Suggested category: " + currentCategory[0] + " (" + (int)(result.confidenceScore * 100) + "% match)");
+                        textCategoryStatus.setText("Based on your listing details. Change it if needed:");
 
                         updateCategoryChipsUI(currentCategory[0], chipHome, chipFashion, chipFood, chipElectronics);
                         fetchPriceAdvice(currentCategory[0], title, textPriceAdvice, textPriceReasoning, editPrice);
@@ -482,7 +486,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onSuccess(MarketConnectAiService.PriceAdvice advice) {
                 textPriceAdvice.setText(String.format(Locale.getDefault(),
-                        "💡 AI Price Advisor: Suggested ZMW %,.2f (Range: ZMW %,.2f - ZMW %,.2f)",
+                        "Price guidance: ZMW %,.2f (Range: ZMW %,.2f - ZMW %,.2f)",
                         advice.suggestedPrice.doubleValue(),
                         advice.lowPrice.doubleValue(),
                         advice.highPrice.doubleValue()));

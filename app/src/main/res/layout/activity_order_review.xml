@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Review your order" android:textColor="@color/blue_900" android:textSize="26sp" android:textStyle="bold"/>
+  <TextView android:id="@+id/textOrderItems" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:textColor="@color/ink_700" android:textSize="16sp"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Delivery address" android:textColor="@color/blue_800" android:textStyle="bold"/>
+  <EditText android:id="@+id/editDeliveryAddress" android:layout_width="match_parent" android:layout_height="60dp" android:hint="Soweto Market, Lusaka" android:text="Soweto Market, Lusaka"/>
+  <EditText android:id="@+id/editSellerNotes" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="top" android:hint="Note for seller (optional)"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fulfilment" android:textColor="@color/blue_800" android:textStyle="bold"/>
+  <RadioGroup android:id="@+id/groupFulfilment" android:layout_width="match_parent" android:layout_height="wrap_content">
+   <RadioButton android:id="@+id/radioLocalDelivery" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:text="Local delivery · ZMW 25.00"/>
+   <RadioButton android:id="@+id/radioPickup" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pickup from market · Free"/>
+  </RadioGroup>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Payment method" android:textColor="@color/blue_800" android:textStyle="bold"/>
+  <RadioGroup android:id="@+id/groupReviewPayment" android:layout_width="match_parent" android:layout_height="wrap_content">
+   <RadioButton android:id="@+id/radioReviewMobile" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:text="Mobile Money (simulated)"/>
+   <RadioButton android:id="@+id/radioReviewCash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cash on delivery (simulated)"/>
+  </RadioGroup>
+  <TextView android:id="@+id/textReviewTotal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textColor="@color/blue_900" android:textSize="20sp" android:textStyle="bold"/>
+  <TextView android:id="@+id/textDemoNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@color/sand_100" android:padding="14dp" android:text="Demo only — no real payment is taken and no server order is created." android:textColor="@color/ink_700"/>
+  <com.google.android.material.button.MaterialButton android:id="@+id/btnPlaceDemoOrder" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="20dp" android:text="Place demo order"/>
+ </LinearLayout>
+</ScrollView>

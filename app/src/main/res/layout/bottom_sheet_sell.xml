@@ -101,7 +101,7 @@
                 android:id="@+id/textAiCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="✨ AI Category Prediction: Home &amp; Decor (92% confidence)"
+                android:text="Suggested category: Home &amp; Decor (92% match)"
                 android:textColor="#1E40AF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -212,7 +212,7 @@
                 android:id="@+id/textPriceAdvice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="💡 AI Price Advisor: Suggested ZMW 240.00 (Range: ZMW 204.00 - ZMW 300.00)"
+                android:text="Price guidance: ZMW 240.00 (Range: ZMW 204.00 - ZMW 300.00)"
                 android:textColor="#166534"
                 android:textSize="13sp"
                 android:textStyle="bold" />

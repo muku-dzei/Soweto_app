@@ -19,6 +19,13 @@ public class Product {
     public final int openingHour;      // e.g. 8 (8 AM)
     public final int closingHour;      // e.g. 17 (5 PM)
     public int aspectRatioHeight = 0;  // used only by the Pinterest grid
+    public int stockQuantity = 10;
+    public String listingStatus = "LIVE";
+    public boolean pickupEnabled = true;
+    public boolean deliveryEnabled = true;
+    public boolean isDraft = false;
+    public String sellerLocation = "Soweto";
+    public float rating = 4.8f;
 
     public Product(String id, String title, String description, String category,
                    double price, String currency, String imageUrl,

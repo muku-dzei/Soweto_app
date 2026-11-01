@@ -3,14 +3,12 @@ package com.example.sowetomarketplace.ui.login;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,9 +16,10 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.sowetomarketplace.MainActivity;
 import com.example.sowetomarketplace.R;
+import com.example.sowetomarketplace.RoleSelectionActivity;
+import com.example.sowetomarketplace.auth.RoleContract;
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -41,7 +40,6 @@ public class LoginActivity extends AppCompatActivity {
     private LinearLayout layoutSignUp;
     private TextView tvSignUpPrefix;
     private TextView tvSignUp;
-    private TextView tvAdminPortal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,16 +57,14 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         initViews();
-        setupRoleToggle();
         setupClickListeners();
-        String requestedRole = getIntent().getStringExtra("USER_ROLE");
-        if ("Vendor".equals(requestedRole)) {
-            ((MaterialButtonToggleGroup) findViewById(R.id.toggleGroupRoles)).check(R.id.btnRoleSeller);
-            updateRoleUi(UserSession.UserRole.SELLER);
-        } else {
-            updateRoleUi(UserSession.UserRole.CUSTOMER);
+        UserSession.UserRole requestedRole = RoleContract.readRole(getIntent());
+        if (requestedRole == null) {
+            startActivity(new Intent(this, RoleSelectionActivity.class));
+            finish();
+            return;
         }
-        if ("Administrator".equals(requestedRole)) showAdminLoginDialog();
+        updateRoleUi(requestedRole);
     }
 
     private void initViews() {
@@ -85,20 +81,6 @@ public class LoginActivity extends AppCompatActivity {
         layoutSignUp = findViewById(R.id.layoutSignUp);
         tvSignUpPrefix = findViewById(R.id.tvSignUpPrefix);
         tvSignUp = findViewById(R.id.tvSignUp);
-        tvAdminPortal = findViewById(R.id.tvAdminPortal);
-    }
-
-    private void setupRoleToggle() {
-        MaterialButtonToggleGroup toggleGroup = findViewById(R.id.toggleGroupRoles);
-        toggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked) return;
-
-            if (checkedId == R.id.btnRoleCustomer) {
-                updateRoleUi(UserSession.UserRole.CUSTOMER);
-            } else if (checkedId == R.id.btnRoleSeller) {
-                updateRoleUi(UserSession.UserRole.SELLER);
-            }
-        });
     }
 
     private void updateRoleUi(UserSession.UserRole role) {
@@ -122,7 +104,7 @@ public class LoginActivity extends AppCompatActivity {
             etPassword.setText("");
         } else if (role == UserSession.UserRole.SELLER) {
             tvSubtitle.setText("Grow your local Soweto business");
-            tvRoleHeader.setText("Seller Sign In");
+            tvRoleHeader.setText("Vendor Sign In");
             tvRoleNote.setText("Manage your store, inventory, and orders.");
             tilEmail.setHint("Business Email or Phone");
             tilExtraField.setVisibility(View.VISIBLE);
@@ -152,18 +134,6 @@ public class LoginActivity extends AppCompatActivity {
             Toast.makeText(this, target + " flow coming soon!", Toast.LENGTH_SHORT).show();
         });
 
-        if (tvAdminPortal != null) {
-            tvAdminPortal.setOnClickListener(v -> showAdminLoginDialog());
-        }
-    }
-
-    private void showAdminLoginDialog() {
-        new AlertDialog.Builder(this)
-                .setIcon(R.drawable.ic_soweto_emblem)
-                .setTitle("Market office access")
-                .setMessage("Administrator sign-in is available through the secured market-office portal.")
-                .setPositiveButton("Close", null)
-                .show();
     }
 
     private void attemptLogin() {

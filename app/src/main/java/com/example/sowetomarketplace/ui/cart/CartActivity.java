@@ -1,6 +1,7 @@
 package com.example.sowetomarketplace.ui.cart;
 
 import android.graphics.drawable.GradientDrawable;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -72,6 +73,8 @@ public class CartActivity extends AppCompatActivity {
         initViews();
         setupRecyclerView();
         setupPaymentSelection();
+        View paymentCard = (View) rgPaymentMethods.getParent().getParent();
+        paymentCard.setVisibility(View.GONE);
         setupClickListeners();
         observeCartData();
     }
@@ -142,7 +145,7 @@ public class CartActivity extends AppCompatActivity {
                 tvSubtotalValue.setText(String.format(Locale.getDefault(), "ZMW %,.2f", subtotal));
                 tvDeliveryFeeValue.setText(String.format(Locale.getDefault(), "ZMW %,.2f", deliveryFee));
                 tvTotalValue.setText(String.format(Locale.getDefault(), "ZMW %,.2f", total));
-                btnCheckout.setText(String.format(Locale.getDefault(), "Place demo order • ZMW %,.2f", total));
+                btnCheckout.setText(String.format(Locale.getDefault(), "Review order • ZMW %,.2f", total));
             }
         });
     }
@@ -154,21 +157,7 @@ public class CartActivity extends AppCompatActivity {
             return;
         }
 
-        int selectedPaymentId = rgPaymentMethods.getCheckedRadioButtonId();
-        String paymentMethodName = "Mobile Money";
-
-        if (selectedPaymentId == R.id.rbMobileMoney) {
-            paymentMethodName = "Mobile Money — simulated";
-            String phone = etMoMoNumber.getText() != null ? etMoMoNumber.getText().toString().trim() : "";
-            if (TextUtils.isEmpty(phone) || phone.length() < 9) {
-                Toast.makeText(this, "Please enter a valid Mobile Money phone number", Toast.LENGTH_SHORT).show();
-                return;
-            }
-        } else if (selectedPaymentId == R.id.rbCash) {
-            paymentMethodName = "Cash on pickup";
-        }
-
-        showReceiptDialog(paymentMethodName, cartRepo.getTotalAmount());
+        startActivity(new Intent(this, OrderReviewActivity.class));
     }
 
     private void showReceiptDialog(String paymentMethod, double totalAmount) {

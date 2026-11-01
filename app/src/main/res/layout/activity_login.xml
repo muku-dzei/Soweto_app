@@ -53,39 +53,6 @@
                 android:textColor="#687269"
                 android:textSize="14sp" />
 
-            <!-- Role Selector Segmented Toggle (2 Public Roles: Customer & Seller) -->
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/toggleGroupRoles"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:checkedButton="@id/btnRoleCustomer"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRoleCustomer"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Customer"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:strokeColor="#C85A3D" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRoleSeller"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Seller"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:strokeColor="#C85A3D" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
             <!-- Main Form Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -246,20 +213,6 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
-            <!-- Admin Access Footer Link -->
-            <TextView
-                android:id="@+id/tvAdminPortal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="8dp"
-                android:text="🔐 Admin Portal Access"
-                android:textColor="#93A090"
-                android:textSize="13sp"
-                android:textStyle="bold" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
