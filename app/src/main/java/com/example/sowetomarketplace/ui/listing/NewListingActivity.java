@@ -10,6 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.FileOutputStream;
+import java.util.UUID;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -26,7 +29,7 @@ public class NewListingActivity extends AppCompatActivity {
     private Uri cameraUri;
     private Uri selectedImageUri;
     private final ActivityResultLauncher<String> galleryLauncher = registerForActivityResult(
-            new ActivityResultContracts.GetContent(), uri -> { if (uri != null) selectedImageUri = uri; });
+            new ActivityResultContracts.GetContent(), uri -> { if (uri != null) retainGalleryImage(uri); });
     private final ActivityResultLauncher<Uri> cameraLauncher = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), success -> { if (success) selectedImageUri = cameraUri; });
 
@@ -35,6 +38,7 @@ public class NewListingActivity extends AppCompatActivity {
         if (!RoleGuard.requireSeller(this)) return;
         setContentView(R.layout.activity_new_listing);
         draft = new ViewModelProvider(this).get(ListingDraftViewModel.class);
+        if (draft.imageUri.getValue() != null && !draft.imageUri.getValue().isEmpty()) selectedImageUri = Uri.parse(draft.imageUri.getValue());
 
         EditText title = findViewById(R.id.editListingTitle);
         EditText description = findViewById(R.id.editListingDescription);
@@ -63,7 +67,7 @@ public class NewListingActivity extends AppCompatActivity {
                 File directory = new File(getFilesDir(), "listing-images");
                 if (!directory.isDirectory()) directory.mkdirs();
                 cameraUri = FileProvider.getUriForFile(this, getPackageName() + ".files", File.createTempFile("listing-", ".jpg", directory));
-                cameraLauncher.launch(cameraUri);
+                cameraLauncher.launch(cameraUri); draft.imageUri.setValue(cameraUri.toString());
             } catch (IOException error) { Toast.makeText(this, "Camera unavailable. Choose a gallery photo instead.", Toast.LENGTH_SHORT).show(); }
         });
         findViewById(R.id.buttonChoosePhoto).setOnClickListener(v -> galleryLauncher.launch("image/*"));
@@ -77,21 +81,37 @@ public class NewListingActivity extends AppCompatActivity {
         EditText description = findViewById(R.id.editListingDescription);
         EditText price = findViewById(R.id.editListingPrice);
         EditText stock = findViewById(R.id.editListingStock);
-        if (title.getText().toString().trim().isEmpty()) { title.setError("Product title is required"); return; }
-        double amount;
-        int quantity;
-        try { amount = Double.parseDouble(price.getText().toString()); quantity = Integer.parseInt(stock.getText().toString()); }
-        catch (Exception error) { price.setError("Enter a valid price and stock quantity"); return; }
-        if (amount <= 0 || quantity < 0) { price.setError("Enter a positive price and valid stock quantity"); return; }
-        Product product = new Product("listing-" + System.currentTimeMillis(), title.getText().toString().trim(),
-                description.getText().toString().trim(), draft.category.getValue(), amount, "ZMW", selectedImageUri == null ? "" : selectedImageUri.toString(),
+        boolean pickup = ((android.widget.CheckBox)findViewById(R.id.checkPickup)).isChecked();
+        boolean delivery = ((android.widget.CheckBox)findViewById(R.id.checkDelivery)).isChecked();
+        ListingValidator.Result result = new ListingValidator().validate(title.getText().toString(), price.getText().toString(), stock.getText().toString(), pickup, delivery);
+        if (!result.valid) { price.setError(result.message); return; }
+        String id = draft.listingId.getValue() == null || draft.listingId.getValue().isEmpty() ? "listing-" + UUID.randomUUID() : draft.listingId.getValue();
+        Product product = new Product(id, title.getText().toString().trim(),
+                description.getText().toString().trim(), draft.category.getValue(), result.price, "ZMW", selectedImageUri == null ? "" : selectedImageUri.toString(),
                 UserSession.get().getStoreName(), "", 0, 0, false);
-        product.stockQuantity = Math.max(0, quantity); product.isDraft = asDraft;
-        product.pickupEnabled = ((android.widget.CheckBox)findViewById(R.id.checkPickup)).isChecked();
-        product.deliveryEnabled = ((android.widget.CheckBox)findViewById(R.id.checkDelivery)).isChecked();
+        product.stockQuantity = result.stock; product.isDraft = asDraft;
+        product.pickupEnabled = pickup; product.deliveryEnabled = delivery;
         product.sellerLocation = "Soweto Market, Lusaka";
-        product.listingStatus = asDraft ? "DRAFT" : (quantity <= 2 ? "LOW_STOCK" : "LIVE");
-        MarketRepository.get().addProduct(product, () -> { Toast.makeText(this, asDraft ? "Draft saved" : "Listing published", Toast.LENGTH_LONG).show(); finish(); });
+        product.listingStatus = asDraft ? "DRAFT" : (result.stock <= 2 ? "LOW_STOCK" : "LIVE");
+        MarketRepository.get().saveOwnedProduct(product, UserSession.get().getAccountId(), saved -> {
+            if (!saved.isSuccess()) { Toast.makeText(this, saved.message, Toast.LENGTH_LONG).show(); return; }
+            Toast.makeText(this, asDraft ? "Draft saved" : "Listing published", Toast.LENGTH_LONG).show(); finish();
+        });
+    }
+
+    private void retainGalleryImage(Uri source) {
+        File directory = new File(getFilesDir(), "listing-images");
+        if (!directory.isDirectory()) directory.mkdirs();
+        File target = new File(directory, "gallery-" + UUID.randomUUID() + ".jpg");
+        try (InputStream input = getContentResolver().openInputStream(source); FileOutputStream output = new FileOutputStream(target)) {
+            if (input == null) throw new IOException("Image cannot be read");
+            byte[] buffer = new byte[8192]; int read;
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+            selectedImageUri = FileProvider.getUriForFile(this, getPackageName() + ".files", target);
+            draft.imageUri.setValue(selectedImageUri.toString());
+        } catch (IOException | SecurityException error) {
+            Toast.makeText(this, "Unable to keep that photo. Choose another image.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private static class SimpleTextWatcher implements android.text.TextWatcher {

@@ -31,4 +31,9 @@ public interface ProductDao {
 
     @Query("UPDATE products SET listingStatus = :status, isDraft = :isDraft WHERE id = :id")
     void updateListingStatus(String id, String status, boolean isDraft);
+
+    @Query("SELECT * FROM products WHERE id = :id LIMIT 1") ProductEntity byId(String id);
+    @Query("SELECT * FROM products WHERE sellerAccountId = :sellerAccountId ORDER BY updatedAt DESC") LiveData<List<ProductEntity>> sellerProductsByAccount(String sellerAccountId);
+    @Query("UPDATE products SET stockQuantity = :stock, listingStatus = :status, updatedAt = :updatedAt WHERE id = :id AND sellerAccountId = :sellerAccountId")
+    int updateOwnedStock(String id, String sellerAccountId, int stock, String status, long updatedAt);
 }

@@ -11,4 +11,6 @@ public class ListingDraftViewModel extends ViewModel {
     public final MutableLiveData<Integer> stock = new MutableLiveData<>(1);
     public final MutableLiveData<Boolean> pickup = new MutableLiveData<>(true);
     public final MutableLiveData<Boolean> delivery = new MutableLiveData<>(false);
+    public final MutableLiveData<String> imageUri = new MutableLiveData<>("");
+    public final MutableLiveData<String> listingId = new MutableLiveData<>("");
 }
