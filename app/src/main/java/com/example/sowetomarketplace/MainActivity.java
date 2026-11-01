@@ -229,12 +229,6 @@ public class MainActivity extends AppCompatActivity {
             layoutSellerDashboard.setVisibility(View.VISIBLE);
             layoutCustomerView.setVisibility(View.GONE);
             tvSectionTitle.setText("My Store Products & Inventory");
-        } else if (session.isAdmin()) {
-            tvUserBadge.setText("ADMIN");
-            tvUserName.setText("System Admin Portal");
-            layoutSellerDashboard.setVisibility(View.VISIBLE);
-            layoutCustomerView.setVisibility(View.GONE);
-            tvSectionTitle.setText("All Platform Listings & Governance");
         } else {
             tvUserBadge.setText("CUSTOMER");
             tvUserName.setText(session.getUserName());

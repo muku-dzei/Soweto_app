@@ -46,6 +46,11 @@ public abstract class AppDatabase extends RoomDatabase {
         return INSTANCE;
     }
 
+    public static synchronized void resetForTests() {
+        if (INSTANCE != null) INSTANCE.close();
+        INSTANCE = null;
+    }
+
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
             db.execSQL("ALTER TABLE products ADD COLUMN openingHour INTEGER NOT NULL DEFAULT 8");

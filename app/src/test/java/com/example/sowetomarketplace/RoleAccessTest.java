@@ -51,7 +51,7 @@ public class RoleAccessTest {
                 .buildActivity(com.example.sowetomarketplace.ui.login.LoginActivity.class, next)
                 .setup().get();
         assertEquals("Vendor Sign In", login.<android.widget.TextView>findViewById(R.id.tvRoleHeader).getText().toString());
-        assertEquals(View.VISIBLE, login.findViewById(R.id.tilExtraField).getVisibility());
+        assertEquals(View.GONE, login.findViewById(R.id.tilExtraField).getVisibility());
         int toggleId = login.getResources().getIdentifier("toggleGroupRoles", "id", login.getPackageName());
         assertTrue(toggleId == 0 || login.findViewById(toggleId) == null);
     }
@@ -83,13 +83,21 @@ public class RoleAccessTest {
     }
 
     @Test public void signedInRoleRestoresAfterSessionSingletonIsRecreated() throws Exception {
-        UserSession.get().loginAsSeller("Naledi", "seller@example.com", "Naledi Studio");
+        com.example.sowetomarketplace.data.local.AccountEntity account = new com.example.sowetomarketplace.data.local.AccountEntity(
+                "seller-1", "seller@example.com", "Naledi", "SELLER", "Naledi Studio", "salt", "hash", 1);
+        UserSession.get().authenticate(account);
         java.lang.reflect.Field instance = UserSession.class.getDeclaredField("INSTANCE");
         instance.setAccessible(true);
         instance.set(null, null);
-
+        com.example.sowetomarketplace.data.local.AppDatabase db = androidx.room.Room.inMemoryDatabaseBuilder(
+                RuntimeEnvironment.getApplication(), com.example.sowetomarketplace.data.local.AppDatabase.class).allowMainThreadQueries().build();
+        db.accountDao().insert(account);
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        UserSession.get().restore(new com.example.sowetomarketplace.data.repo.AccountRepository(db), restored -> latch.countDown());
+        assertTrue(latch.await(5, java.util.concurrent.TimeUnit.SECONDS));
         assertTrue(UserSession.get().isAuthenticated());
         assertTrue(UserSession.get().isSeller());
         assertEquals("Naledi Studio", UserSession.get().getStoreName());
+        db.close();
     }
 }

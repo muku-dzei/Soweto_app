@@ -38,6 +38,7 @@ public class FeatureIntegrationTest {
         database.set(null, null);
         java.lang.reflect.Field repository = MarketRepository.class.getDeclaredField("INSTANCE");
         repository.setAccessible(true); repository.set(null, null);
+        AccountRepository.resetForTests();
         RuntimeEnvironment.getApplication().deleteDatabase("soweto_market_database");
         UserSession.get().logout();
         CartRepository.get().clearCart();
@@ -121,10 +122,14 @@ public class FeatureIntegrationTest {
         com.example.sowetomarketplace.auth.RoleContract.putRole(intent, UserSession.UserRole.SELLER);
         com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
                 com.example.sowetomarketplace.ui.login.LoginActivity.class, intent).setup().get();
+        login.findViewById(R.id.tvSignUp).performClick();
+        ((EditText) login.findViewById(R.id.etDisplayName)).setText("Seller");
         ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
         ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
         ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
         login.findViewById(R.id.btnSignIn).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        try { await(() -> UserSession.get().isAuthenticated()); } catch (Exception error) { fail(error.getMessage()); }
         assertTrue(UserSession.get().isSeller());
         assertEquals("My Store", UserSession.get().getStoreName());
         assertEquals(MainActivity.class.getName(), shadowOf(login).getNextStartedActivity().getComponent().getClassName());
@@ -195,10 +200,13 @@ public class FeatureIntegrationTest {
         com.example.sowetomarketplace.auth.RoleContract.putRole(intent, UserSession.UserRole.SELLER);
         com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
                 com.example.sowetomarketplace.ui.login.LoginActivity.class, intent).setup().get();
+        login.findViewById(R.id.tvSignUp).performClick();
+        ((EditText) login.findViewById(R.id.etDisplayName)).setText("Seller");
         ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
         ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
         ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
         login.findViewById(R.id.btnSignIn).performClick();
+        try { await(() -> UserSession.get().isAuthenticated()); } catch (Exception error) { fail(error.getMessage()); }
         assertTrue(UserSession.get().isSeller());
     }
 

@@ -19,6 +19,7 @@ public class AccountRepository {
         if (INSTANCE == null) INSTANCE = new AccountRepository(AppDatabase.getDatabase(context));
         return INSTANCE;
     }
+    public static synchronized void resetForTests() { INSTANCE = null; }
     public AccountRepository(AppDatabase database) { this(database, new PasswordHasher()); }
     AccountRepository(AppDatabase database, PasswordHasher hasher) { this.database = database; this.hasher = hasher; }
 
