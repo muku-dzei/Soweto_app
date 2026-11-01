@@ -11,15 +11,15 @@ import java.util.List;
 
 @Dao
 public interface CustomerDao {
-    @Query("SELECT * FROM favorites WHERE userEmail = :email ORDER BY createdAt DESC")
-    LiveData<List<FavoriteEntity>> favorites(String email);
-    @Query("SELECT * FROM favorites WHERE userEmail = :email AND productId = :productId LIMIT 1")
-    FavoriteEntity favorite(String email, String productId);
+    @Query("SELECT * FROM favorites WHERE accountId = :accountId ORDER BY createdAt DESC")
+    LiveData<List<FavoriteEntity>> favorites(String accountId);
+    @Query("SELECT * FROM favorites WHERE accountId = :accountId AND productId = :productId LIMIT 1")
+    FavoriteEntity favorite(String accountId, String productId);
     @Insert(onConflict = OnConflictStrategy.REPLACE) void saveFavorite(FavoriteEntity favorite);
     @Delete void deleteFavorite(FavoriteEntity favorite);
-    @Query("SELECT * FROM addresses WHERE userEmail = :email LIMIT 1")
-    LiveData<AddressEntity> address(String email);
-    @Query("SELECT * FROM addresses WHERE userEmail = :email LIMIT 1")
-    AddressEntity addressSync(String email);
+    @Query("SELECT * FROM addresses WHERE accountId = :accountId LIMIT 1")
+    LiveData<AddressEntity> address(String accountId);
+    @Query("SELECT * FROM addresses WHERE accountId = :accountId LIMIT 1")
+    AddressEntity addressSync(String accountId);
     @Insert(onConflict = OnConflictStrategy.REPLACE) void saveAddress(AddressEntity address);
 }

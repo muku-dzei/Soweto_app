@@ -15,12 +15,16 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {ProductEntity.class, FavoriteEntity.class, AddressEntity.class, DemoOrderEntity.class}, version = 3, exportSchema = false)
+@Database(entities = {ProductEntity.class, FavoriteEntity.class, AddressEntity.class,
+        DemoOrderEntity.class, AccountEntity.class, PersistedCartEntity.class,
+        OrderItemEntity.class}, version = 4, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract ProductDao productDao();
     public abstract CustomerDao customerDao();
     public abstract OrderDao orderDao();
+    public abstract AccountDao accountDao();
+    public abstract CartDao cartDao();
 
     private static volatile AppDatabase INSTANCE;
     private static final int NUMBER_OF_THREADS = 4;
@@ -33,7 +37,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, "soweto_market_database")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                             .addCallback(sRoomDatabaseCallback)
                             .build();
                 }
@@ -61,6 +65,23 @@ public abstract class AppDatabase extends RoomDatabase {
             db.execSQL("CREATE TABLE IF NOT EXISTS favorites (userEmail TEXT NOT NULL, productId TEXT NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(userEmail, productId))");
             db.execSQL("CREATE TABLE IF NOT EXISTS addresses (userEmail TEXT NOT NULL, label TEXT, addressLine TEXT, PRIMARY KEY(userEmail))");
             db.execSQL("CREATE TABLE IF NOT EXISTS demo_orders (orderId TEXT NOT NULL, customerEmail TEXT, deliveryMethod TEXT, sellerNotes TEXT, total REAL NOT NULL, itemCount INTEGER NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(orderId))");
+        }
+    };
+
+    public static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE products ADD COLUMN sellerAccountId TEXT");
+            db.execSQL("ALTER TABLE products ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("DROP TABLE IF EXISTS favorites");
+            db.execSQL("DROP TABLE IF EXISTS addresses");
+            db.execSQL("DROP TABLE IF EXISTS demo_orders");
+            db.execSQL("CREATE TABLE IF NOT EXISTS accounts (accountId TEXT NOT NULL, normalizedEmail TEXT NOT NULL, displayName TEXT, role TEXT NOT NULL, storeName TEXT, passwordSalt TEXT NOT NULL, passwordHash TEXT NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(accountId))");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_accounts_normalizedEmail ON accounts(normalizedEmail)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS favorites (accountId TEXT NOT NULL, productId TEXT NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(accountId, productId))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS addresses (accountId TEXT NOT NULL, label TEXT, addressLine TEXT, PRIMARY KEY(accountId))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS persisted_cart (accountId TEXT NOT NULL, productId TEXT NOT NULL, quantity INTEGER NOT NULL, updatedAt INTEGER NOT NULL, PRIMARY KEY(accountId, productId))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS demo_orders (orderId TEXT NOT NULL, customerAccountId TEXT NOT NULL, fulfillmentMethod TEXT, deliveryAddress TEXT, sellerNotes TEXT, paymentMethod TEXT, subtotalMinor INTEGER NOT NULL, deliveryFeeMinor INTEGER NOT NULL, totalMinor INTEGER NOT NULL, itemCount INTEGER NOT NULL, createdAt INTEGER NOT NULL, status TEXT NOT NULL, PRIMARY KEY(orderId))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS order_items (orderItemId TEXT NOT NULL, orderId TEXT NOT NULL, productId TEXT NOT NULL, vendorAccountId TEXT, titleSnapshot TEXT NOT NULL, unitPriceMinor INTEGER NOT NULL, quantity INTEGER NOT NULL, vendorStatus TEXT NOT NULL, PRIMARY KEY(orderItemId))");
         }
     };
 

@@ -1,0 +1,31 @@
+package com.example.sowetomarketplace.data.local;
+
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "accounts", indices = {@Index(value = {"normalizedEmail"}, unique = true)})
+public class AccountEntity {
+    @PrimaryKey @NonNull public String accountId;
+    @NonNull public String normalizedEmail;
+    public String displayName;
+    @NonNull public String role;
+    public String storeName;
+    @NonNull public String passwordSalt;
+    @NonNull public String passwordHash;
+    public long createdAt;
+
+    public AccountEntity(@NonNull String accountId, @NonNull String normalizedEmail,
+                         String displayName, @NonNull String role, String storeName,
+                         @NonNull String passwordSalt, @NonNull String passwordHash, long createdAt) {
+        this.accountId = accountId;
+        this.normalizedEmail = normalizedEmail;
+        this.displayName = displayName;
+        this.role = role;
+        this.storeName = storeName;
+        this.passwordSalt = passwordSalt;
+        this.passwordHash = passwordHash;
+        this.createdAt = createdAt;
+    }
+}

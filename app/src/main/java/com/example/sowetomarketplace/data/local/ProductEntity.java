@@ -42,6 +42,8 @@ public class ProductEntity {
     @ColumnInfo(defaultValue = "0") public boolean isDraft = false;
     @ColumnInfo(defaultValue = "'Soweto'") public String sellerLocation = "Soweto";
     @ColumnInfo(defaultValue = "4.8") public float rating = 4.8f;
+    public String sellerAccountId;
+    @ColumnInfo(defaultValue = "0") public long updatedAt;
 
     @Ignore
     public ProductEntity(@NonNull String id, String title, String description, String category,
@@ -86,6 +88,8 @@ public class ProductEntity {
         entity.isDraft = product.isDraft;
         entity.sellerLocation = product.sellerLocation;
         entity.rating = product.rating;
+        entity.sellerAccountId = product.sellerAccountId;
+        entity.updatedAt = product.updatedAt;
         return entity;
     }
 
@@ -111,6 +115,8 @@ public class ProductEntity {
         product.isDraft = isDraft;
         product.sellerLocation = sellerLocation;
         product.rating = rating;
+        product.sellerAccountId = sellerAccountId;
+        product.updatedAt = updatedAt;
         return product;
     }
 }
