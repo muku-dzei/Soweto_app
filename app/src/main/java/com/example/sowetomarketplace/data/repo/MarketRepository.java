@@ -34,6 +34,7 @@ public class MarketRepository {
         if (INSTANCE == null) throw new IllegalStateException("Initialize MarketRepository with application context first");
         return INSTANCE;
     }
+    public static synchronized void resetForTests() { INSTANCE = null; }
     private MarketRepository(Context context) {
         productDao = AppDatabase.getDatabase(context).productDao();
         catalog = Transformations.map(productDao.getAllProducts(), entities -> {
@@ -43,7 +44,16 @@ public class MarketRepository {
             return products;
         });
     }
-    public LiveData<List<Product>> feed() { return catalog; }
+    public LiveData<List<Product>> feed() {
+        return Transformations.map(catalog, products -> {
+            List<Product> visible = new ArrayList<>();
+            for (Product product : products) {
+                boolean active = "LIVE".equals(product.listingStatus) || "LOW_STOCK".equals(product.listingStatus);
+                if (!product.isDraft && active && product.stockQuantity > 0) visible.add(product);
+            }
+            return visible;
+        });
+    }
     public LiveData<List<Product>> discover() { return catalog; }
     public LiveData<List<Product>> trends() {
         return Transformations.map(catalog, products -> {

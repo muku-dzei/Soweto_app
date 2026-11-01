@@ -13,6 +13,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.RuntimeEnvironment;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 @RunWith(RobolectricTestRunner.class) @Config(sdk=34)
 public class ProfileAndCheckoutTest {
@@ -27,6 +30,25 @@ public class ProfileAndCheckoutTest {
   ProfileActivity activity=Robolectric.buildActivity(ProfileActivity.class).setup().get();
   activity.findViewById(R.id.btnNewListing).performClick();
   assertEquals("com.example.sowetomarketplace.ui.listing.NewListingActivity", shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
+ }
+ @Test public void vendorShelfShowsOnlyPersistedOwnedListings() throws Exception {
+  com.example.sowetomarketplace.data.local.AppDatabase.resetForTests();
+  com.example.sowetomarketplace.data.repo.MarketRepository.resetForTests();
+  com.example.sowetomarketplace.data.repo.MarketRepository.init(RuntimeEnvironment.getApplication());
+  UserSession.get().loginAsSeller("Naledi", "seller@example.com", "Naledi Studio");
+  Product owned = new Product("owned","Owned Bowl","Local","Home & Decor",100,"ZMW","","Naledi Studio","",0,0,false);
+  owned.sellerAccountId = UserSession.get().getAccountId(); owned.listingStatus = "LIVE";
+  CountDownLatch saved = new CountDownLatch(1);
+  com.example.sowetomarketplace.data.local.AppDatabase.databaseWriteExecutor.execute(() -> {
+   com.example.sowetomarketplace.data.local.AppDatabase.getDatabase(RuntimeEnvironment.getApplication()).productDao().insert(com.example.sowetomarketplace.data.local.ProductEntity.fromDomain(owned)); saved.countDown();
+  });
+  assertTrue(saved.await(5, TimeUnit.SECONDS));
+  ProfileActivity activity=Robolectric.buildActivity(ProfileActivity.class).setup().get();
+  android.os.Looper.getMainLooper().getQueue();
+  shadowOf(android.os.Looper.getMainLooper()).idle();
+  android.widget.LinearLayout rows=activity.findViewById(R.id.vendorListingContainer);
+  assertTrue(rows.getChildCount() > 0);
+  assertTrue(((android.widget.TextView)rows.getChildAt(0)).getText().toString().contains("Owned Bowl"));
  }
  @Test public void cartMovesToExplicitDemoReview() {
   CartRepository.get().addToCart(new Product("one","Bowl","Local","Home & Decor",100,"ZMW","","Studio","",0,0,false));
