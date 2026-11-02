@@ -12,9 +12,7 @@ The latest role-aware implementation is maintained on the [`feature/role-aware-u
 - Separate Customer and Vendor entry and login flows
 - Customer marketplace, Market Guide, profile, favourites, address, cart, and demo-order flows
 - Vendor shelf, photo-enabled listings, drafts, stock status, pickup, and delivery options
-- Room persistence for accounts, listings, carts, orders, favourites, and addresses
-- Atomic local checkout with stock validation, order items, and rollback on failure
-- Customer order history and vendor-scoped order fulfilment updates
+- Room persistence for listings and customer marketplace state
 - An explicit **demo-only** order review with no real payment
 - JVM Android tests, Android lint checks, and a separately tested Node gateway/core prototype
 
@@ -59,7 +57,7 @@ Android configuration:
 6. Create or start an Android emulator. Android 14 / API 34 is recommended.
 7. Select the `app` run configuration and press **Run**.
 
-The app starts with the emblem, followed by Customer or Vendor role selection. Create an account on the device, then sign in with that account. Passwords are salted and hashed locally. Accounts are not connected to a production identity service.
+The app starts with the emblem, followed by Customer or Vendor role selection. The prototype login accepts any non-empty email/username and password; it does not validate credentials against a production identity service.
 
 ## Build and test
 
@@ -105,8 +103,7 @@ The seller CSV that previously appeared as the GitHub README has been preserved 
 
 ## Security and limitations
 
-- Customer and Vendor accounts are stored locally in Room; passwords are salted and hashed with PBKDF2.
-- Password recovery and cross-device accounts require a future connected identity service.
+- Customer and Vendor login are local demonstrations and accept any non-empty password.
 - There is no implemented admin login or admin password.
 - Checkout is simulated and never transfers money.
 - Server secrets and seller tokens must be supplied through environment variables.
