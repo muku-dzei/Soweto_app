@@ -37,6 +37,7 @@ public class ProfileActivity extends AppCompatActivity {
         customers.favorites(accountId).observe(this, values -> ((TextView)findViewById(R.id.textFavoriteCount)).setText("♡  " + (values == null ? 0 : values.size()) + " saved favourites"));
         customers.address(accountId).observe(this, value -> ((TextView)findViewById(R.id.textAddress)).setText(value == null ? "⌂  Add delivery address" : "⌂  " + value.addressLine));
         DemoOrderRepository.get(this).orders(accountId).observe(this, values -> ((TextView)findViewById(R.id.textOrderCount)).setText("▤  " + (values == null ? 0 : values.size()) + " demo orders"));
+        findViewById(R.id.textOrderCount).setOnClickListener(v -> startActivity(new Intent(this, com.example.sowetomarketplace.ui.orders.OrderHistoryActivity.class)));
         findViewById(R.id.textAddress).setOnClickListener(v -> editAddress(customers, accountId));
         findViewById(R.id.btnOpenVendorAccount).setOnClickListener(v -> {
             Intent intent = new Intent(this, com.example.sowetomarketplace.ui.login.LoginActivity.class);
@@ -51,6 +52,7 @@ public class ProfileActivity extends AppCompatActivity {
         listingContainer = findViewById(R.id.vendorListingContainer);
         summary = findViewById(R.id.textShelfSummary);
         findViewById(R.id.btnNewListing).setOnClickListener(v -> startActivity(new Intent(this, NewListingActivity.class)));
+        findViewById(R.id.btnVendorOrders).setOnClickListener(v -> startActivity(new Intent(this, com.example.sowetomarketplace.ui.orders.OrderHistoryActivity.class)));
         findViewById(R.id.segAll).setOnClickListener(v -> renderListings(null));
         findViewById(R.id.segToday).setOnClickListener(v -> renderListings("LOW_STOCK"));
         findViewById(R.id.segDrafts).setOnClickListener(v -> renderListings("DRAFT"));

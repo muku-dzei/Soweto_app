@@ -19,6 +19,7 @@
    </LinearLayout>
   </HorizontalScrollView>
   <LinearLayout android:id="@+id/vendorListingContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical"/>
+  <com.google.android.material.button.MaterialButton android:id="@+id/btnVendorOrders" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="18dp" android:text="View customer orders"/>
   <com.google.android.material.button.MaterialButton android:id="@+id/btnLogoutVendor" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp" android:text="Sign out"/>
  </LinearLayout>
 </ScrollView>

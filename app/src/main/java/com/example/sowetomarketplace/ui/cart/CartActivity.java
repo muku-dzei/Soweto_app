@@ -77,6 +77,9 @@ public class CartActivity extends AppCompatActivity {
         paymentCard.setVisibility(View.GONE);
         setupClickListeners();
         observeCartData();
+        if (UserSession.get().isAuthenticated() && UserSession.get().isCustomer()) {
+            CartRepository.get().loadForAccount(UserSession.get().getAccountId());
+        }
     }
 
     private void initViews() {

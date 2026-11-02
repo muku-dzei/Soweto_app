@@ -18,4 +18,6 @@ public interface OrderDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) void insertItems(List<OrderItemEntity> items);
     @Query("SELECT * FROM order_items WHERE orderId = :orderId") List<OrderItemEntity> itemsSync(String orderId);
     @Query("SELECT * FROM order_items WHERE vendorAccountId = :vendorAccountId ORDER BY orderId") LiveData<List<OrderItemEntity>> vendorItems(String vendorAccountId);
+    @Query("UPDATE order_items SET vendorStatus = :status WHERE orderItemId = :orderItemId AND vendorAccountId = :vendorAccountId")
+    int updateVendorStatus(String vendorAccountId, String orderItemId, String status);
 }
