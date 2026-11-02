@@ -2,10 +2,11 @@ package com.example.sowetomarketplace;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.repo.AccountRepository;
+import com.example.sowetomarketplace.data.repo.CartRepository;
 
 public class SplashActivity extends AppCompatActivity {
 
@@ -15,11 +16,11 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            Intent intent = new Intent(SplashActivity.this, RoleSelectionActivity.class);
-            startActivity(intent);
-            finish();
-        }, 2500);
+        UserSession.get().restore(AccountRepository.get(this), restored -> runOnUiThread(() -> {
+            if (restored && UserSession.get().isCustomer()) CartRepository.get().loadForAccount(UserSession.get().getAccountId());
+            Intent intent = new Intent(this, restored ? MainActivity.class : RoleSelectionActivity.class);
+            startActivity(intent); finish();
+        }));
     }
 
 

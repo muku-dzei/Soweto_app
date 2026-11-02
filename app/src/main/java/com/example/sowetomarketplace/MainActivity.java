@@ -35,7 +35,6 @@ import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.example.sowetomarketplace.data.repo.CartRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
-import com.example.sowetomarketplace.ui.AddProductDialog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.example.sowetomarketplace.ui.cart.CartActivity;
@@ -160,9 +159,8 @@ public class MainActivity extends AppCompatActivity {
 
         View btnAddListing = findViewById(R.id.btnAddListing);
         if (btnAddListing != null) {
-            btnAddListing.setOnClickListener(v ->
-                    new AddProductDialog().show(getSupportFragmentManager(), "AddProductDialog")
-            );
+            btnAddListing.setOnClickListener(v -> startActivity(new Intent(this,
+                    com.example.sowetomarketplace.ui.listing.NewListingActivity.class)));
         }
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
@@ -229,12 +227,6 @@ public class MainActivity extends AppCompatActivity {
             layoutSellerDashboard.setVisibility(View.VISIBLE);
             layoutCustomerView.setVisibility(View.GONE);
             tvSectionTitle.setText("My Store Products & Inventory");
-        } else if (session.isAdmin()) {
-            tvUserBadge.setText("ADMIN");
-            tvUserName.setText("System Admin Portal");
-            layoutSellerDashboard.setVisibility(View.VISIBLE);
-            layoutCustomerView.setVisibility(View.GONE);
-            tvSectionTitle.setText("All Platform Listings & Governance");
         } else {
             tvUserBadge.setText("CUSTOMER");
             tvUserName.setText(session.getUserName());

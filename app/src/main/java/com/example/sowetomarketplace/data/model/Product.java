@@ -26,6 +26,8 @@ public class Product {
     public boolean isDraft = false;
     public String sellerLocation = "Soweto";
     public float rating = 4.8f;
+    public String sellerAccountId;
+    public long updatedAt;
 
     public Product(String id, String title, String description, String category,
                    double price, String currency, String imageUrl,

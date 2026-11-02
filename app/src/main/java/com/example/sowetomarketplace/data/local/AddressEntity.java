@@ -6,12 +6,12 @@ import androidx.room.PrimaryKey;
 
 @Entity(tableName = "addresses")
 public class AddressEntity {
-    @PrimaryKey @NonNull public String userEmail;
+    @PrimaryKey @NonNull public String accountId;
     public String label;
     public String addressLine;
 
-    public AddressEntity(@NonNull String userEmail, String label, String addressLine) {
-        this.userEmail = userEmail;
+    public AddressEntity(@NonNull String accountId, String label, String addressLine) {
+        this.accountId = accountId;
         this.label = label;
         this.addressLine = addressLine;
     }

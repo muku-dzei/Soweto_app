@@ -2,127 +2,64 @@ package com.example.sowetomarketplace.data.model;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.example.sowetomarketplace.data.local.AccountEntity;
+import com.example.sowetomarketplace.data.repo.AccountRepository;
 
 public class UserSession {
-
-    public enum UserRole {
-        CUSTOMER,
-        SELLER,
-        ADMIN
-    }
-
+    public enum UserRole { CUSTOMER, SELLER }
+    public interface RestoreCallback { void complete(boolean restored); }
     private static UserSession INSTANCE;
     private static SharedPreferences preferences;
-
     private UserRole role = UserRole.CUSTOMER;
-    private String userName = "Lindiwe M.";
-    private String email = "lindiwe@soweto.com";
-    private String storeName = "Chikondi Woodworks";
+    private String accountId = "";
+    private String userName = "Guest User";
+    private String email = "";
+    private String storeName = "";
     private boolean authenticated;
 
-    public static synchronized UserSession get() {
-        if (INSTANCE == null) {
-            INSTANCE = new UserSession();
-        }
-        return INSTANCE;
-    }
-
-    private UserSession() {
-        restore();
-    }
-
+    public static synchronized UserSession get() { if (INSTANCE == null) INSTANCE = new UserSession(); return INSTANCE; }
+    private UserSession() { loadPointer(); }
     public static synchronized void initialize(Context context) {
         preferences = context.getApplicationContext().getSharedPreferences("user_session", Context.MODE_PRIVATE);
-        if (INSTANCE != null) INSTANCE.restore();
+        if (INSTANCE != null) INSTANCE.loadPointer();
     }
-
-    private void restore() {
+    private void loadPointer() {
+        authenticated = false;
         if (preferences == null) return;
-        authenticated = preferences.getBoolean("authenticated", false);
-        try {
-            role = UserRole.valueOf(preferences.getString("role", UserRole.CUSTOMER.name()));
-        } catch (IllegalArgumentException invalid) {
-            role = UserRole.CUSTOMER;
-            authenticated = false;
-        }
-        userName = preferences.getString("user_name", authenticated ? "Lindiwe M." : "Guest User");
-        email = preferences.getString("email", "");
-        storeName = preferences.getString("store_name", "Chikondi Woodworks");
+        accountId = preferences.getString("account_id", "");
+        try { role = UserRole.valueOf(preferences.getString("role", UserRole.CUSTOMER.name())); }
+        catch (IllegalArgumentException invalid) { clearPointer(); }
     }
-
-    private void persist() {
-        if (preferences == null) return;
-        preferences.edit()
-                .putBoolean("authenticated", authenticated)
-                .putString("role", role.name())
-                .putString("user_name", userName)
-                .putString("email", email)
-                .putString("store_name", storeName)
-                .apply();
+    public void restore(AccountRepository repository, RestoreCallback callback) {
+        if (accountId == null || accountId.isEmpty()) { callback.complete(false); return; }
+        repository.findById(accountId, result -> {
+            if (result.isSuccess() && result.value.role.equals(role.name())) { apply(result.value); callback.complete(true); }
+            else { logout(); callback.complete(false); }
+        });
     }
-
-    public UserRole getRole() {
-        return role;
+    public void authenticate(AccountEntity account) {
+        apply(account);
+        if (preferences != null) preferences.edit().putString("account_id", accountId).putString("role", role.name()).apply();
     }
-
-    public String getUserName() {
-        return userName;
+    private void apply(AccountEntity account) {
+        accountId = account.accountId; role = UserRole.valueOf(account.role);
+        userName = account.displayName == null ? "Marketplace User" : account.displayName;
+        email = account.normalizedEmail; storeName = account.storeName == null ? "" : account.storeName;
+        authenticated = true;
     }
-
-    public String getEmail() {
-        return email;
+    private void clearPointer() {
+        accountId = ""; role = UserRole.CUSTOMER;
+        if (preferences != null) preferences.edit().clear().apply();
     }
-
-    public String getStoreName() {
-        return storeName;
-    }
-
-    public boolean isCustomer() {
-        return role == UserRole.CUSTOMER;
-    }
-
-    public boolean isSeller() {
-        return role == UserRole.SELLER;
-    }
-
-    public boolean isAdmin() {
-        return role == UserRole.ADMIN;
-    }
-
-    public boolean isAuthenticated() {
-        return authenticated;
-    }
-
-    public void loginAsCustomer(String name, String email) {
-        this.role = UserRole.CUSTOMER;
-        this.userName = (name != null && !name.trim().isEmpty()) ? name : "Lindiwe M.";
-        this.email = (email != null && !email.trim().isEmpty()) ? email : "buyer@soweto.com";
-        this.authenticated = true;
-        persist();
-    }
-
-    public void loginAsSeller(String name, String email, String storeName) {
-        this.role = UserRole.SELLER;
-        this.userName = (name != null && !name.trim().isEmpty()) ? name : "Chikondi Seller";
-        this.email = (email != null && !email.trim().isEmpty()) ? email : "seller@soweto.com";
-        this.storeName = (storeName != null && !storeName.trim().isEmpty()) ? storeName : "Chikondi Woodworks";
-        this.authenticated = true;
-        persist();
-    }
-
-    public void loginAsAdmin(String email) {
-        this.role = UserRole.ADMIN;
-        this.userName = "System Administrator";
-        this.email = (email != null && !email.trim().isEmpty()) ? email : "";
-        this.authenticated = true;
-        persist();
-    }
-
-    public void logout() {
-        this.role = UserRole.CUSTOMER;
-        this.userName = "Guest User";
-        this.email = "";
-        this.authenticated = false;
-        persist();
-    }
+    public String getAccountId() { return accountId; }
+    public UserRole getRole() { return role; }
+    public String getUserName() { return userName; }
+    public String getEmail() { return email; }
+    public String getStoreName() { return storeName; }
+    public boolean isCustomer() { return role == UserRole.CUSTOMER; }
+    public boolean isSeller() { return role == UserRole.SELLER; }
+    public boolean isAuthenticated() { return authenticated; }
+    public void loginAsCustomer(String name, String email) { authenticate(new AccountEntity("legacy-customer-" + email, email, name, "CUSTOMER", null, "", "", 0)); }
+    public void loginAsSeller(String name, String email, String storeName) { authenticate(new AccountEntity("legacy-seller-" + email, email, name, "SELLER", storeName, "", "", 0)); }
+    public void logout() { authenticated = false; userName = "Guest User"; email = ""; storeName = ""; clearPointer(); }
 }

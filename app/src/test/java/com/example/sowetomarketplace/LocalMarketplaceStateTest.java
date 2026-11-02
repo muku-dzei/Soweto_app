@@ -49,6 +49,35 @@ public class LocalMarketplaceStateTest {
         assertTrue(tables.contains("demo_orders"));
     }
 
+    @Test public void databaseContainsCompleteLocalPrototypeSchema() {
+        Set<String> tables = new HashSet<>();
+        try (Cursor cursor = db.getOpenHelper().getReadableDatabase().query(
+                "SELECT name FROM sqlite_master WHERE type='table'")) {
+            while (cursor.moveToNext()) tables.add(cursor.getString(0));
+        }
+        assertTrue(tables.contains("accounts"));
+        assertTrue(tables.contains("persisted_cart"));
+        assertTrue(tables.contains("order_items"));
+
+        Set<String> productColumns = columns("products");
+        assertTrue(productColumns.contains("sellerAccountId"));
+        assertTrue(productColumns.contains("updatedAt"));
+
+        Set<String> orderColumns = columns("demo_orders");
+        assertTrue(orderColumns.contains("customerAccountId"));
+        assertTrue(orderColumns.contains("subtotalMinor"));
+        assertTrue(orderColumns.contains("totalMinor"));
+        assertTrue(orderColumns.contains("paymentMethod"));
+    }
+
+    private Set<String> columns(String table) {
+        Set<String> columns = new HashSet<>();
+        try (Cursor cursor = db.getOpenHelper().getReadableDatabase().query("PRAGMA table_info(" + table + ")")) {
+            while (cursor.moveToNext()) columns.add(cursor.getString(cursor.getColumnIndexOrThrow("name")));
+        }
+        return columns;
+    }
+
     @Test public void productSchemaContainsDraftStockAndFulfillmentState() {
         Set<String> columns = new HashSet<>();
         try (Cursor cursor = db.getOpenHelper().getReadableDatabase().query("PRAGMA table_info(products)")) {

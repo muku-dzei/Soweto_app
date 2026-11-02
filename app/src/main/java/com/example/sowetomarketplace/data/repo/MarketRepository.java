@@ -34,6 +34,7 @@ public class MarketRepository {
         if (INSTANCE == null) throw new IllegalStateException("Initialize MarketRepository with application context first");
         return INSTANCE;
     }
+    public static synchronized void resetForTests() { INSTANCE = null; }
     private MarketRepository(Context context) {
         productDao = AppDatabase.getDatabase(context).productDao();
         catalog = Transformations.map(productDao.getAllProducts(), entities -> {
@@ -43,7 +44,16 @@ public class MarketRepository {
             return products;
         });
     }
-    public LiveData<List<Product>> feed() { return catalog; }
+    public LiveData<List<Product>> feed() {
+        return Transformations.map(catalog, products -> {
+            List<Product> visible = new ArrayList<>();
+            for (Product product : products) {
+                boolean active = "LIVE".equals(product.listingStatus) || "LOW_STOCK".equals(product.listingStatus);
+                if (!product.isDraft && active && product.stockQuantity > 0) visible.add(product);
+            }
+            return visible;
+        });
+    }
     public LiveData<List<Product>> discover() { return catalog; }
     public LiveData<List<Product>> trends() {
         return Transformations.map(catalog, products -> {
@@ -57,6 +67,13 @@ public class MarketRepository {
             List<Product> mine = new ArrayList<>();
             for (Product product : products) if (sellerName != null && sellerName.equalsIgnoreCase(product.sellerName)) mine.add(product);
             return mine;
+        });
+    }
+    public LiveData<List<Product>> sellerProductsForAccount(String accountId) {
+        return Transformations.map(productDao.sellerProductsByAccount(accountId), entities -> {
+            List<Product> products = new ArrayList<>();
+            if (entities != null) for (ProductEntity entity : entities) products.add(entity.toDomain());
+            return products;
         });
     }
     public LiveData<List<Product>> sellerProductsByStatus(String sellerName, String status) {
@@ -75,6 +92,31 @@ public class MarketRepository {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             productDao.insert(ProductEntity.fromDomain(product));
             new Handler(Looper.getMainLooper()).post(onSaved);
+        });
+    }
+    public void saveOwnedProduct(Product product, String sellerAccountId, java.util.function.Consumer<RepositoryResult<Product>> callback) {
+        if (product == null || sellerAccountId == null || sellerAccountId.isEmpty()) {
+            callback.accept(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "A signed-in vendor is required")); return;
+        }
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            ProductEntity existing = productDao.byId(product.id);
+            if (existing != null && existing.sellerAccountId == null) {
+                new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Demonstration products are read-only"))); return;
+            }
+            if (existing != null && !sellerAccountId.equals(existing.sellerAccountId)) {
+                new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This listing belongs to another vendor"))); return;
+            }
+            product.sellerAccountId = sellerAccountId; product.updatedAt = System.currentTimeMillis();
+            productDao.insert(ProductEntity.fromDomain(product));
+            new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.success(product)));
+        });
+    }
+    public void updateOwnedStock(String id, String sellerAccountId, int stock, java.util.function.Consumer<RepositoryResult<Integer>> callback) {
+        String status = stock <= 0 ? "PAUSED" : stock <= 2 ? "LOW_STOCK" : "LIVE";
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            int changed = productDao.updateOwnedStock(id, sellerAccountId, stock, status, System.currentTimeMillis());
+            new Handler(Looper.getMainLooper()).post(() -> callback.accept(changed == 1 ? RepositoryResult.success(stock)
+                    : RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Listing ownership could not be verified")));
         });
     }
     public LiveData<List<Product>> searchNaturalLanguage(String query) {

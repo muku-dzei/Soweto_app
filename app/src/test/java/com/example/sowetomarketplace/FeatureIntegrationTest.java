@@ -38,6 +38,7 @@ public class FeatureIntegrationTest {
         database.set(null, null);
         java.lang.reflect.Field repository = MarketRepository.class.getDeclaredField("INSTANCE");
         repository.setAccessible(true); repository.set(null, null);
+        AccountRepository.resetForTests();
         RuntimeEnvironment.getApplication().deleteDatabase("soweto_market_database");
         UserSession.get().logout();
         CartRepository.get().clearCart();
@@ -121,10 +122,14 @@ public class FeatureIntegrationTest {
         com.example.sowetomarketplace.auth.RoleContract.putRole(intent, UserSession.UserRole.SELLER);
         com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
                 com.example.sowetomarketplace.ui.login.LoginActivity.class, intent).setup().get();
+        login.findViewById(R.id.tvSignUp).performClick();
+        ((EditText) login.findViewById(R.id.etDisplayName)).setText("Seller");
         ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
         ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
         ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
         login.findViewById(R.id.btnSignIn).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        try { await(() -> UserSession.get().isAuthenticated()); } catch (Exception error) { fail(error.getMessage()); }
         assertTrue(UserSession.get().isSeller());
         assertEquals("My Store", UserSession.get().getStoreName());
         assertEquals(MainActivity.class.getName(), shadowOf(login).getNextStartedActivity().getComponent().getClassName());
@@ -195,10 +200,13 @@ public class FeatureIntegrationTest {
         com.example.sowetomarketplace.auth.RoleContract.putRole(intent, UserSession.UserRole.SELLER);
         com.example.sowetomarketplace.ui.login.LoginActivity login = Robolectric.buildActivity(
                 com.example.sowetomarketplace.ui.login.LoginActivity.class, intent).setup().get();
+        login.findViewById(R.id.tvSignUp).performClick();
+        ((EditText) login.findViewById(R.id.etDisplayName)).setText("Seller");
         ((EditText) login.findViewById(R.id.etEmail)).setText("seller@example.com");
         ((EditText) login.findViewById(R.id.etPassword)).setText("test-password");
         ((EditText) login.findViewById(R.id.etExtraField)).setText("My Store");
         login.findViewById(R.id.btnSignIn).performClick();
+        try { await(() -> UserSession.get().isAuthenticated()); } catch (Exception error) { fail(error.getMessage()); }
         assertTrue(UserSession.get().isSeller());
     }
 
@@ -237,7 +245,7 @@ public class FeatureIntegrationTest {
         old.execSQL("INSERT INTO products VALUES ('old', 'Old listing', 'Before merge', 'Fashion', 80, 'ZMW', '', 'My Store', NULL, 1, 0, 1)");
         old.setVersion(1); old.close();
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-test")
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3).allowMainThreadQueries().build();
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4).allowMainThreadQueries().build();
         Product restored = migrated.productDao().getAllProductsSync().get(0).toDomain();
         assertEquals("old", restored.id);
         assertEquals(80, restored.price, 0);
@@ -246,6 +254,35 @@ public class FeatureIntegrationTest {
         assertEquals(10, restored.stockQuantity);
         assertEquals("LIVE", restored.listingStatus);
         assertTrue(restored.pickupEnabled);
+        migrated.close();
+    }
+
+    @Test public void migrationFromVersionTwoKeepsListingAndAddsPrototypeSchema() {
+        Context context = RuntimeEnvironment.getApplication();
+        android.database.sqlite.SQLiteDatabase old = context.openOrCreateDatabase("migration-v2", 0, null);
+        old.execSQL("CREATE TABLE products (id TEXT NOT NULL PRIMARY KEY, title TEXT, description TEXT, category TEXT, price REAL NOT NULL, currency TEXT, imageUrl TEXT, sellerName TEXT, sellerAvatarUrl TEXT, likes INTEGER NOT NULL, comments INTEGER NOT NULL, aiTagged INTEGER NOT NULL, openingHour INTEGER NOT NULL DEFAULT 8, closingHour INTEGER NOT NULL DEFAULT 17)");
+        old.execSQL("INSERT INTO products VALUES ('v2', 'Version two', '', 'HOME', 40, 'ZMW', '', 'Seed', NULL, 0, 0, 0, 8, 17)");
+        old.setVersion(2); old.close();
+        AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-v2")
+                .addMigrations(AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4).allowMainThreadQueries().build();
+        assertEquals("v2", migrated.productDao().getAllProductsSync().get(0).id);
+        assertNull(migrated.productDao().getAllProductsSync().get(0).sellerAccountId);
+        migrated.close();
+    }
+
+    @Test public void migrationFromVersionThreeClearsUnownedCustomerState() {
+        Context context = RuntimeEnvironment.getApplication();
+        android.database.sqlite.SQLiteDatabase old = context.openOrCreateDatabase("migration-v3", 0, null);
+        old.execSQL("CREATE TABLE products (id TEXT NOT NULL PRIMARY KEY, title TEXT, description TEXT, category TEXT, price REAL NOT NULL, currency TEXT, imageUrl TEXT, sellerName TEXT, sellerAvatarUrl TEXT, likes INTEGER NOT NULL, comments INTEGER NOT NULL, aiTagged INTEGER NOT NULL, openingHour INTEGER NOT NULL DEFAULT 8, closingHour INTEGER NOT NULL DEFAULT 17, stockQuantity INTEGER NOT NULL DEFAULT 10, listingStatus TEXT DEFAULT 'LIVE', pickupEnabled INTEGER NOT NULL DEFAULT 1, deliveryEnabled INTEGER NOT NULL DEFAULT 1, isDraft INTEGER NOT NULL DEFAULT 0, sellerLocation TEXT DEFAULT 'Soweto', rating REAL NOT NULL DEFAULT 4.8)");
+        old.execSQL("CREATE TABLE favorites (userEmail TEXT NOT NULL, productId TEXT NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(userEmail, productId))");
+        old.execSQL("CREATE TABLE addresses (userEmail TEXT NOT NULL, label TEXT, addressLine TEXT, PRIMARY KEY(userEmail))");
+        old.execSQL("CREATE TABLE demo_orders (orderId TEXT NOT NULL, customerEmail TEXT, deliveryMethod TEXT, sellerNotes TEXT, total REAL NOT NULL, itemCount INTEGER NOT NULL, createdAt INTEGER NOT NULL, PRIMARY KEY(orderId))");
+        old.execSQL("INSERT INTO favorites VALUES ('legacy@example.com', 'missing', 1)");
+        old.setVersion(3); old.close();
+        AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-v3")
+                .addMigrations(AppDatabase.MIGRATION_3_4).allowMainThreadQueries().build();
+        assertNull(migrated.customerDao().favorite("legacy@example.com", "missing"));
+        assertNotNull(migrated.accountDao());
         migrated.close();
     }
 

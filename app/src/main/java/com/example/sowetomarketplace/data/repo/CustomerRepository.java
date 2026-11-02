@@ -24,18 +24,18 @@ public class CustomerRepository {
         dao = AppDatabase.getDatabase(context.getApplicationContext()).customerDao();
     }
 
-    public LiveData<List<FavoriteEntity>> favorites(String email) { return dao.favorites(email); }
-    public LiveData<AddressEntity> address(String email) { return dao.address(email); }
+    public LiveData<List<FavoriteEntity>> favorites(String accountId) { return dao.favorites(accountId); }
+    public LiveData<AddressEntity> address(String accountId) { return dao.address(accountId); }
 
-    public void toggleFavorite(String email, String productId) {
+    public void toggleFavorite(String accountId, String productId) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            FavoriteEntity existing = dao.favorite(email, productId);
-            if (existing == null) dao.saveFavorite(new FavoriteEntity(email, productId, System.currentTimeMillis()));
+            FavoriteEntity existing = dao.favorite(accountId, productId);
+            if (existing == null) dao.saveFavorite(new FavoriteEntity(accountId, productId, System.currentTimeMillis()));
             else dao.deleteFavorite(existing);
         });
     }
 
-    public void saveAddress(String email, String label, String line) {
-        AppDatabase.databaseWriteExecutor.execute(() -> dao.saveAddress(new AddressEntity(email, label, line)));
+    public void saveAddress(String accountId, String label, String line) {
+        AppDatabase.databaseWriteExecutor.execute(() -> dao.saveAddress(new AddressEntity(accountId, label, line)));
     }
 }

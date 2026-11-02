@@ -1,0 +1,69 @@
+package com.example.sowetomarketplace.data.repo;
+
+import android.content.Context;
+import com.example.sowetomarketplace.auth.AccountValidator;
+import com.example.sowetomarketplace.auth.PasswordHasher;
+import com.example.sowetomarketplace.data.local.AccountEntity;
+import com.example.sowetomarketplace.data.local.AppDatabase;
+import com.example.sowetomarketplace.data.model.UserSession;
+import java.util.UUID;
+import java.util.Locale;
+
+public class AccountRepository {
+    public interface Callback { void complete(RepositoryResult<AccountEntity> result); }
+    private static AccountRepository INSTANCE;
+    private final AppDatabase database;
+    private final PasswordHasher hasher;
+
+    public static synchronized AccountRepository get(Context context) {
+        if (INSTANCE == null) INSTANCE = new AccountRepository(AppDatabase.getDatabase(context));
+        return INSTANCE;
+    }
+    public static synchronized void resetForTests() { INSTANCE = null; }
+    public AccountRepository(AppDatabase database) { this(database, new PasswordHasher()); }
+    AccountRepository(AppDatabase database, PasswordHasher hasher) { this.database = database; this.hasher = hasher; }
+
+    public void register(UserSession.UserRole role, String email, String password,
+                         String displayName, String storeName, Callback callback) {
+        String error = AccountValidator.validate(email, password, displayName, role, storeName);
+        if (error != null) { callback.complete(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, error)); return; }
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            try {
+                String normalized = AccountValidator.normalizeEmail(email);
+                if (database.accountDao().byEmail(normalized) != null) {
+                    callback.complete(RepositoryResult.failure(RepositoryResult.Code.DUPLICATE_EMAIL, "An account already uses this email")); return;
+                }
+                PasswordHasher.Hash hash = hasher.create(password);
+                AccountEntity account = new AccountEntity(UUID.randomUUID().toString(), normalized,
+                        displayName.trim(), role.name(), role == UserSession.UserRole.SELLER ? storeName.trim() : null,
+                        hash.saltBase64, hash.hashBase64, System.currentTimeMillis());
+                database.accountDao().insert(account);
+                callback.complete(RepositoryResult.success(account));
+            } catch (RuntimeException errorValue) {
+                callback.complete(RepositoryResult.failure(RepositoryResult.Code.DATABASE_FAILURE, "Unable to create account"));
+            }
+        });
+    }
+
+    public void signIn(UserSession.UserRole role, String email, String password, Callback callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            AccountEntity account = database.accountDao().byEmail(AccountValidator.normalizeEmail(email));
+            if (account == null || !hasher.verify(password == null ? "" : password, account.passwordSalt, account.passwordHash)) {
+                callback.complete(RepositoryResult.failure(RepositoryResult.Code.INVALID_CREDENTIALS, "Email or password is incorrect")); return;
+            }
+            if (!account.role.equals(role.name())) {
+                callback.complete(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This email belongs to a " + account.role.toLowerCase(Locale.ROOT) + " account")); return;
+            }
+            callback.complete(RepositoryResult.success(account));
+        });
+    }
+
+    public void findById(String accountId, Callback callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            AccountEntity account = accountId == null ? null : database.accountDao().byId(accountId);
+            callback.complete(account == null
+                    ? RepositoryResult.failure(RepositoryResult.Code.INVALID_CREDENTIALS, "Account no longer exists")
+                    : RepositoryResult.success(account));
+        });
+    }
+}

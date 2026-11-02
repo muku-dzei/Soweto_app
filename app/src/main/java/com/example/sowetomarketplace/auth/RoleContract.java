@@ -18,8 +18,7 @@ public final class RoleContract {
         String value = intent.getStringExtra(EXTRA_ROLE);
         if (value == null) return null;
         try {
-            UserSession.UserRole role = UserSession.UserRole.valueOf(value);
-            return role == UserSession.UserRole.ADMIN ? null : role;
+            return UserSession.UserRole.valueOf(value);
         } catch (IllegalArgumentException invalid) {
             return null;
         }
