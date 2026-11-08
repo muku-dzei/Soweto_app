@@ -1,6 +1,6 @@
 {
   "android": {
-    "tests": 103,
+    "tests": 110,
     "failures": 0,
     "errors": 0,
     "skipped": 0
@@ -12,16 +12,82 @@
     "skipped": 0
   },
   "date": "2026-11-08",
-  "versionName": "1.1-prototype",
-  "versionCode": 2,
-  "verification_command": "testDebugUnitTest assembleDebug lintDebug :server:test :server:installDist",
+  "versionName": "1.1.1-prototype",
+  "versionCode": 3,
+  "verification_command": ":app:testDebugUnitTest :app:assembleDebug :app:lintDebug :server:test :server:installDist; :app:assembleDebugAndroidTest :app:lintDebug",
+  "lint": {
+    "errors": 0,
+    "warnings": 384
+  },
   "emblem_colours_themes": "all four original hashes unchanged",
-  "review": "All reported Critical/Important issues resolved; two independent reviewers rechecked their findings.",
-  "screenshots": "12 implemented-layout renders with demo fixtures; not emulator/device capture",
+  "brand_files": {
+    "app/src/main/res/drawable/ic_soweto_emblem.xml": {
+      "sha256": "ab54e78ad7ffe8ab3f73f2290f3ede505568a72ce675bda5f68e9358b1940ead",
+      "baseline_unchanged": true
+    },
+    "app/src/main/res/values/colors.xml": {
+      "sha256": "b3769c2299c4424dd575877fca5986ac9d66b006910315b0a7532e7b29940e23",
+      "baseline_unchanged": true
+    },
+    "app/src/main/res/values/themes.xml": {
+      "sha256": "976b48d48d31cdebe5ad554ce1f443ba7e9c398237ece15461a94c5a06102a83",
+      "baseline_unchanged": true
+    },
+    "app/src/main/res/values-night/themes.xml": {
+      "sha256": "a955da7f9a7e68935523c23a5e679d5502b2e97b3d793c5619085e5be9e67806",
+      "baseline_unchanged": true
+    }
+  },
+  "review": "API24 hash fallback independently reviewed; 200 additional native-provider comparisons passed.",
+  "screenshots": "12 previous implemented-layout renders in proposal-complete-screens.zip; actual API24 emulator captures in device-checks.zip",
+  "android_runtime": {
+    "android_api": 24,
+    "android_version": "7.0",
+    "abi": "x86",
+    "hardware_acceleration": false,
+    "local_checkpoints_passed": 27,
+    "shared_checkpoints_passed": 33,
+    "crypto_and_gallery_selected_tests_passed": 2,
+    "local_process_restart": {
+      "passed": true,
+      "mode": "local_demo",
+      "checks": [
+        "administrator session restored after force-stop",
+        "verified vendor persisted after process restart"
+      ]
+    },
+    "manual_photos": {
+      "passed": true,
+      "android_api": 24,
+      "mode": "local_demo",
+      "interaction": "real gallery and camera system UI with adb input; no repository/database insertion",
+      "checks": [
+        "Gallery PNG selected via system DocumentsUI and decoded in app preview",
+        "Draft saved through listing form",
+        "App force-stopped and relaunched; draft title and photo restored after original public gallery file was removed",
+        "System camera IMAGE_CAPTURE accepted with Done; camera image decoded in listing preview",
+        "Updated draft saved and resumed with camera photo and original title retained"
+      ],
+      "camera_boundary": "Emulated camera scene, after AOSP camera first-run permissions/onboarding; returned and reopened capture after setup. Physical camera hardware was not tested."
+    }
+  },
+  "live_java_server": {
+    "source_commit": "4d71b33a365fc257c152ef037e8b7fc8e87ba8e4",
+    "checks_passed": 25,
+    "http_requests": 58,
+    "passed": true,
+    "server_stopped": true
+  },
+  "limitations": [
+    "Physical Android devices and a second simultaneous phone were not exercised.",
+    "Android runtime execution used API24; JVM/Robolectric tests use their configured SDK.",
+    "384 non-blocking lint warnings remain.",
+    "Payments are simulated; guidance and projections use rules and arithmetic."
+  ],
   "artifacts": {
     "soweto-marketplace-proposal-complete-debug.apk": {
-      "sha256": "b44fa981bb544a2b975aaa4b5996fdf90e2867256c793c49e1761d509f22471a",
-      "bytes": 8812333
+      "sha256": "97e09efc043dd4636be637ff6419963a4ca3e6ac7f9b18a7db1252a15fdb3d2e",
+      "bytes": 8769227
     },
     "soweto-marketplace-proposal-complete-screens.zip": {
       "sha256": "eff075005769691a7d4304f9d913b7d4558dbb6591ed817b8a355205934a07d3",
@@ -30,6 +96,11 @@
     "soweto-java-shared-server.zip": {
       "sha256": "001b4f76a3cf237bf899aee4862b7c8b3ef000effe01d39ef94f4405feeb973e",
       "bytes": 13118311
+    },
+    "soweto-marketplace-device-checks.zip": {
+      "sha256": "01fbebdc6d9714d1b3b08e6a514d505f2fcaf5a260cd0d5000c612b21042948e",
+      "bytes": 3307587
     }
-  }
+  },
+  "installed_apk_matches_artifact_sha256": "97e09efc043dd4636be637ff6419963a4ca3e6ac7f9b18a7db1252a15fdb3d2e"
 }

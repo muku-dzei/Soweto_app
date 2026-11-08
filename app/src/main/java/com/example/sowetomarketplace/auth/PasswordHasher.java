@@ -3,7 +3,9 @@ package com.example.sowetomarketplace.auth;
 import android.util.Base64;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
@@ -37,13 +39,24 @@ public final class PasswordHasher {
     }
 
     private byte[] derive(String password, byte[] salt) {
-        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_BITS);
+        char[] passwordChars = password.toCharArray();
         try {
-            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+            SecretKeyFactory factory;
+            try {
+                factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            } catch (NoSuchAlgorithmException unavailable) {
+                return Pbkdf2Sha256.derive(passwordChars, salt, ITERATIONS, KEY_BITS / 8);
+            }
+            PBEKeySpec spec = new PBEKeySpec(passwordChars, salt, ITERATIONS, KEY_BITS);
+            try {
+                return factory.generateSecret(spec).getEncoded();
+            } finally {
+                spec.clearPassword();
+            }
         } catch (GeneralSecurityException error) {
             throw new IllegalStateException("Secure password hashing is unavailable", error);
         } finally {
-            spec.clearPassword();
+            Arrays.fill(passwordChars, '\0');
         }
     }
     private String encode(byte[] value) { return Base64.encodeToString(value, Base64.NO_WRAP); }
