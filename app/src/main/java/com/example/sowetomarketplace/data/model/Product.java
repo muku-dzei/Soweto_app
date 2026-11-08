@@ -28,6 +28,7 @@ public class Product {
     public float rating = 4.8f;
     public String sellerAccountId;
     public long updatedAt;
+    public String priceUnit = "piece";
 
     public Product(String id, String title, String description, String category,
                    double price, String currency, String imageUrl,

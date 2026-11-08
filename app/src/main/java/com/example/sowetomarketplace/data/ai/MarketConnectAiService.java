@@ -98,6 +98,14 @@ public final class MarketConnectAiService {
         public static Optional<Unit> parse(String value) {
             if (value == null) return Optional.empty();
             String v = value.trim().toLowerCase(Locale.ROOT);
+            if (v.matches("kilograms?|kgs")) return Optional.of(KG);
+            if (v.matches("grams?")) return Optional.of(G);
+            if (v.matches("litres?|liters?")) return Optional.of(LITRE);
+            if (v.matches("millilitres?|milliliters?")) return Optional.of(ML);
+            if (v.matches("pieces?|pcs?|units?")) return Optional.of(PIECE);
+            if (v.equals("boxes")) return Optional.of(BOX);
+            if (v.equals("bunches")) return Optional.of(BUNCH);
+            if (v.endsWith("s")) v = v.substring(0, v.length() - 1);
             for (Unit u : values()) {
                 if (u.name().toLowerCase(Locale.ROOT).equals(v) || u.label.toLowerCase(Locale.ROOT).equals(v)) {
                     return Optional.of(u);
@@ -395,6 +403,9 @@ public final class MarketConnectAiService {
     // =========================================================================
 
     public static final class LocalSearchParser {
+        private static final String UNIT_WORDS = "kilograms?|kgs?|grams?|g|litres?|liters?|l|millilitres?|milliliters?|ml|pieces?|pcs?|units?|dozens?|bags?|boxes|box|bunches|bunch|heaps?|tins?|buckets?";
+        private static final Pattern QUANTITY = Pattern.compile("(?<![\\p{L}\\d.])(\\d+(?:\\.\\d+)?)\\s*(" + UNIT_WORDS + ")\\b", Pattern.CASE_INSENSITIVE);
+        private static final Pattern PER_UNIT = Pattern.compile("(?:per\\s+|/\\s*)(" + UNIT_WORDS + ")\\b", Pattern.CASE_INSENSITIVE);
         private static final Pattern PRICE_UNDER = Pattern.compile(
                 "(?:under|below|less than|max|cheaper than|up to)\\s*(?:zmw|k)?\\s*(\\d+(?:\\.\\d{1,2})?)",
                 Pattern.CASE_INSENSITIVE
@@ -416,6 +427,24 @@ public final class MarketConnectAiService {
 
             BigDecimal minPrice = null;
             BigDecimal maxPrice = null;
+            BigDecimal quantity = null;
+            Unit unit = null;
+            List<Clarification> clarifications = new ArrayList<>();
+            Matcher perUnit = PER_UNIT.matcher(working);
+            boolean perUnitPrice = perUnit.find();
+            if (perUnitPrice) {
+                unit = Unit.parse(perUnit.group(1)).orElse(null);
+                working = perUnit.replaceAll(" ");
+            }
+            Matcher quantityMatcher = QUANTITY.matcher(working);
+            if (quantityMatcher.find()) {
+                quantity = new BigDecimal(quantityMatcher.group(1));
+                Unit quantityUnit = Unit.parse(quantityMatcher.group(2)).orElse(null);
+                if (unit != null && quantityUnit != unit) clarifications.add(new Clarification("unit", "Use the same unit for the quantity and unit-price budget."));
+                unit = quantityUnit;
+                working = quantityMatcher.replaceFirst(" ");
+                if (quantity.signum() <= 0) clarifications.add(new Clarification("quantity", "Enter a quantity greater than zero."));
+            }
 
             Matcher betweenMatcher = PRICE_BETWEEN.matcher(working);
             if (betweenMatcher.find()) {
@@ -434,6 +463,13 @@ public final class MarketConnectAiService {
                 }
             }
 
+            if (Pattern.compile("(?<![\\p{L}\\d])\\d+(?:\\.\\d+)?(?![\\p{L}\\d])").matcher(working).find()) {
+                clarifications.add(new Clarification("quantity", "Please include a selling unit, for example 10 kg rice or 2 pieces."));
+            }
+            if (Pattern.compile("(?i)\\b(bemba|nyanja|tonga|lozi|shona|zulu|translate)\\b").matcher(lower).find()) {
+                clarifications.add(new Clarification("language", "The current guide supports English. Please search in English or ask the seller for language assistance."));
+                working = working.replaceAll("(?i)\\b(bemba|nyanja|tonga|lozi|shona|zulu|translate)\\b", " ");
+            }
             ProductCategory category = detectCategory(lower);
             List<String> keywords = extractKeywords(working);
 
@@ -443,16 +479,16 @@ public final class MarketConnectAiService {
                     category,
                     minPrice,
                     maxPrice,
-                    maxPrice != null ? PriceBasis.TOTAL : PriceBasis.UNSPECIFIED,
+                    perUnitPrice ? PriceBasis.PER_UNIT : maxPrice != null ? PriceBasis.TOTAL : PriceBasis.UNSPECIFIED,
                     "ZMW",
-                    null,
-                    null,
+                    quantity,
+                    unit,
                     extractLocation(lower),
                     lower.contains("cheap") ? SortOrder.PRICE_ASC : SortOrder.RELEVANCE,
-                    Collections.emptyList()
+                    clarifications
             );
 
-            return AIResult.success(query, Confidence.HIGH, new Meta("local-rules", System.currentTimeMillis() - start, false));
+            return AIResult.success(query, Confidence.LOW, new Meta("local-rules", System.currentTimeMillis() - start, false));
         }
 
         private ProductCategory detectCategory(String lower) {
@@ -473,7 +509,7 @@ public final class MarketConnectAiService {
         }
 
         private List<String> extractKeywords(String working) {
-            String clean = working.replaceAll("(?i)\\b(where|can|i|find|me|under|below|for|zmw|kwacha|k|in|at)\\b", " ")
+            String clean = working.replaceAll("(?i)\\b(where|can|i|find|me|show|please|buy|want|need|price|of|cheap|cheapest|under|below|for|zmw|kwacha|k|in|at|soweto|lusaka|matero|kamwala)\\b", " ")
                     .replaceAll("\\s+", " ")
                     .trim();
             if (clean.isEmpty()) return Collections.emptyList();
@@ -497,22 +533,9 @@ public final class MarketConnectAiService {
 
         @Override
         public AIResult<PriceAdvice> advisePrice(PriceAdviceRequest request) {
-            BigDecimal base = new BigDecimal("150.00");
-            if (request != null && request.category != null) {
-                switch (request.category) {
-                    case PRODUCE: case GROCERIES: case MEAT_AND_FISH: base = new BigDecimal("85.00"); break;
-                    case CLOTHING: base = new BigDecimal("180.00"); break;
-                    case HOME_DECOR: base = new BigDecimal("260.00"); break;
-                    case ELECTRONICS: base = new BigDecimal("450.00"); break;
-                    default: base = new BigDecimal("150.00"); break;
-                }
-            }
-            BigDecimal low = base.multiply(new BigDecimal("0.85")).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal high = base.multiply(new BigDecimal("1.25")).setScale(2, RoundingMode.HALF_UP);
-
-            String reason = "Rule-based estimate from sample " + (request != null && request.category != null ? request.category.label() : "marketplace") + " listings in Lusaka. Confirm the final price with the seller.";
-            PriceAdvice advice = new PriceAdvice(low, base, high, "ZMW", reason, 0.90f);
-            return AIResult.success(advice, Confidence.HIGH, new Meta("local-price-rules", 5, false));
+            return AIResult.failure(AIError.of(ErrorCode.UNSUPPORTED,
+                    "Insufficient comparable listing data. Open Market Guide to compare actual offers with the same selling unit.",
+                    "Price advice requires actual active listings and their update dates."), new Meta("local-rules", 0, false));
         }
 
         @Override
@@ -547,9 +570,9 @@ public final class MarketConnectAiService {
 
             ProductCategorisation res = new ProductCategorisation(
                     cat, unit, title.trim(), desc.trim(),
-                    Arrays.asList("authentic-local", "soweto-verified"), 0.92f
+                    Collections.emptyList(), 0f
             );
-            return AIResult.success(res, Confidence.HIGH, new Meta("local-categorizer", 4, false));
+            return AIResult.success(res, Confidence.LOW, new Meta("local-categorizer", 0, false));
         }
 
         @Override

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/surface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <Button android:id="@+id/insightsBack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Back" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Store insights" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/blue_900" android:layout_marginTop="12dp" />
+        <TextView android:id="@+id/insightsSyncStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" android:textSize="15sp" android:textColor="@color/ink_700" android:layout_marginTop="12dp" />
+        <TextView android:id="@+id/insightsSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" android:text="Loading completed sales…" android:textSize="17sp" android:textColor="@color/ink_700" android:layout_marginTop="16dp" />
+        <LinearLayout android:id="@+id/insightsProducts" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rule-based estimates use completed items grouped by their order dates in UTC. Completion timestamps are not recorded. The observation period ends today and is at most 7 days. A projection requires sales on at least 3 distinct days; it assumes that observed demand continues. Stock cover uses current listed stock. Estimates are not accuracy guarantees." android:textSize="15sp" android:textColor="@color/ink_700" android:layout_marginTop="24dp" android:paddingBottom="24dp" />
+    </LinearLayout>
+</ScrollView>

@@ -48,7 +48,7 @@ public class ProfileAndCheckoutTest {
   shadowOf(android.os.Looper.getMainLooper()).idle();
   android.widget.LinearLayout rows=activity.findViewById(R.id.vendorListingContainer);
   assertTrue(rows.getChildCount() > 0);
-  assertTrue(((android.widget.TextView)rows.getChildAt(0)).getText().toString().contains("Owned Bowl"));
+  assertTrue(containsText(rows,"Owned Bowl"));
  }
  @Test public void cartMovesToExplicitDemoReview() {
   CartRepository.get().addToCart(new Product("one","Bowl","Local","Home & Decor",100,"ZMW","","Studio","",0,0,false));
@@ -58,4 +58,10 @@ public class ProfileAndCheckoutTest {
   OrderReviewActivity review=Robolectric.buildActivity(OrderReviewActivity.class).setup().get();
   assertTrue(((android.widget.TextView)review.findViewById(R.id.textDemoNotice)).getText().toString().contains("no real payment"));
  }
+ private boolean containsText(android.view.View view,String text){
+  if(view instanceof android.widget.TextView && ((android.widget.TextView)view).getText().toString().contains(text))return true;
+  if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++)if(containsText(group.getChildAt(i),text))return true;}
+  return false;
+ }
+
 }

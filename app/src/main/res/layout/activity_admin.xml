@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true"
+    android:background="@color/surface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="22dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/buttonAdminBack"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:text="Back" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Marketplace administration" android:textSize="26sp" android:textStyle="bold"
+            android:textColor="@color/blue_900" />
+        <TextView android:id="@+id/textAdminSummary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:text="Loading accounts…" android:textColor="@color/ink_700" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="Vendor verification" android:textSize="20sp"
+            android:textStyle="bold" android:textColor="@color/blue_900" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="Mark vendors you have verified. Verification is shown to shoppers."
+            android:textColor="@color/ink_700" />
+        <LinearLayout android:id="@+id/containerAdminVendors" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="Categories" android:textSize="20sp"
+            android:textStyle="bold" android:textColor="@color/blue_900" />
+        <EditText android:id="@+id/editAdminCategory" android:layout_width="match_parent"
+            android:layout_height="56dp" android:hint="New category name" android:inputType="textCapWords"
+            android:maxLength="80" android:singleLine="true" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/buttonAdminAddCategory"
+            android:layout_width="match_parent" android:layout_height="56dp" android:text="Add category" />
+        <LinearLayout android:id="@+id/containerAdminCategories" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="Recent activity" android:textSize="20sp"
+            android:textStyle="bold" android:textColor="@color/blue_900" />
+        <LinearLayout android:id="@+id/containerAdminEvents" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

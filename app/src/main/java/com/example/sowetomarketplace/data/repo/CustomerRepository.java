@@ -20,6 +20,8 @@ public class CustomerRepository {
         return INSTANCE;
     }
 
+    public static synchronized void resetForConnectionChange() { INSTANCE = null; }
+
     private CustomerRepository(Context context) {
         dao = AppDatabase.getDatabase(context.getApplicationContext()).customerDao();
     }

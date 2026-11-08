@@ -1,6 +1,8 @@
 package com.example.sowetomarketplace.data.repo;
 
 import android.content.Context;
+import com.example.sowetomarketplace.data.remote.*;
+import com.google.gson.JsonObject;
 import com.example.sowetomarketplace.auth.AccountValidator;
 import com.example.sowetomarketplace.auth.PasswordHasher;
 import com.example.sowetomarketplace.data.local.AccountEntity;
@@ -25,6 +27,8 @@ public class AccountRepository {
 
     public void register(UserSession.UserRole role, String email, String password,
                          String displayName, String storeName, Callback callback) {
+        if (role == UserSession.UserRole.ADMIN) { callback.complete(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Administrator accounts require explicit setup")); return; }
+        if (RemoteConfig.enabled()) { remoteAuth("/auth/register", role, email, password, displayName, storeName, callback); return; }
         String error = AccountValidator.validate(email, password, displayName, role, storeName);
         if (error != null) { callback.complete(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, error)); return; }
         AppDatabase.databaseWriteExecutor.execute(() -> {
@@ -46,6 +50,7 @@ public class AccountRepository {
     }
 
     public void signIn(UserSession.UserRole role, String email, String password, Callback callback) {
+        if (RemoteConfig.enabled()) { remoteAuth("/auth/login", role, email, password, null, null, callback); return; }
         AppDatabase.databaseWriteExecutor.execute(() -> {
             AccountEntity account = database.accountDao().byEmail(AccountValidator.normalizeEmail(email));
             if (account == null || !hasher.verify(password == null ? "" : password, account.passwordSalt, account.passwordHash)) {
@@ -59,6 +64,17 @@ public class AccountRepository {
     }
 
     public void findById(String accountId, Callback callback) {
+        if (RemoteConfig.enabled()) {
+            AppDatabase.databaseWriteExecutor.execute(() -> {
+                try {
+                    String origin=RemoteConfig.baseUrl(), token=RemoteConfig.token();
+                    AccountEntity account = RemoteSync.account(new RemoteApi(origin,token).request("GET", "/auth/me", null));
+                    RemoteSync.ensureCurrent(origin,token);
+                    if (!account.accountId.equals(accountId)) { callback.complete(RepositoryResult.failure(RepositoryResult.Code.INVALID_CREDENTIALS, "Sign in to this shared market")); return; }
+                    database.accountDao().upsert(account); callback.complete(RepositoryResult.success(account));
+                } catch (RuntimeException failure) { callback.complete(RemoteSync.failure(failure)); }
+            }); return;
+        }
         AppDatabase.databaseWriteExecutor.execute(() -> {
             AccountEntity account = accountId == null ? null : database.accountDao().byId(accountId);
             callback.complete(account == null
@@ -66,4 +82,23 @@ public class AccountRepository {
                     : RepositoryResult.success(account));
         });
     }
+    private void remoteAuth(String path, UserSession.UserRole role, String email, String password,
+                            String displayName, String storeName, Callback callback) {
+        final OperationIdentity identity=OperationIdentity.capture();
+        final String origin = identity.origin;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            try {
+                identity.requireCurrent();
+                JsonObject body = new JsonObject(); body.addProperty("role", role.name()); body.addProperty("email", email);
+                body.addProperty("password", password); body.addProperty("displayName", displayName); body.addProperty("storeName", storeName);
+                JsonObject response = new RemoteApi(origin, "").request("POST", path, body).getAsJsonObject();
+                identity.requireCurrent();
+                AccountEntity account = RemoteSync.account(response.get("account"));
+                if (!account.role.equals(role.name())) throw new IllegalStateException("This account uses a different role");
+                database.accountDao().upsert(account); RemoteConfig.setToken(response.get("token").getAsString());
+                callback.complete(RepositoryResult.success(account));
+            } catch (RuntimeException failure) { callback.complete(RemoteSync.failure(failure)); }
+        });
+    }
+
 }

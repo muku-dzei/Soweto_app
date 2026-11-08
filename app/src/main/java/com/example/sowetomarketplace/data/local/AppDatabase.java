@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 
 @Database(entities = {ProductEntity.class, FavoriteEntity.class, AddressEntity.class,
         DemoOrderEntity.class, AccountEntity.class, PersistedCartEntity.class,
-        OrderItemEntity.class}, version = 4, exportSchema = false)
+        OrderItemEntity.class, ReviewEntity.class, CategoryEntity.class, ActivityEventEntity.class}, version = 5, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract ProductDao productDao();
@@ -25,6 +25,9 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract OrderDao orderDao();
     public abstract AccountDao accountDao();
     public abstract CartDao cartDao();
+    public abstract ReviewDao reviewDao();
+    public abstract CategoryDao categoryDao();
+    public abstract ActivityEventDao activityEventDao();
 
     private static volatile AppDatabase INSTANCE;
     private static final int NUMBER_OF_THREADS = 1;
@@ -36,14 +39,19 @@ public abstract class AppDatabase extends RoomDatabase {
             synchronized (AppDatabase.class) {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
-                                    AppDatabase.class, "soweto_market_database")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                                    AppDatabase.class, com.example.sowetomarketplace.data.remote.RemoteConfig.databaseName())
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                             .addCallback(sRoomDatabaseCallback)
                             .build();
                 }
             }
         }
         return INSTANCE;
+    }
+
+    public static synchronized void closeForConnectionChange() {
+        if (INSTANCE != null) INSTANCE.close();
+        INSTANCE = null;
     }
 
     public static synchronized void resetForTests() {
@@ -90,14 +98,43 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE accounts ADD COLUMN verified INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE products ADD COLUMN priceUnit TEXT DEFAULT 'piece'");
+            db.execSQL("CREATE TABLE IF NOT EXISTS reviews (reviewId TEXT NOT NULL, orderItemId TEXT NOT NULL, productId TEXT NOT NULL, vendorAccountId TEXT, customerAccountId TEXT NOT NULL, reviewerName TEXT, rating INTEGER NOT NULL, comment TEXT, createdAt INTEGER NOT NULL, PRIMARY KEY(reviewId))");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_reviews_customerAccountId_productId ON reviews(customerAccountId, productId)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS categories (categoryId TEXT NOT NULL, name TEXT COLLATE NOCASE NOT NULL, PRIMARY KEY(categoryId))");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_categories_name ON categories(name)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS activity_events (eventId TEXT NOT NULL, actorAccountId TEXT, action TEXT, createdAt INTEGER NOT NULL, PRIMARY KEY(eventId))");
+            seedCategories(db);
+        }
+    };
+
+    private static void seedCategories(SupportSQLiteDatabase db) {
+        String[] names = {"Food", "Fashion", "Home & Decor", "Electronics", "Beauty", "Jewelry", "Other"};
+        for (int i = 0; i < names.length; i++) {
+            db.execSQL("INSERT OR IGNORE INTO categories (categoryId, name) VALUES (?, ?)",
+                    new Object[]{"category-" + i, names[i]});
+        }
+    }
+
     private static final RoomDatabase.Callback sRoomDatabaseCallback = new RoomDatabase.Callback() {
         @Override
         public void onCreate(@NonNull SupportSQLiteDatabase db) {
             super.onCreate(db);
-            databaseWriteExecutor.execute(() -> {
-                ProductDao dao = INSTANCE.productDao();
-                dao.insertAll(getInitialProducts());
-            });
+            seedCategories(db);
+            if (!com.example.sowetomarketplace.data.remote.RemoteConfig.enabled()) {
+                for(ProductEntity product:getInitialProducts()) {
+                    android.content.ContentValues row=new android.content.ContentValues();
+                    row.put("id",product.id);row.put("title",product.title);row.put("description",product.description);row.put("category",product.category);
+                    row.put("price",product.price);row.put("currency",product.currency);row.put("imageUrl",product.imageUrl);row.put("sellerName",product.sellerName);row.put("sellerAvatarUrl",product.sellerAvatarUrl);
+                    row.put("likes",product.likes);row.put("comments",product.comments);row.put("aiTagged",product.aiTagged?1:0);row.put("openingHour",product.openingHour);row.put("closingHour",product.closingHour);
+                    row.put("stockQuantity",product.stockQuantity);row.put("listingStatus",product.listingStatus);row.put("pickupEnabled",product.pickupEnabled?1:0);row.put("deliveryEnabled",product.deliveryEnabled?1:0);
+                    row.put("isDraft",product.isDraft?1:0);row.put("sellerLocation",product.sellerLocation);row.put("rating",product.rating);row.put("sellerAccountId",product.sellerAccountId);row.put("updatedAt",product.updatedAt);row.put("priceUnit",product.priceUnit);
+                    db.insert("products",android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,row);
+                }
+            }
         }
     };
 

@@ -21,6 +21,8 @@ public class RoleSelectionActivity extends AppCompatActivity {
         Button vendorButton = findViewById(R.id.vendorButton);
         customerButton.setOnClickListener(v -> openLogin(UserSession.UserRole.CUSTOMER));
         vendorButton.setOnClickListener(v -> openLogin(UserSession.UserRole.SELLER));
+        findViewById(R.id.adminButton).setOnClickListener(v -> openLogin(UserSession.UserRole.ADMIN));
+        findViewById(R.id.connectionButton).setOnClickListener(v -> startActivity(new Intent(this, com.example.sowetomarketplace.ui.settings.ConnectionSettingsActivity.class)));
     }
 
     private void openLogin(UserSession.UserRole role) {

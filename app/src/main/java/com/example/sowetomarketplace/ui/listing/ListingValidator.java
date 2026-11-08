@@ -15,8 +15,8 @@ public final class ListingValidator {
         double price; int stock;
         try { price = Double.parseDouble(priceText); stock = Integer.parseInt(stockText); }
         catch (RuntimeException invalid) { return new Result(false, "Enter a valid price and stock quantity", 0, 0); }
-        if (!Double.isFinite(price) || price <= 0) return new Result(false, "Price must be greater than zero", 0, 0);
-        if (stock < 0) return new Result(false, "Stock cannot be negative", 0, 0);
+        if (!com.example.sowetomarketplace.data.model.MarketLimits.validPrice(price)) return new Result(false, "Price must be ZMW 0.01–10,000,000", 0, 0);
+        if (stock < 0 || stock > com.example.sowetomarketplace.data.model.MarketLimits.MAX_STOCK) return new Result(false, "Stock must be between 0 and 1,000,000", 0, 0);
         if (!pickup && !delivery) return new Result(false, "Choose pickup or local delivery", 0, 0);
         return new Result(true, null, price, stock);
     }

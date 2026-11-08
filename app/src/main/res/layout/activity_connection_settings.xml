@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface" android:fillViewport="true">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+  <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/ic_soweto_emblem" android:contentDescription="Soweto Marketplace emblem"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Choose your market" android:textColor="@color/blue_900" android:textSize="26sp" android:textStyle="bold"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Connect to the same shared market as your friends to see each other's listings and orders. Your local demo remains separate. Changing markets signs you out." android:textColor="@color/ink_700" android:textSize="16sp"/>
+  <EditText android:id="@+id/editServerAddress" android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="20dp" android:hint="Server address, e.g. http://192.168.1.5:8080" android:inputType="textUri" android:autofillHints=""/>
+  <TextView android:id="@+id/textConnectionStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/ink_700" android:textSize="15sp"/>
+  <com.google.android.material.button.MaterialButton android:id="@+id/buttonConnectMarket" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="20dp" android:text="Connect to shared market"/>
+  <com.google.android.material.button.MaterialButton android:id="@+id/buttonLocalMarket" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="12dp" android:text="Use local demo"/>
+  <com.google.android.material.button.MaterialButton android:id="@+id/buttonConnectionBack" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="12dp" android:text="Back"/>
+ </LinearLayout>
+</ScrollView>

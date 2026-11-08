@@ -36,4 +36,7 @@ public interface ProductDao {
     @Query("SELECT * FROM products WHERE sellerAccountId = :sellerAccountId ORDER BY updatedAt DESC") LiveData<List<ProductEntity>> sellerProductsByAccount(String sellerAccountId);
     @Query("UPDATE products SET stockQuantity = :stock, listingStatus = :status, updatedAt = :updatedAt WHERE id = :id AND sellerAccountId = :sellerAccountId")
     int updateOwnedStock(String id, String sellerAccountId, int stock, String status, long updatedAt);
+    @Query("SELECT * FROM products WHERE id = :id LIMIT 1") LiveData<ProductEntity> observeById(String id);
+    @Query("DELETE FROM products WHERE id = :id AND sellerAccountId = :owner") int deleteOwned(String id, String owner);
+    @Query("DELETE FROM products") void clearAll();
 }
