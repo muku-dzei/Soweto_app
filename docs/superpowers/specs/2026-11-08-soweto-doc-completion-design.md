@@ -1,0 +1,34 @@
+# Soweto corrected-proposal completion
+
+Authority: user instruction of 8 November 2026 to fix/add missing features against Market Connect Soweto.pptx, preserving the emblem and colours. Earlier Java-only application constraint persists. This instruction authorizes implementation; avoid another cosmetic redesign or paid/deployed infrastructure.
+
+## Intent and constraints
+Complete FR1-FR8 and the review journey: customer/trader/admin accounts, owned listing CRUD and drafts, usable search and comparison, reliable cart/orders, actual customer-visible statuses, reviews, history-grounded trader insights and administration. Keep existing emblem files and colour/theme values byte-identical. Java17 application/server source; XML Android UI; no credentials embedded in code/APK.
+
+## Chosen architecture and alternatives
+Implement a Java HttpServer plus SQLite shared backend and a configurable Android HTTP connection. Keep Room for the explicit local demo and connected read cache. Alternatives: a cloud BaaS introduces provider credentials and a non-Java service; a Room-only enhancement cannot satisfy separate-phone trade. Java shared server is the implementation choice based on the existing Java constraint. Local operation remains available, but connected mutations never silently fall back locally when the server fails. No remote deployment/hosting is implied; deliver a tested server run command and device configuration.
+
+## Shared API contract
+Base /api/v1. JSON; bearer session token on authenticated routes. Errors non-2xx {message}. Account response is sanitized (never hashes/salts). Account fields accountId,normalizedEmail,displayName,role (CUSTOMER,SELLER,ADMIN),storeName,verified,createdAt.
+- POST /auth/register {role,email,password,displayName,storeName}; POST /auth/login {role,email,password} -> {token,account}. Public registration cannot create ADMIN. Admin bootstrap from MARKET_ADMIN_EMAIL/PASSWORD environment variables; no default password. GET /auth/me -> account object.
+- GET /catalog -> {products:[ProductEntity-compatible objects],categories:[{categoryId,name}]}. Public catalog returns live/low-stock positive stock; optional authenticated owner access via GET /products/mine includes drafts.
+- POST /products and PUT /products/{id} ProductEntity-compatible JSON, server derives sellerAccountId; DELETE /products/{id}; only owned records. GET /products/{id} publicly visible or owned.
+- POST /images {base64,mimeType} -> {imageUrl: relative API path}; GET /images/{id} bytes. Image max 2MiB; uploaded images accessible to other devices.
+- POST /orders {items:[{productId,quantity}],fulfillmentMethod,deliveryAddress,sellerNotes,paymentMethod} -> {order,items}; server atomically validates stock/prices/fulfilment, writes order/items, deducts stock. DELIVERY fee2500 minor/PICKUP0. Payment simulated only.
+- GET /orders -> {orders,items}, role-scoped; PUT /order-items/{id}/status {status} legal owner transition PLACED->ACCEPTED->READY->COMPLETED; aggregate order status is least advanced child status.
+- GET /reviews?productId=... -> review array; POST /reviews {orderItemId,rating,comment} -> ReviewEntity-compatible JSON. Only owning customer of completed order item; one review per customer/product.
+- GET /admin/overview -> {accounts,categories,events,products}; PUT /admin/sellers/{id}/verification {verified}; POST /admin/categories {name}; DELETE /admin/categories/{id}. ADMIN only. Seller verification marks status, not an undocumented publishing prerequisite.
+- GET /vendors/{id} public {accountId,displayName,storeName,verified}; no private email.
+
+## Room/domain interfaces
+AccountEntity gains boolean verified, defaultfalse. UserRole adds ADMIN; local admin bootstrap one account only, transaction guarded; connected admin registration prohibited and uses configured server admin. New ReviewEntity(reviewId,orderItemId,productId,vendorAccountId,customerAccountId,reviewerName,rating,comment,createdAt), CategoryEntity(categoryId,name), ActivityEventEntity(eventId,actorAccountId,action,createdAt). Room v5 migrates v4 non-destructively and existing migration tests remain green.
+DAO additions: AccountDao.allAccountsSync(), accounts(), updateVerified(id,value), upsert(account), countByRole(role). ProductDao.observeById(id), deleteOwned(id,owner), clearAll(). OrderDao.vendorItemsSync(id), allItemsSync(), customerItems(accountId) LiveData via joined scoped query, items() LiveData, updateOrderStatus(id,status), itemById(id), clear methods. ReviewDao.byProduct(id), allSync(), insert/update; CategoryDao.all(), allSync(), upsert/delete; ActivityEventDao.recent().
+Domain additions AdminRepository for guarded accounts/categories/events; ReviewRepository for validated completed-purchase reviews. Product getters and ownership guards stay in MarketRepository. Root integrates remote transport into repository facades so screens do not issue raw HTTP.
+
+## UI and behaviour
+Admin entry on role screen, guarded admin dashboard with seller verification, categories and recent actions. Local first-admin setup explicit; never ship a password. Vendor shelf provides edit/resume, stock adjustment and delete confirmation. Detail screen shows full product, seller identity/location/verification, availability, reviews and add-to-cart. Order screen shows owned vendor items and customer's per-item progress; completed items allow review. User-written comments are data, not prompts/commands.
+Market Guide shows actual comparable active offers, units/budgets, explanations limited to price/listing facts. Listings default unit piece; new unit field can be stored in description metadata if schema kept minimal, but prefer priceUnit column with migration. Category override is always available. Rule-based guidance labelled as such; unsupported language/quantity clarification and stale/insufficient-data messages. No fabricated confidence/verification.
+Trader insights use completed order items, recent7day average daily demand (minimum3 completed days before projection), top products and total revenue; no data => explicit insufficient history. Simple trend / stock-cover explanations specify sample sizes/time range. No live LLM needed for these data-grounded functions.
+
+## Testing / delivery
+Baseline full Android tests/build/lint. RED/GREEN regression tests for cart account isolation, checkout pickup total, owner CRUD/draft resume, status aggregation/reviews, admin permissions, filters/no drafts, comparison/quantity units and insufficient-history insights. Java server tests include two distinct clients, persistence/restart, unauthorized role/owner access, stock race/atomicity, admin/reviews/images. Final Java17-compatible compile, Android checks, brand asset hash check, independent review, APK and run docs. No push/deploy until asked. Report exact limitations rather than treating placeholder interfaces as features.

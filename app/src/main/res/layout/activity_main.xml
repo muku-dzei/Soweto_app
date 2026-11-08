@@ -173,7 +173,8 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="4"
+                                    android:id="@+id/textVendorListingCount"
+                                    android:text="0"
                                     android:textColor="#FFFFFF"
                                     android:textSize="22sp"
                                     android:textStyle="bold" />
@@ -196,7 +197,8 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="756"
+                                    android:id="@+id/textVendorCompletedItems"
+                                    android:text="0"
                                     android:textColor="#FFFFFF"
                                     android:textSize="22sp"
                                     android:textStyle="bold" />
@@ -204,7 +206,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Total Likes"
+                                    android:text="Completed items"
                                     android:textColor="#E9DDC8"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -219,7 +221,8 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="⭐ 4.9/5"
+                                    android:id="@+id/textVendorRevenue"
+                                    android:text="ZMW 0"
                                     android:textColor="#FDE047"
                                     android:textSize="22sp"
                                     android:textStyle="bold" />
@@ -227,7 +230,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="65 Reviews"
+                                    android:text="7-day sales"
                                     android:textColor="#E9DDC8"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -266,7 +269,7 @@
                     android:layout_marginTop="6dp"
                     android:background="#FFFFFF"
                     android:padding="14dp"
-                    android:text="• Thabo M.: 'The Mukwa bowl is magnificent! Real wood finish.' ⭐⭐⭐⭐⭐\n• Sipho K.: 'Prompt delivery in Orlando West!' ⭐⭐⭐⭐⭐"
+                    android:text="No completed-purchase reviews yet."
                     android:textColor="#334155"
                     android:textSize="13sp" />
 

@@ -20,6 +20,7 @@ import com.google.android.material.textfield.TextInputLayout;
 public class LoginActivity extends AppCompatActivity {
     private UserSession.UserRole currentRole;
     private boolean registering;
+    private boolean firstAdmin;
     private AccountRepository accounts;
     private TextView roleHeader, roleNote, signUpPrefix, signUp;
     private TextInputLayout emailLayout, passwordLayout, displayNameLayout, storeLayout;
@@ -32,6 +33,13 @@ public class LoginActivity extends AppCompatActivity {
         if (currentRole == null) { startActivity(new Intent(this, RoleSelectionActivity.class)); finish(); return; }
         accounts = AccountRepository.get(this);
         bindViews(); render();
+        if (currentRole == UserSession.UserRole.ADMIN && !com.example.sowetomarketplace.data.remote.RemoteConfig.enabled()) {
+            com.example.sowetomarketplace.data.local.AppDatabase db=com.example.sowetomarketplace.data.local.AppDatabase.getDatabase(this);
+            com.example.sowetomarketplace.data.local.AppDatabase.databaseWriteExecutor.execute(() -> {
+                boolean missing=db.accountDao().countByRole("ADMIN")==0;
+                runOnUiThread(() -> { firstAdmin=missing;registering=missing;render(); });
+            });
+        }
         submit.setOnClickListener(v -> submit());
         signUp.setOnClickListener(v -> { registering = !registering; clearErrors(); render(); });
         findViewById(R.id.tvForgotPassword).setOnClickListener(v -> Toast.makeText(this,
@@ -50,8 +58,9 @@ public class LoginActivity extends AppCompatActivity {
 
     private void render() {
         boolean seller = currentRole == UserSession.UserRole.SELLER;
+        boolean admin = currentRole == UserSession.UserRole.ADMIN;
         ((TextView)findViewById(R.id.tvSubtitle)).setText(seller ? "Grow your local Soweto business" : "Connect with local makers & growers");
-        roleHeader.setText((seller ? "Vendor" : "Customer") + (registering ? " Registration" : " Sign In"));
+        roleHeader.setText((admin ? "Administrator" : seller ? "Vendor" : "Customer") + (registering ? " Setup" : " Sign In"));
         roleNote.setText(registering ? "Create an account stored securely on this device."
                 : seller ? "Manage your store, inventory, and local orders." : "Browse and purchase from local entrepreneurs.");
         displayNameLayout.setVisibility(registering ? View.VISIBLE : View.GONE);
@@ -60,13 +69,19 @@ public class LoginActivity extends AppCompatActivity {
         submit.setText(registering ? "Create " + (seller ? "Vendor" : "Customer") + " Account" : "Sign In as " + (seller ? "Vendor" : "Customer"));
         signUpPrefix.setText(registering ? "Already have an account? " : "New to Soweto Marketplace? ");
         signUp.setText(registering ? "Sign In" : "Create Account");
+        if (admin) {
+            roleNote.setText(firstAdmin ? "Create the first administrator for this device's local demo. Choose your own strong password." : "Use your administrator account. Shared-market administrator credentials are configured by the server owner.");
+            submit.setText(registering ? "Set up local administrator" : "Sign In as Administrator");
+            signUp.setVisibility(firstAdmin ? View.VISIBLE : View.GONE); signUpPrefix.setVisibility(firstAdmin ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void submit() {
         clearErrors(); setBusy(true);
-        String emailValue = text(email), passwordValue = text(password);
+        String emailValue = text(email), passwordValue = password.getText() == null ? "" : password.getText().toString();
         AccountRepository.Callback callback = result -> runOnUiThread(() -> handle(result));
-        if (registering) accounts.register(currentRole, emailValue, passwordValue, text(displayName), text(storeName), callback);
+        if (registering && currentRole == UserSession.UserRole.ADMIN) com.example.sowetomarketplace.data.repo.AdminRepository.get(this).setupFirstAdmin(emailValue, passwordValue, text(displayName), value -> runOnUiThread(() -> handle(value)));
+        else if (registering) accounts.register(currentRole, emailValue, passwordValue, text(displayName), text(storeName), callback);
         else accounts.signIn(currentRole, emailValue, passwordValue, callback);
     }
 
@@ -77,8 +92,11 @@ public class LoginActivity extends AppCompatActivity {
             target.setError(result.message); return;
         }
         UserSession.get().authenticate(result.value);
+        com.example.sowetomarketplace.data.repo.CartRepository.init(this);
+        if (UserSession.get().isCustomer()) com.example.sowetomarketplace.data.repo.CartRepository.get().loadForAccount(UserSession.get().getAccountId());
+        com.example.sowetomarketplace.data.remote.RemoteSync.refresh();
         Toast.makeText(this, registering ? "Account created" : "Welcome back", Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent(this, UserSession.get().isAdmin() ? com.example.sowetomarketplace.ui.admin.AdminActivity.class : MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent); finish();
     }

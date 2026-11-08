@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/surface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <Button android:id="@+id/guideBack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Back" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Market Guide" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/blue_900" android:layout_marginTop="12dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Optional, rule-based help in English. Search products normally or include a quantity and budget: 10 kg rice under K200." android:textSize="16sp" android:textColor="@color/ink_700" android:layout_marginTop="12dp" />
+        <EditText android:id="@+id/guideQuery" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:hint="Product, quantity and budget" android:inputType="textCapSentences" android:imeOptions="actionSearch" android:singleLine="true" android:layout_marginTop="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Category override" android:textColor="@color/blue_900" android:labelFor="@id/guideCategory" android:layout_marginTop="12dp" />
+        <Spinner android:id="@+id/guideCategory" android:layout_width="match_parent" android:layout_height="56dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Maximum total budget (ZMW, optional)" android:textColor="@color/blue_900" android:labelFor="@id/guideBudget" android:layout_marginTop="12dp" />
+        <EditText android:id="@+id/guideBudget" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:hint="For example 200.00" android:inputType="numberDecimal" android:singleLine="true" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Available stock only · Active offers with enough stock for your requested quantity" android:textColor="@color/ink_700" android:textSize="15sp" android:layout_marginTop="8dp" />
+        <Button android:id="@+id/guideCompare" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Find and compare offers" />
+        <Button android:id="@+id/guideHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Order, payment and other help" />
+        <TextView android:id="@+id/guideMessage" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" android:textColor="@color/ink_700" android:textSize="16sp" android:layout_marginTop="16dp" />
+        <LinearLayout android:id="@+id/guideResults" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Help with an order? Open My orders to see item progress. Delivery and pickup options appear on each listing and at checkout. Ask the seller about product quality, package sizes or language assistance. The guide cannot verify quality or explain why sellers set different prices." android:textColor="@color/ink_700" android:textSize="15sp" android:layout_marginTop="24dp" android:paddingBottom="24dp" />
+    </LinearLayout>
+</ScrollView>

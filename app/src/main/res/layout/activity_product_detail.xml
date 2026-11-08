@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/productDetailRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailBack" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Back"/>
+            <ImageView android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="16dp" android:src="@drawable/ic_soweto_emblem" android:contentDescription="Soweto Marketplace emblem"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailRefresh" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="16dp" android:text="Refresh"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/imageDetailProduct" android:layout_width="match_parent" android:layout_height="240dp" android:layout_marginTop="18dp" android:background="@color/sand_100" android:scaleType="centerCrop" android:contentDescription="Product photo"/>
+        <TextView android:id="@+id/textDetailCategory" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textColor="@color/blue_700" android:textSize="14sp"/>
+        <TextView android:id="@+id/textDetailTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Loading product…" android:textColor="@color/blue_900" android:textSize="27sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/textDetailPrice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/blue_900" android:textSize="23sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/textDetailDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textColor="@color/blue_800" android:textSize="17sp"/>
+        <TextView android:id="@+id/textDetailStock" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textColor="@color/blue_800" android:textSize="16sp"/>
+        <TextView android:id="@+id/textDetailFulfilment" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/blue_700" android:textSize="16sp"/>
+        <TextView android:id="@+id/textDetailHours" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/blue_700" android:textSize="16sp"/>
+        <TextView android:id="@+id/textDetailSeller" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:textColor="@color/blue_900" android:textSize="19sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/textDetailVerification" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/blue_700" android:textSize="15sp"/>
+        <TextView android:id="@+id/textDetailLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/blue_800" android:textSize="16sp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailAddToCart" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="22dp" android:enabled="false" android:text="Add to cart"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailCart" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="52dp" android:text="View cart"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="26dp" android:text="Customer reviews" android:textColor="@color/blue_900" android:textSize="21sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/textDetailRating" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="No reviews yet" android:textColor="@color/blue_800" android:textSize="17sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Customers can review completed purchases from My orders." android:textColor="@color/ink_500" android:textSize="14sp"/>
+        <LinearLayout android:id="@+id/detailReviewContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical"/>
+    </LinearLayout>
+</ScrollView>

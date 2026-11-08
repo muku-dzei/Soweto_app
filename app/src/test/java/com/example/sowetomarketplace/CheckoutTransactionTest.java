@@ -18,8 +18,8 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=34)
 public class CheckoutTransactionTest {
  private AppDatabase db; private CheckoutRepository checkout;
- @Before public void setup(){ db=Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(),AppDatabase.class).allowMainThreadQueries().build(); checkout=new CheckoutRepository(db); }
- @After public void close(){db.close();}
+ @Before public void setup(){ db=Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(),AppDatabase.class).allowMainThreadQueries().build(); checkout=new CheckoutRepository(db); com.example.sowetomarketplace.data.model.UserSession.get().authenticate(new AccountEntity("buyer","buyer@test.example","Buyer","CUSTOMER",null,"","",1)); }
+ @After public void close(){db.close();com.example.sowetomarketplace.data.model.UserSession.get().logout();}
  @Test public void checkoutAtomicallyCreatesOrderReducesStockAndClearsCart() throws Exception {
   Product p=new Product("p","Bowl","Local","HOME",25.50,"ZMW","","Store","",0,0,false); p.stockQuantity=3;p.sellerAccountId="vendor";p.listingStatus="LIVE";
   db.productDao().insert(ProductEntity.fromDomain(p)); db.cartDao().save(new PersistedCartEntity("buyer","p",2,1));

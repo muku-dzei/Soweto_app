@@ -4,75 +4,80 @@ import android.content.Context;
 import android.os.Looper;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import com.example.sowetomarketplace.data.local.AppDatabase;
-import com.example.sowetomarketplace.data.local.PersistedCartEntity;
-import com.example.sowetomarketplace.data.local.ProductEntity;
-import com.example.sowetomarketplace.data.model.CartItem;
-import com.example.sowetomarketplace.data.model.Product;
-import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.local.*;
+import com.example.sowetomarketplace.data.model.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Account-bound cart. Queued loads/writes capture their owner and cannot publish into another account. */
 public class CartRepository {
     private static CartRepository INSTANCE;
-    private final MutableLiveData<List<CartItem>> live = new MutableLiveData<>(new ArrayList<>());
-    private final List<CartItem> items = new ArrayList<>();
+    private final MutableLiveData<List<CartItem>> live=new MutableLiveData<>(new ArrayList<>());
+    private final List<CartItem> items=new ArrayList<>();
     private AppDatabase database;
-    private String accountId = "";
-
-    public static synchronized void init(Context context) {
-        if (INSTANCE == null) INSTANCE = new CartRepository();
-        INSTANCE.database = AppDatabase.getDatabase(context);
+    private LoadState state=new LoadState("");
+    private static final class LoadState {
+        final String owner; boolean loading; final List<Mutation> pending=new ArrayList<>();
+        LoadState(String owner){this.owner=owner;}
     }
-    public static synchronized CartRepository get() { if (INSTANCE == null) INSTANCE = new CartRepository(); return INSTANCE; }
-    public static synchronized void resetForTests() { INSTANCE = null; }
-    private CartRepository() {}
-
-    public LiveData<List<CartItem>> getCartItems() { return live; }
-    public synchronized void loadForAccount(String newAccountId) {
-        accountId = newAccountId == null ? "" : newAccountId;
-        if (database == null || accountId.isEmpty()) return;
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            List<CartItem> restored = new ArrayList<>();
-            for (PersistedCartEntity saved : database.cartDao().itemsSync(accountId)) {
-                ProductEntity product = database.productDao().byId(saved.productId);
-                if (product != null && saved.quantity > 0) restored.add(new CartItem(product.toDomain(), saved.quantity));
+    private interface Mutation { void apply(List<CartItem> rows); }
+    public static synchronized void init(Context context){if(INSTANCE==null)INSTANCE=new CartRepository();INSTANCE.database=AppDatabase.getDatabase(context);}
+    public static synchronized CartRepository get(){if(INSTANCE==null)INSTANCE=new CartRepository();return INSTANCE;}
+    public static synchronized void resetForTests(){INSTANCE=null;}
+    private CartRepository(){}
+    public LiveData<List<CartItem>> getCartItems(){return live;}
+    public synchronized void detach(){state=new LoadState("");items.clear();publish();}
+    public synchronized void loadForAccount(String id){
+        final String owner=id==null?"":id;
+        if(owner.equals(state.owner))return;
+        state=new LoadState(owner);items.clear();publish();
+        if(database==null||owner.isEmpty())return;
+        final LoadState load=state;final AppDatabase db=database;load.loading=true;
+        AppDatabase.databaseWriteExecutor.execute(()->{
+            List<CartItem> restored=new ArrayList<>();
+            for(PersistedCartEntity saved:db.cartDao().itemsSync(owner)){
+                ProductEntity product=db.productDao().byId(saved.productId);
+                if(product!=null&&available(product.toDomain())&&saved.quantity>0)
+                    restored.add(new CartItem(product.toDomain(),Math.min(MarketLimits.MAX_QUANTITY,Math.min(saved.quantity,product.stockQuantity))));
             }
-            synchronized (this) { items.clear(); items.addAll(restored); publish(); }
+            synchronized(this){
+                for(Mutation mutation:load.pending)mutation.apply(restored);
+                load.loading=false;load.pending.clear();
+                saveSnapshot(db,owner,restored);
+                if(state==load){items.clear();items.addAll(restored);publish();}
+            }
         });
     }
-    public synchronized void addToCart(Product product) {
-        if (product == null) return;
-        CartItem existing = find(product.id);
-        if (existing == null) items.add(new CartItem(product, 1)); else existing.quantity++;
-        persist(product.id); publish();
+    private void bindCurrent(){UserSession session=UserSession.get();if(session.isAuthenticated()&&session.isCustomer()&&!session.getAccountId().equals(state.owner))loadForAccount(session.getAccountId());}
+    public synchronized void addToCart(Product product){
+        if(!available(product))return;bindCurrent();
+        mutate(rows->{CartItem item=find(rows,product.id);if(item==null)rows.add(new CartItem(product,1));else if(item.quantity<Math.min(MarketLimits.MAX_QUANTITY,product.stockQuantity))item.quantity++;});
     }
-    public synchronized void removeFromCart(CartItem item) {
-        if (item == null) return; items.removeIf(value -> value.product.id.equalsIgnoreCase(item.product.id));
-        if (canPersist()) AppDatabase.databaseWriteExecutor.execute(() -> database.cartDao().remove(accountId, item.product.id));
-        publish();
+    public synchronized void removeFromCart(CartItem item){if(item==null)return;bindCurrent();String id=item.product.id;mutate(rows->rows.removeIf(row->row.product.id.equals(id)));}
+    public synchronized void updateQuantity(CartItem item,int delta){
+        if(item==null)return;bindCurrent();String id=item.product.id;
+        mutate(rows->{CartItem found=find(rows,id);if(found==null)return;long quantity=(long)found.quantity+delta;
+            if(quantity<=0)rows.remove(found);else found.quantity=(int)Math.min(MarketLimits.MAX_QUANTITY,Math.min(found.product.stockQuantity,quantity));});
     }
-    public synchronized void updateQuantity(CartItem item, int delta) {
-        if (item == null) return; CartItem stored = find(item.product.id); if (stored == null) return;
-        stored.quantity += delta;
-        if (stored.quantity <= 0) removeFromCart(stored); else { persist(stored.product.id); publish(); }
+    public synchronized void clearCart(){bindCurrent();mutate(List::clear);}
+    public synchronized void clearMemoryAfterCheckout(){state=new LoadState(state.owner);items.clear();publish();}
+    public synchronized long getSubtotalMinor(){long total=0;for(CartItem item:items)total+=Math.round(item.product.price*100d)*item.quantity;return total;}
+    public synchronized double getSubtotal(){return getSubtotalMinor()/100d;}
+    public synchronized double getDeliveryFee(){return items.isEmpty()?0:25;}
+    public synchronized double getTotalAmount(){return getSubtotal()+getDeliveryFee();}
+    public synchronized int getTotalItemCount(){int total=0;for(CartItem item:items)total+=item.quantity;return total;}
+    private void mutate(Mutation mutation){
+        mutation.apply(items);if(state.loading)state.pending.add(mutation);
+        else if(database!=null&&!state.owner.isEmpty()){
+            String owner=state.owner;AppDatabase db=database;List<CartItem> snapshot=copy(items);
+            AppDatabase.databaseWriteExecutor.execute(()->saveSnapshot(db,owner,snapshot));
+        }publish();
     }
-    public synchronized void clearCart() {
-        items.clear(); if (canPersist()) AppDatabase.databaseWriteExecutor.execute(() -> database.cartDao().clear(accountId)); publish();
+    private static void saveSnapshot(AppDatabase db,String owner,List<CartItem> rows){
+        db.runInTransaction(()->{db.cartDao().clear(owner);for(CartItem item:rows)db.cartDao().save(new PersistedCartEntity(owner,item.product.id,item.quantity,System.currentTimeMillis()));});
     }
-    public synchronized void clearMemoryAfterCheckout() { items.clear(); publish(); }
-    public synchronized long getSubtotalMinor() { long total=0; for(CartItem item:items) total += Math.round(item.product.price*100d)*item.quantity; return total; }
-    public synchronized double getSubtotal() { return getSubtotalMinor()/100d; }
-    public synchronized double getDeliveryFee() { return items.isEmpty()?0:25; }
-    public synchronized double getTotalAmount() { return getSubtotal()+getDeliveryFee(); }
-    public synchronized int getTotalItemCount() { int count=0; for(CartItem item:items)count+=item.quantity; return count; }
-
-    private CartItem find(String productId){for(CartItem item:items)if(item.product.id.equalsIgnoreCase(productId))return item;return null;}
-    private boolean canPersist(){return database!=null && accountId!=null && !accountId.isEmpty() && UserSession.get().isAuthenticated();}
-    private void persist(String productId){
-        CartItem item=find(productId); if(item==null||!canPersist())return;
-        String owner=accountId; int quantity=item.quantity;
-        AppDatabase.databaseWriteExecutor.execute(() -> database.cartDao().save(new PersistedCartEntity(owner,productId,quantity,System.currentTimeMillis())));
-    }
-    private void publish(){List<CartItem> snapshot=new ArrayList<>();for(CartItem item:items)snapshot.add(new CartItem(item.product,item.quantity));if(Looper.myLooper()==Looper.getMainLooper())live.setValue(snapshot);else live.postValue(snapshot);}
+    private static boolean available(Product p){return p!=null&&MarketLimits.validPrice(p.price)&&!p.isDraft&&p.stockQuantity>0&&("LIVE".equals(p.listingStatus)||"LOW_STOCK".equals(p.listingStatus));}
+    private static CartItem find(List<CartItem> rows,String id){for(CartItem row:rows)if(row.product.id.equals(id))return row;return null;}
+    private static List<CartItem> copy(List<CartItem> rows){List<CartItem> result=new ArrayList<>();for(CartItem row:rows)result.add(new CartItem(row.product,row.quantity));return result;}
+    private void publish(){List<CartItem> snapshot=copy(items);if(Looper.myLooper()==Looper.getMainLooper())live.setValue(snapshot);else live.postValue(snapshot);}
 }

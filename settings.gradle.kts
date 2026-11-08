@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Soweto Marketplace"
 include(":app")
+include(":server")

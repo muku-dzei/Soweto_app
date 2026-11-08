@@ -1,6 +1,9 @@
 package com.example.sowetomarketplace.data.repo;
 
 import android.content.Context;
+import com.example.sowetomarketplace.data.remote.*;
+import com.google.gson.JsonObject;
+import java.util.function.Consumer;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.lifecycle.LiveData;
@@ -25,6 +28,7 @@ public class MarketRepository {
     }
     private static MarketRepository INSTANCE;
     private final ProductDao productDao;
+    private final Context context;
     private final LiveData<List<Product>> catalog;
 
     public static synchronized void init(Context context) {
@@ -36,6 +40,7 @@ public class MarketRepository {
     }
     public static synchronized void resetForTests() { INSTANCE = null; }
     private MarketRepository(Context context) {
+        this.context = context.getApplicationContext();
         productDao = AppDatabase.getDatabase(context).productDao();
         catalog = Transformations.map(productDao.getAllProducts(), entities -> {
             List<Product> products = new ArrayList<>();
@@ -45,6 +50,7 @@ public class MarketRepository {
         });
     }
     public LiveData<List<Product>> feed() {
+        RemoteSync.refresh();
         return Transformations.map(catalog, products -> {
             List<Product> visible = new ArrayList<>();
             for (Product product : products) {
@@ -56,7 +62,7 @@ public class MarketRepository {
     }
     public LiveData<List<Product>> discover() { return catalog; }
     public LiveData<List<Product>> trends() {
-        return Transformations.map(catalog, products -> {
+        return Transformations.map(feed(), products -> {
             List<Product> sorted = new ArrayList<>(products);
             sorted.sort((a, b) -> Integer.compare(b.likes, a.likes));
             return new ArrayList<>(sorted.subList(0, Math.min(3, sorted.size())));
@@ -70,10 +76,39 @@ public class MarketRepository {
         });
     }
     public LiveData<List<Product>> sellerProductsForAccount(String accountId) {
+        RemoteSync.refresh();
         return Transformations.map(productDao.sellerProductsByAccount(accountId), entities -> {
             List<Product> products = new ArrayList<>();
             if (entities != null) for (ProductEntity entity : entities) products.add(entity.toDomain());
             return products;
+        });
+    }
+    public LiveData<Product> product(String id) {
+        return Transformations.map(productDao.observeById(id), entity -> entity == null ? null : entity.toDomain());
+    }
+    public void productById(String id, Consumer<Product> callback) {
+        final OperationIdentity actor=OperationIdentity.capture();
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            ProductEntity entity=null;
+            try {
+                actor.requireCurrent();entity=productDao.byId(id);
+                if(actor.shared){entity=RemoteApi.GSON.fromJson(actor.api().request("GET","/products/"+RemoteApi.segment(id),null),ProductEntity.class);actor.requireCurrent();RemoteSync.resolveImage(entity);productDao.insert(entity);}
+            }catch(RuntimeException failure){entity=null;}
+            Product value=entity==null?null:entity.toDomain();
+            new Handler(Looper.getMainLooper()).post(()->{try{actor.requireCurrent();callback.accept(value);}catch(RuntimeException changed){callback.accept(null);}});
+        });
+    }
+    public void deleteOwnedProduct(String id, String owner, Consumer<RepositoryResult<Boolean>> callback) {
+        final OperationIdentity actor=OperationIdentity.capture();
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            RepositoryResult<Boolean> result;
+            try {
+                actor.requireActor(owner,com.example.sowetomarketplace.data.model.UserSession.UserRole.SELLER);
+                ProductEntity existing = productDao.byId(id);
+                if (existing == null || owner == null || !owner.equals(existing.sellerAccountId)) result = RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This listing belongs to another vendor");
+                else { if (actor.shared) {actor.api().request("DELETE", "/products/" + RemoteApi.segment(id), null);actor.requireCurrent();} productDao.deleteOwned(id, owner); result = RepositoryResult.success(true); }
+            } catch (RuntimeException failure) { result = RemoteSync.failure(failure); }
+            RepositoryResult<Boolean> answer = result; new Handler(Looper.getMainLooper()).post(() -> callback.accept(answer));
         });
     }
     public LiveData<List<Product>> sellerProductsByStatus(String sellerName, String status) {
@@ -95,10 +130,13 @@ public class MarketRepository {
         });
     }
     public void saveOwnedProduct(Product product, String sellerAccountId, java.util.function.Consumer<RepositoryResult<Product>> callback) {
+        final OperationIdentity actor=OperationIdentity.capture();
         if (product == null || sellerAccountId == null || sellerAccountId.isEmpty()) {
             callback.accept(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "A signed-in vendor is required")); return;
         }
         AppDatabase.databaseWriteExecutor.execute(() -> {
+            try { actor.requireActor(sellerAccountId,com.example.sowetomarketplace.data.model.UserSession.UserRole.SELLER); }
+            catch(RuntimeException failure){new Handler(Looper.getMainLooper()).post(()->callback.accept(RemoteSync.failure(failure)));return;}
             ProductEntity existing = productDao.byId(product.id);
             if (existing != null && existing.sellerAccountId == null) {
                 new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Demonstration products are read-only"))); return;
@@ -106,17 +144,32 @@ public class MarketRepository {
             if (existing != null && !sellerAccountId.equals(existing.sellerAccountId)) {
                 new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This listing belongs to another vendor"))); return;
             }
-            product.sellerAccountId = sellerAccountId; product.updatedAt = System.currentTimeMillis();
-            productDao.insert(ProductEntity.fromDomain(product));
-            new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.success(product)));
+            try {
+                long expectedVersion = product.updatedAt;
+                product.sellerAccountId = sellerAccountId;
+                if (!actor.shared) product.updatedAt = System.currentTimeMillis();
+                Product result = product;
+                if (actor.shared) {
+                    actor.requireCurrent();
+                    ProductEntity payload = ProductEntity.fromDomain(product); payload.imageUrl = RemoteSync.uploadImage(product.imageUrl,actor);
+                    actor.requireCurrent();
+                    JsonObject body=RemoteApi.GSON.toJsonTree(payload).getAsJsonObject();
+                    if(existing!=null)body.addProperty("expectedUpdatedAt",expectedVersion>0?expectedVersion:existing.updatedAt);
+                    ProductEntity saved = RemoteApi.GSON.fromJson(actor.api().request(existing == null ? "POST" : "PUT", existing == null ? "/products" : "/products/" + RemoteApi.segment(product.id), body), ProductEntity.class);
+                    actor.requireCurrent();
+                    RemoteSync.resolveImage(saved); productDao.insert(saved); result = saved.toDomain();
+                } else productDao.insert(ProductEntity.fromDomain(product));
+                Product answer = result; new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.success(answer)));
+            } catch (RuntimeException failure) { new Handler(Looper.getMainLooper()).post(() -> callback.accept(RemoteSync.failure(failure))); }
         });
     }
-    public void updateOwnedStock(String id, String sellerAccountId, int stock, java.util.function.Consumer<RepositoryResult<Integer>> callback) {
-        String status = stock <= 0 ? "PAUSED" : stock <= 2 ? "LOW_STOCK" : "LIVE";
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            int changed = productDao.updateOwnedStock(id, sellerAccountId, stock, status, System.currentTimeMillis());
-            new Handler(Looper.getMainLooper()).post(() -> callback.accept(changed == 1 ? RepositoryResult.success(stock)
-                    : RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Listing ownership could not be verified")));
+    public void updateOwnedStock(String id, String sellerAccountId, int stock, Consumer<RepositoryResult<Integer>> callback) {
+        if (stock < 0) { callback.accept(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "Stock cannot be negative")); return; }
+        productById(id, product -> {
+            if (product == null || sellerAccountId == null || !sellerAccountId.equals(product.sellerAccountId)) { callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Listing ownership could not be verified")); return; }
+            product.stockQuantity = stock;
+            product.listingStatus = product.isDraft ? "DRAFT" : stock == 0 ? "PAUSED" : stock <= 2 ? "LOW_STOCK" : "LIVE";
+            saveOwnedProduct(product, sellerAccountId, result -> callback.accept(result.isSuccess() ? RepositoryResult.success(stock) : RepositoryResult.failure(result.code, result.message)));
         });
     }
     public LiveData<List<Product>> searchNaturalLanguage(String query) {
@@ -125,8 +178,12 @@ public class MarketRepository {
             Transformations.map(catalog, products -> {
                 List<Product> matches = new ArrayList<>();
                 for (Product product : products) {
-                    if (parsed.minPrice != null && product.price < parsed.minPrice.doubleValue()) continue;
-                    if (parsed.maxPrice != null && product.price > parsed.maxPrice.doubleValue()) continue;
+                    if (product.isDraft || product.stockQuantity <= 0 || !("LIVE".equals(product.listingStatus) || "LOW_STOCK".equals(product.listingStatus))) continue;
+                    double amount = parsed.quantity == null ? 1d : parsed.quantity.doubleValue();
+                    if (amount <= 0 || amount > product.stockQuantity) continue;
+                    if (parsed.unit != null && !parsed.unit.name().equalsIgnoreCase(product.priceUnit)) continue;
+                    if (parsed.minPrice != null && product.price * amount < parsed.minPrice.doubleValue()) continue;
+                    if (parsed.maxPrice != null && product.price * amount > parsed.maxPrice.doubleValue()) continue;
                     String text = (product.title + " " + product.description + " " + product.category).toLowerCase(Locale.ROOT);
                     MarketConnectAiService.ProductCategory category = MarketConnectAiService.ProductCategory.parse(product.category);
                     if (category == MarketConnectAiService.ProductCategory.UNKNOWN) {
@@ -147,7 +204,7 @@ public class MarketRepository {
         MarketConnectAiService.getInstance().service().parseSearchAsync(query, new MarketConnectAiService.AiCallback<>() {
             public void onSuccess(MarketConnectAiService.SearchQuery parsed) { parsedQuery.setValue(parsed); }
             public void onError(MarketConnectAiService.AIError error) {
-                parsedQuery.setValue(new MarketConnectAiService.SearchQuery(query, Collections.emptyList(),
+                parsedQuery.setValue(new MarketConnectAiService.SearchQuery(query, Collections.singletonList("__unparsed_query__"),
                     MarketConnectAiService.ProductCategory.UNKNOWN, null, null, null, "ZMW", null, null, null, null, null));
             }
         });

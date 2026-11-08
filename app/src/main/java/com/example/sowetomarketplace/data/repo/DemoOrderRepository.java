@@ -19,6 +19,8 @@ public class DemoOrderRepository {
         return INSTANCE;
     }
 
+    public static synchronized void resetForConnectionChange() { INSTANCE = null; }
+
     private DemoOrderRepository(Context context) {
         dao = AppDatabase.getDatabase(context.getApplicationContext()).orderDao();
     }

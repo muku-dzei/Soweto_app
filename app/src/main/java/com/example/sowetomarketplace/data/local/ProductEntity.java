@@ -20,6 +20,7 @@ public class ProductEntity {
     public String category;
     public double price;
     public String currency;
+    @ColumnInfo(defaultValue = "'piece'") public String priceUnit = "piece";
     public String imageUrl;
     public String sellerName;
     public String sellerAvatarUrl;
@@ -90,6 +91,7 @@ public class ProductEntity {
         entity.rating = product.rating;
         entity.sellerAccountId = product.sellerAccountId;
         entity.updatedAt = product.updatedAt;
+        entity.priceUnit = product.priceUnit;
         return entity;
     }
 
@@ -117,6 +119,7 @@ public class ProductEntity {
         product.rating = rating;
         product.sellerAccountId = sellerAccountId;
         product.updatedAt = updatedAt;
+        product.priceUnit = priceUnit;
         return product;
     }
 }

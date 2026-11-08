@@ -48,6 +48,11 @@
         <activity android:name=".ui.cart.OrderReviewActivity" android:exported="false" />
         <activity android:name=".ui.orders.OrderHistoryActivity" android:exported="false" />
         <activity android:name=".ui.listing.NewListingActivity" android:exported="false" />
+        <activity android:name=".ui.admin.AdminActivity" android:exported="false" />
+        <activity android:name=".ui.product.ProductDetailActivity" android:exported="false" />
+        <activity android:name=".ui.guide.MarketGuideActivity" android:exported="false" />
+        <activity android:name=".ui.insights.MarketInsightsActivity" android:exported="false" />
+        <activity android:name=".ui.settings.ConnectionSettingsActivity" android:exported="false" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files" android:exported="false"
             android:grantUriPermissions="true">

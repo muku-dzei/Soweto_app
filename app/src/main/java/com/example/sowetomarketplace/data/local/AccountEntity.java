@@ -2,6 +2,7 @@ package com.example.sowetomarketplace.data.local;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
+import androidx.room.ColumnInfo;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -15,6 +16,7 @@ public class AccountEntity {
     @NonNull public String passwordSalt;
     @NonNull public String passwordHash;
     public long createdAt;
+    @ColumnInfo(defaultValue = "0") public boolean verified = false;
 
     public AccountEntity(@NonNull String accountId, @NonNull String normalizedEmail,
                          String displayName, @NonNull String role, String storeName,
