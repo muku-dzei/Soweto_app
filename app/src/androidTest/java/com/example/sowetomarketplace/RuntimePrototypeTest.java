@@ -214,6 +214,7 @@ public class RuntimePrototypeTest {
             tap(withId(R.id.radioReviewCash));
             type(R.id.editSellerNotes, "Runtime pickup; no real payment or delivery.");
             onView(withId(R.id.textReviewTotal)).check(matches(withText("Total  ZMW 45.50")));
+            onView(withId(R.id.textDemoNotice)).perform(reveal());
             checkpoint("pickup_checkout_review");
             tap(withId(R.id.btnPlaceDemoOrder));
             await(withText("Demo order placed"));

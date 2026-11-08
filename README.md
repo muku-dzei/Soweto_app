@@ -104,7 +104,7 @@ The generated APK is `app/build/outputs/apk/debug/app-debug.apk`. Test reports a
 Prepared deliverables:
 
 - [Proposal-completion debug APK](docs/artifacts/soweto-marketplace-proposal-complete-debug.apk)
-- [Application screenshots](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
+- [Earlier layout-render archive (demo fixtures)](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
 - [Actual Android emulator screenshots and runtime checks](docs/artifacts/soweto-marketplace-device-checks.zip)
 - [Runtime validation and Android 7 registration fix](docs/RUNTIME_VALIDATION.md)
 - [Prebuilt Java shared server](docs/artifacts/soweto-java-shared-server.zip) — Java 17 or later; configure it using [the server guide](server/README.md)

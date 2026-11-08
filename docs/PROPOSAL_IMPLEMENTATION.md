@@ -86,14 +86,14 @@ Verification recorded on 8 November 2026. See [machine-readable evidence](artifa
 | Actual Android API 24 runtime | **Local journey: 27 checkpoints; connected journey: 33 checkpoints passed** |
 | Actual Java server runtime | **25 checks over 58 HTTP requests passed, including restart persistence** |
 
-See the [runtime validation record](RUNTIME_VALIDATION.md) for the Android 7 password-provider defect found during emulator execution, its compatible Java fix, actual screenshots, reproduction commands and remaining test limits. The tested APK is version **1.1.1-prototype**, versionCode **3**.
+See the [runtime validation record](RUNTIME_VALIDATION.md) for the Android 7 password-provider defect found during emulator execution, its compatible Java fix, actual screenshots, reproduction commands and remaining test limits. The tested APK is version **1.1.2-prototype**, versionCode **4**.
 
 Meaningful regression coverage includes same-ID draft resume and retained metadata, cross-owner rejection, cart account changes/late loads, pickup totals, checkout rollback, customer-visible item status/aggregate, review eligibility, administrator guards, category/verification actions, unit-aware comparisons, insufficient-history projections, two-client stock races, persistent restarts and safe checkout retries. Tests do not establish usability, network reachability on every LAN or forecast accuracy.
 
 ## Delivery files and historical material
 
 - [Current proposal-completion APK](artifacts/soweto-marketplace-proposal-complete-debug.apk)
-- [Current screenshots ZIP](artifacts/soweto-marketplace-proposal-complete-screens.zip)
+- [Earlier layout-render archive (demo fixtures)](artifacts/soweto-marketplace-proposal-complete-screens.zip)
 - [Actual Android emulator screenshots and evidence ZIP](artifacts/soweto-marketplace-device-checks.zip)
 - [Prebuilt Java shared server ZIP](artifacts/soweto-java-shared-server.zip)
 - [Architecture and technical explanation](TECHNICAL_REPORT.md)

@@ -171,7 +171,7 @@ public class CartActivity extends AppCompatActivity {
                 + "Customer: " + userName + "\n"
                 + "Payment Method: " + paymentMethod + "\n"
                 + "Demo total: " + String.format(Locale.getDefault(), "ZMW %,.2f", totalAmount) + "\n\n"
-                + "This is a simulated checkout. No real payment moved and no server order was created.";
+                + "This is a simulated checkout. No real payment moved.";
 
         new AlertDialog.Builder(this)
                 .setTitle("Demo order prepared")

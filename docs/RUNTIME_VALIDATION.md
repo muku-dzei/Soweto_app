@@ -1,14 +1,18 @@
 # Android and Java server runtime validation
 
-Tested on 8 November 2026 using the actual **1.1.1-prototype / versionCode 3** debug APK on an Android 7.0/API 24 x86 emulator. API 24 is the supported minimum. This was an Android emulator running the installed APK, separately from the JVM/Robolectric suite. The environment used software emulation without KVM.
+Tested on 8 November 2026 using the actual **1.1.2-prototype / versionCode 4** debug APK on an Android 7.0/API 24 x86 emulator. API 24 is the supported minimum. This was an Android emulator running the installed APK, separately from the JVM/Robolectric suite. The environment used software emulation without KVM.
 
-## Runtime defect found and fixed
+The full local journey and initial photo checks ran on 1.1.1-prototype/versionCode 3. After correcting a misleading checkout notice, the final 1.1.2 build was checked again through the connected journey; the existing camera draft also survived the APK upgrade. The local-v1.1.1 archive records the earlier UI, including its old checkout notice.
+
+## Runtime defects found and fixed
 
 Local registration failed on API 24 because its provider lacks `SecretKeyFactory("PBKDF2WithHmacSHA256")`. The earlier API 34 JVM tests did not expose this. Direct Android instrumentation reproduced the `NoSuchAlgorithmException` before the fix.
 
 `PasswordHasher` now uses an RFC 8018 PBKDF2 implementation backed by Android's `HmacSHA256` only when the SHA-256 factory is unavailable. The native factory remains preferred. Both paths retain **120,000 iterations, a 256-bit key, a random 16-byte salt, UTF-8 passwords and the existing Base64 storage format**. Password comparison remains constant-time; there is no database migration or weaker-algorithm fallback. App changes are Java; the emblem, colour resources and day/night themes remain byte-identical to the previous design baseline.
 
 Seven new JVM tests check independent vectors, Unicode, empty/NUL passwords, multiple blocks and native-provider compatibility. An independent review additionally compared 200 cases against the native JDK provider. Android instrumentation checks creation, correct/incorrect passwords, and an independently calculated Unicode hash. The API 24 registration journey was then rerun successfully.
+
+The checkout notice previously claimed that no server order was created. Actual connected testing confirmed that an order is saved and tracked. `OrderReviewActivity` now explains the selected destination: shared-market storage when connected, device storage in local mode; payment remains simulated. This is a Java text correction and does not change checkout or payment processing.
 
 ## Observed results
 

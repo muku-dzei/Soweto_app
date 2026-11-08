@@ -12,8 +12,8 @@
     "skipped": 0
   },
   "date": "2026-11-08",
-  "versionName": "1.1.1-prototype",
-  "versionCode": 3,
+  "versionName": "1.1.2-prototype",
+  "versionCode": 4,
   "verification_command": ":app:testDebugUnitTest :app:assembleDebug :app:lintDebug :server:test :server:installDist; :app:assembleDebugAndroidTest :app:lintDebug",
   "lint": {
     "errors": 0,
@@ -45,6 +45,8 @@
     "android_version": "7.0",
     "abi": "x86",
     "hardware_acceleration": false,
+    "local_checkpoint_apk_version": "1.1.1-prototype / versionCode 3",
+    "shared_checkpoint_apk_version": "1.1.2-prototype / versionCode 4",
     "local_checkpoints_passed": 27,
     "shared_checkpoints_passed": 33,
     "crypto_and_gallery_selected_tests_passed": 2,
@@ -66,9 +68,12 @@
         "Draft saved through listing form",
         "App force-stopped and relaunched; draft title and photo restored after original public gallery file was removed",
         "System camera IMAGE_CAPTURE accepted with Done; camera image decoded in listing preview",
-        "Updated draft saved and resumed with camera photo and original title retained"
+        "Updated draft saved and resumed with camera photo and original title retained",
+        "Existing camera draft title/photo retained after installing the final 1.1.2 APK upgrade"
       ],
-      "camera_boundary": "Emulated camera scene, after AOSP camera first-run permissions/onboarding; returned and reopened capture after setup. Physical camera hardware was not tested."
+      "camera_boundary": "Emulated camera scene, after AOSP camera first-run permissions/onboarding; returned and reopened capture after setup. Physical camera hardware was not tested.",
+      "initial_photo_capture_apk_version": "1.1.1-prototype / versionCode 3",
+      "upgrade_retention_apk_version": "1.1.2-prototype / versionCode 4"
     }
   },
   "live_java_server": {
@@ -84,10 +89,11 @@
     "384 non-blocking lint warnings remain.",
     "Payments are simulated; guidance and projections use rules and arithmetic."
   ],
+  "installed_apk_matches_artifact_sha256": "114fd9b54c739af573d9c9f012825220a9587e92018ad174637333c62a1bec7e",
   "artifacts": {
     "soweto-marketplace-proposal-complete-debug.apk": {
-      "sha256": "97e09efc043dd4636be637ff6419963a4ca3e6ac7f9b18a7db1252a15fdb3d2e",
-      "bytes": 8769227
+      "sha256": "114fd9b54c739af573d9c9f012825220a9587e92018ad174637333c62a1bec7e",
+      "bytes": 8809200
     },
     "soweto-marketplace-proposal-complete-screens.zip": {
       "sha256": "eff075005769691a7d4304f9d913b7d4558dbb6591ed817b8a355205934a07d3",
@@ -98,9 +104,8 @@
       "bytes": 13118311
     },
     "soweto-marketplace-device-checks.zip": {
-      "sha256": "01fbebdc6d9714d1b3b08e6a514d505f2fcaf5a260cd0d5000c612b21042948e",
-      "bytes": 3307587
+      "sha256": "085b4950a719d4bf72565587b5f071513f490e75325e7ec698d9da32c8a2b4eb",
+      "bytes": 3349582
     }
-  },
-  "installed_apk_matches_artifact_sha256": "97e09efc043dd4636be637ff6419963a4ca3e6ac7f9b18a7db1252a15fdb3d2e"
+  }
 }
