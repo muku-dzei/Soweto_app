@@ -105,6 +105,7 @@ Prepared deliverables:
 
 - [Proposal-completion debug APK](docs/artifacts/soweto-marketplace-proposal-complete-debug.apk)
 - [Application screenshots](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
+- [Prebuilt Java shared server](docs/artifacts/soweto-java-shared-server.zip) — Java 17 or later; configure it using [the server guide](server/README.md)
 - [Technical report and architecture](docs/TECHNICAL_REPORT.md)
 - [FR1–FR8 traceability and review walkthrough](docs/PROPOSAL_IMPLEMENTATION.md)
 

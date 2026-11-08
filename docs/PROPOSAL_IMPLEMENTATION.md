@@ -90,6 +90,7 @@ Meaningful regression coverage includes same-ID draft resume and retained metada
 
 - [Current proposal-completion APK](artifacts/soweto-marketplace-proposal-complete-debug.apk)
 - [Current screenshots ZIP](artifacts/soweto-marketplace-proposal-complete-screens.zip)
+- [Prebuilt Java shared server ZIP](artifacts/soweto-java-shared-server.zip)
 - [Architecture and technical explanation](TECHNICAL_REPORT.md)
 - [Build and connection instructions](../README.md)
 - [Java server API/run guide](../server/README.md)
