@@ -25,7 +25,7 @@ Payments are simulated: neither cash nor mobile-money selection transfers funds.
 | Android storage | Room v5; account/connection settings in SharedPreferences |
 | Shared server | Java 17, JDK HttpServer, JDBC SQLite and Gson |
 | Images | Android camera/gallery and Coil; shared uploads stored by the server |
-| Tests | JUnit, Robolectric and real HTTP/server integration tests |
+| Tests | JUnit, Robolectric, Espresso on Android, and real HTTP/server integration tests |
 | Build | Gradle 9.6; Gradle daemon JDK **25** |
 | Android versions | Minimum SDK 24; compile/target SDK **34** |
 
@@ -104,7 +104,9 @@ The generated APK is `app/build/outputs/apk/debug/app-debug.apk`. Test reports a
 Prepared deliverables:
 
 - [Proposal-completion debug APK](docs/artifacts/soweto-marketplace-proposal-complete-debug.apk)
-- [Application screenshots](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
+- [Earlier layout-render archive (demo fixtures)](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
+- [Actual Android emulator screenshots and runtime checks](docs/artifacts/soweto-marketplace-device-checks.zip)
+- [Runtime validation and Android 7 registration fix](docs/RUNTIME_VALIDATION.md)
 - [Prebuilt Java shared server](docs/artifacts/soweto-java-shared-server.zip) — Java 17 or later; configure it using [the server guide](server/README.md)
 - [Technical report and architecture](docs/TECHNICAL_REPORT.md)
 - [FR1–FR8 traceability and review walkthrough](docs/PROPOSAL_IMPLEMENTATION.md)

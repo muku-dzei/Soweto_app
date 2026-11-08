@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.sowetomarketplace.R;
 import com.example.sowetomarketplace.data.local.AppDatabase;
 import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.remote.RemoteConfig;
 import com.example.sowetomarketplace.data.repo.*;
 import com.google.android.material.button.MaterialButton;
 import java.util.Locale;
@@ -18,6 +19,9 @@ public class OrderReviewActivity extends AppCompatActivity {
     private CheckoutViewModel model;
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);setContentView(R.layout.activity_order_review);
+        ((TextView)findViewById(R.id.textDemoNotice)).setText(RemoteConfig.enabled()
+                ? "Payment is simulated; no real payment is taken. Placing this order saves it to the shared market for tracking and vendor fulfillment."
+                : "Local demo: no real payment is taken. Placing this order saves it on this device for tracking and vendor fulfillment.");
         model=new ViewModelProvider(this).get(CheckoutViewModel.class);
         if(state!=null&&state.containsKey("checkoutRequestId"))model.requestId=state.getString("checkoutRequestId");
         ((RadioGroup)findViewById(R.id.groupFulfilment)).setOnCheckedChangeListener((group,id)->renderTotals());

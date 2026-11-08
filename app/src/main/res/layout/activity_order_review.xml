@@ -17,7 +17,7 @@
    <RadioButton android:id="@+id/radioReviewCash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cash on delivery (simulated)"/>
   </RadioGroup>
   <TextView android:id="@+id/textReviewTotal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textColor="@color/blue_900" android:textSize="20sp" android:textStyle="bold"/>
-  <TextView android:id="@+id/textDemoNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@color/sand_100" android:padding="14dp" android:text="Demo only — no real payment is taken and no server order is created." android:textColor="@color/ink_700"/>
+  <TextView android:id="@+id/textDemoNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@color/sand_100" android:padding="14dp" android:text="Payment is simulated; no real payment is taken. Placing an order saves a prototype order record." android:textColor="@color/ink_700"/>
   <com.google.android.material.button.MaterialButton android:id="@+id/btnPlaceDemoOrder" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="20dp" android:text="Place demo order"/>
  </LinearLayout>
 </ScrollView>
