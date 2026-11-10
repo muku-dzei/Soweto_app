@@ -1,7 +1,7 @@
 package com.example.sowetomarketplace.data.repo;
 
 public final class RepositoryResult<T> {
-    public enum Code { DUPLICATE_EMAIL, INVALID_CREDENTIALS, ROLE_MISMATCH, VALIDATION, INSUFFICIENT_STOCK, UNAVAILABLE_ITEM, DATABASE_FAILURE }
+    public enum Code { DUPLICATE_EMAIL, INVALID_CREDENTIALS, ROLE_MISMATCH, VALIDATION, INSUFFICIENT_STOCK, UNAVAILABLE_ITEM, LISTING_CONFLICT, DATABASE_FAILURE }
     public final T value;
     public final Code code;
     public final String message;

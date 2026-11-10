@@ -16,8 +16,26 @@ public final class MarketGuideRules {
         catch (ArithmeticException tooLarge) { throw invalidBudget(); }
         if (minor <= 0) throw invalidBudget();
         return new MarketInsightsEngine.Request(request.keywords, request.category, request.unit, request.quantity,
-                request.minimumMinor, request.budgetMinor, request.perUnitBudget, request.currency, minor);
+                request.minimumMinor, request.budgetMinor, request.perUnitBudget, request.currency, minor, request.fulfilment);
     }
+    private static final Pattern PICKUP = Pattern.compile("(?i)\\b(?:pickup|pick[ -]up)(?:\\s+only)?\\b");
+    private static final Pattern DELIVERY = Pattern.compile("(?i)\\b(?:local\\s+)?delivery(?:\\s+only)?\\b");
+
+    public static String productQuery(String raw) {
+        return DELIVERY.matcher(PICKUP.matcher(raw).replaceAll(" ")).replaceAll(" ")
+                .replaceAll("(?i)\\b(?:with|for|and|or)\\s*[,.!?]*$", "").trim();
+    }
+
+    public static MarketInsightsEngine.Request withFulfilment(MarketInsightsEngine.Request request, String raw) {
+        boolean pickup = PICKUP.matcher(raw).find(), delivery = DELIVERY.matcher(raw).find();
+        MarketInsightsEngine.Fulfilment method = pickup == delivery ? MarketInsightsEngine.Fulfilment.ANY
+                : pickup ? MarketInsightsEngine.Fulfilment.PICKUP : MarketInsightsEngine.Fulfilment.DELIVERY;
+        if (method == MarketInsightsEngine.Fulfilment.ANY) return request;
+        return new MarketInsightsEngine.Request(request.keywords, request.category, request.unit, request.quantity,
+                request.minimumMinor, request.budgetMinor, request.perUnitBudget, request.currency,
+                request.maximumTotalMinor, method);
+    }
+
     private static IllegalArgumentException invalidBudget() { return new IllegalArgumentException("Enter a total budget above zero in ZMW, with at most two decimal places."); }
 
     /** Null means an ordinary product search, rather than a recognised help topic. */

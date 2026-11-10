@@ -34,8 +34,10 @@ public class AccountRepository {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             try {
                 String normalized = AccountValidator.normalizeEmail(email);
-                if (database.accountDao().byEmail(normalized) != null) {
-                    callback.complete(RepositoryResult.failure(RepositoryResult.Code.DUPLICATE_EMAIL, "An account already uses this email")); return;
+                if (database.accountDao().byEmailAndRole(normalized, role.name()) != null
+                        || database.accountDao().byEmailAndRole(normalized, UserSession.UserRole.ADMIN.name()) != null) {
+                    callback.complete(RepositoryResult.failure(RepositoryResult.Code.DUPLICATE_EMAIL,
+                            "This email is already in use for this role or reserved for administration")); return;
                 }
                 PasswordHasher.Hash hash = hasher.create(password);
                 AccountEntity account = new AccountEntity(UUID.randomUUID().toString(), normalized,
@@ -52,12 +54,18 @@ public class AccountRepository {
     public void signIn(UserSession.UserRole role, String email, String password, Callback callback) {
         if (RemoteConfig.enabled()) { remoteAuth("/auth/login", role, email, password, null, null, callback); return; }
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            AccountEntity account = database.accountDao().byEmail(AccountValidator.normalizeEmail(email));
-            if (account == null || !hasher.verify(password == null ? "" : password, account.passwordSalt, account.passwordHash)) {
-                callback.complete(RepositoryResult.failure(RepositoryResult.Code.INVALID_CREDENTIALS, "Email or password is incorrect")); return;
+            String normalized = AccountValidator.normalizeEmail(email);
+            String suppliedPassword = password == null ? "" : password;
+            AccountEntity account = database.accountDao().byEmailAndRole(normalized, role.name());
+            if (account == null) {
+                AccountEntity other = database.accountDao().byEmail(normalized);
+                if (other != null && hasher.verify(suppliedPassword, other.passwordSalt, other.passwordHash)) {
+                    callback.complete(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH,
+                            "This email belongs to a " + other.role.toLowerCase(Locale.ROOT) + " account")); return;
+                }
             }
-            if (!account.role.equals(role.name())) {
-                callback.complete(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This email belongs to a " + account.role.toLowerCase(Locale.ROOT) + " account")); return;
+            if (account == null || !hasher.verify(suppliedPassword, account.passwordSalt, account.passwordHash)) {
+                callback.complete(RepositoryResult.failure(RepositoryResult.Code.INVALID_CREDENTIALS, "Email or password is incorrect")); return;
             }
             callback.complete(RepositoryResult.success(account));
         });
@@ -97,6 +105,10 @@ public class AccountRepository {
                 if (!account.role.equals(role.name())) throw new IllegalStateException("This account uses a different role");
                 database.accountDao().upsert(account); RemoteConfig.setToken(response.get("token").getAsString());
                 callback.complete(RepositoryResult.success(account));
+            } catch (RemoteApi.Failure failure) {
+                callback.complete("/auth/register".equals(path) && failure.status == 409
+                        ? RepositoryResult.failure(RepositoryResult.Code.DUPLICATE_EMAIL, failure.getMessage())
+                        : RemoteSync.failure(failure));
             } catch (RuntimeException failure) { callback.complete(RemoteSync.failure(failure)); }
         });
     }

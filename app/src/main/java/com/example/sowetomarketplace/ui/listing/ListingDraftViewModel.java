@@ -21,7 +21,7 @@ public class ListingDraftViewModel extends ViewModel {
     public final MutableLiveData<String> openingHour = new MutableLiveData<>("8");
     public final MutableLiveData<String> closingHour = new MutableLiveData<>("17");
     public Product original;
+    public Long originalRevision;
     public boolean categoryOverridden;
-    public boolean restoredEdits;
     public boolean saving;
 }

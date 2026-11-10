@@ -1,22 +1,27 @@
 package com.example.sowetomarketplace;
 
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Button;
 import android.text.InputType;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import coil.Coil;
+import coil.request.ImageRequest;
 import com.example.sowetomarketplace.auth.RoleContract;
 import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.example.sowetomarketplace.data.repo.CustomerRepository;
 import com.example.sowetomarketplace.data.repo.DemoOrderRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
+import com.example.sowetomarketplace.data.repo.RepositoryResult;
+import com.example.sowetomarketplace.data.repo.VendorProfileRepository;
 import com.example.sowetomarketplace.ui.listing.NewListingActivity;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +62,13 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void setupVendor() {
         setContentView(R.layout.activity_profile);
+        findViewById(R.id.btnVendorShelfBack).setOnClickListener(v -> finish());
+        VendorProfileRepository.get(this).load(profileAccountId, profile -> {
+            if (!isFinishing() && !isDestroyed() && profileAccountId.equals(UserSession.get().getAccountId())) {
+                findViewById(R.id.textStoreVerification)
+                        .setVisibility(profile != null && profile.verified ? View.VISIBLE : View.GONE);
+            }
+        });
         ((TextView)findViewById(R.id.textStoreName)).setText(UserSession.get().getStoreName());
         listingContainer = findViewById(R.id.vendorListingContainer);
         summary = findViewById(R.id.textShelfSummary);
@@ -80,21 +92,29 @@ public class ProfileActivity extends AppCompatActivity {
         for (Product product : sellerListings) {
             if ("LOW_STOCK".equals(product.listingStatus)) low++;
             if (status != null && !status.equals(product.listingStatus)) continue;
-            LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(12, 12, 12, 12); card.setBackgroundResource(R.drawable.bg_shelf_card);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2); params.bottomMargin = 12; card.setLayoutParams(params);
-            TextView row = new TextView(this);
-            row.setText(product.title + "\nZMW " + String.format(java.util.Locale.ROOT, "%.2f", product.price)
-                    + " / " + product.priceUnit + "  ·  " + product.listingStatus + "  ·  " + product.stockQuantity + " in stock");
-            row.setTextColor(getColor(R.color.blue_900)); row.setTextSize(16); row.setTypeface(null, Typeface.BOLD);
-            row.setPadding(8, 8, 8, 8); card.addView(row);
-            Button edit = action(product.isDraft ? "Resume draft" : "Edit listing", "edit:" + product.id);
-            edit.setOnClickListener(v -> startActivity(new Intent(this, NewListingActivity.class).putExtra(NewListingActivity.EXTRA_PRODUCT_ID, product.id)));
-            card.addView(edit);
-            if (!product.isDraft) {
-                Button stock = action("Adjust stock", "stock:" + product.id); stock.setOnClickListener(v -> adjustStock(product)); card.addView(stock);
+            View card = getLayoutInflater().inflate(R.layout.item_vendor_inventory, listingContainer, false);
+            ImageView image = card.findViewById(R.id.vendorListingImage);
+            if (product.imageUrl != null && !product.imageUrl.isBlank()) {
+                Coil.imageLoader(this).enqueue(new ImageRequest.Builder(this)
+                        .data(product.imageUrl).target(image).build());
             }
-            Button delete = action("Delete listing", "delete:" + product.id); delete.setOnClickListener(v -> confirmDelete(product)); card.addView(delete);
+            ((TextView) card.findViewById(R.id.vendorListingTitle)).setText(product.title);
+            ((TextView) card.findViewById(R.id.vendorListingPrice)).setText(product.formattedPrice() + " / " + product.priceUnit);
+            ((TextView) card.findViewById(R.id.vendorListingStatus)).setText(listingStatus(product));
+            ((TextView) card.findViewById(R.id.vendorListingStock)).setText(product.stockQuantity + " in stock");
+
+            Button edit = card.findViewById(R.id.vendorListingEdit);
+            edit.setText(product.isDraft ? "Resume draft" : "Edit listing");
+            edit.setTag("edit:" + product.id);
+            edit.setOnClickListener(v -> startActivity(new Intent(this, NewListingActivity.class)
+                    .putExtra(NewListingActivity.EXTRA_PRODUCT_ID, product.id)));
+            View stock = card.findViewById(R.id.vendorListingAdjust);
+            stock.setVisibility(product.isDraft ? View.GONE : View.VISIBLE);
+            stock.setTag("stock:" + product.id);
+            stock.setOnClickListener(v -> adjustStock(product));
+            View delete = card.findViewById(R.id.vendorListingDelete);
+            delete.setTag("delete:" + product.id);
+            delete.setOnClickListener(v -> confirmDelete(product));
             listingContainer.addView(card); count++;
         }
         if (count == 0) {
@@ -102,25 +122,45 @@ public class ProfileActivity extends AppCompatActivity {
         }
         summary.setText(sellerListings.size() + " saved listings · " + low + " need stock attention");
     }
-    private Button action(String label, String tag) {
-        com.google.android.material.button.MaterialButton button = new com.google.android.material.button.MaterialButton(this, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        button.setText(label); button.setTag(tag); return button;
+    private static String listingStatus(Product product) {
+        if (product.isDraft || "DRAFT".equals(product.listingStatus)) return "Draft";
+        if ("LOW_STOCK".equals(product.listingStatus)) return "Low stock";
+        if ("PAUSED".equals(product.listingStatus)) return "Paused";
+        return "LIVE".equals(product.listingStatus) ? "Live" : "Status unavailable";
     }
     private void adjustStock(Product product) {
+        adjustStock(product, null);
+    }
+
+    private void adjustStock(Product product, String message) {
         EditText input = new EditText(this); input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setHint("Available stock"); input.setText(String.valueOf(product.stockQuantity)); input.selectAll();
         AlertDialog dialog = new AlertDialog.Builder(this).setIcon(R.drawable.ic_soweto_emblem)
                 .setTitle("Stock for " + product.title).setView(input)
                 .setPositiveButton("Save stock", null).setNegativeButton("Cancel", null).create();
+        if (message != null) dialog.setMessage(message);
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             int quantity;
             try { quantity = Integer.parseInt(input.getText().toString().trim()); }
             catch (NumberFormatException invalid) { input.setError("Enter a whole stock quantity"); return; }
             if (quantity < 0) { input.setError("Stock cannot be negative"); return; }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-            MarketRepository.get().updateOwnedStock(product.id, UserSession.get().getAccountId(), quantity, result -> {
-                if (isDestroyed()) return;
+            String sellerId = UserSession.get().getAccountId();
+            MarketRepository.get().updateOwnedStock(product.id, sellerId, product.updatedAt, quantity, result -> {
+                if (isDestroyed() || !dialog.isShowing()) return;
+                if (result.code == RepositoryResult.Code.LISTING_CONFLICT) {
+                    MarketRepository.get().productById(product.id, latest -> {
+                        if (isDestroyed() || !dialog.isShowing()) return;
+                        dialog.dismiss();
+                        if (latest != null && sellerId.equals(latest.sellerAccountId)
+                                && sellerId.equals(UserSession.get().getAccountId())) {
+                            adjustStock(latest, "Stock changed while you were editing. Review the current quantity before saving.");
+                        } else {
+                            Toast.makeText(this, "Unable to reload this listing", Toast.LENGTH_LONG).show();
+                        }
+                    });
+                    return;
+                }
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                 if (!result.isSuccess()) { input.setError(result.message); return; }
                 dialog.dismiss();

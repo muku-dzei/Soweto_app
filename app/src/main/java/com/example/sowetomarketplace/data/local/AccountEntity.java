@@ -6,7 +6,7 @@ import androidx.room.ColumnInfo;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "accounts", indices = {@Index(value = {"normalizedEmail"}, unique = true)})
+@Entity(tableName = "accounts", indices = {@Index(value = {"normalizedEmail", "role"}, unique = true)})
 public class AccountEntity {
     @PrimaryKey @NonNull public String accountId;
     @NonNull public String normalizedEmail;

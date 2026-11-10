@@ -6,6 +6,7 @@ import androidx.room.Ignore;
 import androidx.room.ColumnInfo;
 import androidx.room.PrimaryKey;
 
+import com.example.sowetomarketplace.data.model.DemoProductPhotos;
 import com.example.sowetomarketplace.data.model.Product;
 
 @Entity(tableName = "products")
@@ -103,7 +104,7 @@ public class ProductEntity {
                 category,
                 price,
                 currency,
-                imageUrl,
+                DemoProductPhotos.resolve(id, sellerAccountId, imageUrl),
                 sellerName,
                 sellerAvatarUrl,
                 likes,

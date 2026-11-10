@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.BooleanSupplier;
-import java.util.concurrent.atomic.AtomicReference;
 
 /** Role-scoped order reads and atomic vendor progress updates. */
 public class OrderRepository {
@@ -81,42 +80,63 @@ public class OrderRepository {
             return;
         }
         if (RemoteConfig.enabled()) { advanceRemote(itemId, vendorId, callback); return; }
+        advanceLocal(itemId, vendorId, false, callback);
+    }
+
+    public void advanceDemoItem(String itemId, Consumer<RepositoryResult<Boolean>> callback) {
+        String customerId = UserSession.get().getAccountId();
+        if (RemoteConfig.enabled() || !isCustomer(customerId)) {
+            deliver(callback, RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH,
+                    "Demo tracking is available to the customer in Local Demo"));
+            return;
+        }
+        advanceLocal(itemId, customerId, true, callback);
+    }
+
+    private void advanceLocal(String itemId, String accountId, boolean demo,
+                              Consumer<RepositoryResult<Boolean>> callback) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             try {
-                AtomicReference<RepositoryResult<Boolean>> result = new AtomicReference<>();
-                database.runInTransaction(() -> {
-                    if (!isVendor(vendorId)) {
-                        result.set(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Your account changed. Open your orders again."));
-                        return;
+                RepositoryResult<Boolean> result = database.runInTransaction(() -> {
+                    if (RemoteConfig.enabled() || !(demo ? isCustomer(accountId) : isVendor(accountId))) {
+                        return RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH,
+                                "Your account or market changed. Open your orders again.");
                     }
                     OrderItemEntity item = database.orderDao().itemById(itemId);
-                    if (item == null || !vendorId.equals(item.vendorAccountId)) {
-                        result.set(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This order item does not belong to your store"));
-                        return;
+                    if (item == null || !(demo ? ownsDemoItem(accountId, item) : accountId.equals(item.vendorAccountId))) {
+                        return RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH,
+                                "This order item is unavailable to your account");
                     }
                     String next = nextStatus(item.vendorStatus);
                     if (next == null) {
-                        result.set(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "This order item cannot advance further"));
-                        return;
+                        return RepositoryResult.failure(RepositoryResult.Code.VALIDATION,
+                                "This order item cannot advance further");
                     }
-                    if (database.orderDao().updateVendorStatus(vendorId, itemId, next) != 1) {
-                        result.set(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Order ownership could not be verified"));
-                        return;
+                    int updated = demo ? database.orderDao().updateDemoStatus(itemId, next)
+                            : database.orderDao().updateVendorStatus(accountId, itemId, next);
+                    if (updated != 1) {
+                        return RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH,
+                                "Order ownership could not be verified");
                     }
-                    List<OrderItemEntity> children = database.orderDao().itemsSync(item.orderId);
                     String status = "COMPLETED";
-                    for (OrderItemEntity child : children) {
+                    for (OrderItemEntity child : database.orderDao().itemsSync(item.orderId)) {
                         if (statusRank(child.vendorStatus) < statusRank(status)) status = child.vendorStatus;
                     }
                     database.orderDao().updateOrderStatus(item.orderId, status);
-                    result.set(RepositoryResult.success(true));
+                    return RepositoryResult.success(true);
                 });
-                deliver(callback, result.get());
+                deliver(callback, result);
             } catch (RuntimeException error) {
                 deliver(callback, RepositoryResult.failure(RepositoryResult.Code.DATABASE_FAILURE,
                         "Unable to update the order. Try again."));
             }
         });
+    }
+
+    private boolean ownsDemoItem(String customerId, OrderItemEntity item) {
+        if (item.vendorAccountId != null) return false;
+        DemoOrderEntity order = database.orderDao().orderById(item.orderId);
+        return order != null && customerId.equals(order.customerAccountId);
     }
 
     private void advanceRemote(String itemId, String vendorId, Consumer<RepositoryResult<Boolean>> callback) {

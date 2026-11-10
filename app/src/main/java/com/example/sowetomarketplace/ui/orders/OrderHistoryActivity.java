@@ -1,5 +1,6 @@
 package com.example.sowetomarketplace.ui.orders;
 
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -19,6 +20,7 @@ import com.example.sowetomarketplace.RoleSelectionActivity;
 import com.example.sowetomarketplace.data.local.DemoOrderEntity;
 import com.example.sowetomarketplace.data.local.OrderItemEntity;
 import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.remote.RemoteConfig;
 import com.example.sowetomarketplace.data.repo.OrderRepository;
 import com.example.sowetomarketplace.data.repo.ReviewRepository;
 import java.text.DateFormat;
@@ -28,10 +30,19 @@ import java.util.List;
 import java.util.Locale;
 
 public class OrderHistoryActivity extends AppCompatActivity {
+    private static final String EXTRA_RECEIPT_ORDER_ID = "receipt_order_id";
+
+    public static Intent receiptIntent(Context context, String orderId) {
+        return new Intent(context, OrderHistoryActivity.class).putExtra(EXTRA_RECEIPT_ORDER_ID, orderId);
+    }
+
     private LinearLayout rows;
     private OrderRepository repository;
     private String accountId;
     private boolean seller;
+    private String receiptOrderId;
+    private boolean ordersLoaded;
+    private boolean itemsLoaded;
     private List<DemoOrderEntity> orders = new ArrayList<>();
     private List<OrderItemEntity> items = new ArrayList<>();
 
@@ -39,6 +50,7 @@ public class OrderHistoryActivity extends AppCompatActivity {
         super.onCreate(state);
         if (!authorized()) { leave(); return; }
         accountId = UserSession.get().getAccountId(); seller = UserSession.get().isSeller();
+        if (!seller) receiptOrderId = getIntent().getStringExtra(EXTRA_RECEIPT_ORDER_ID);
         ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(getColor(R.color.surface));
         rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL); rows.setPadding(dp(20),dp(24),dp(20),dp(24));
         scroll.addView(rows); setContentView(scroll);
@@ -48,10 +60,14 @@ public class OrderHistoryActivity extends AppCompatActivity {
         });
         else {
             repository.customerOrders(accountId).observe(this, values -> {
-                orders = values == null ? new ArrayList<>() : values; render();
+                orders = values == null ? new ArrayList<>() : values;
+                ordersLoaded = true;
+                render();
             });
             repository.customerItems(accountId).observe(this, values -> {
-                items = values == null ? new ArrayList<>() : values; render();
+                items = values == null ? new ArrayList<>() : values;
+                itemsLoaded = true;
+                render();
             });
         }
         render();
@@ -68,10 +84,13 @@ public class OrderHistoryActivity extends AppCompatActivity {
 
     private void render() {
         rows.removeAllViews();
-        TextView title = text(seller ? "Customer orders" : "My orders"); title.setTextSize(27); title.setTypeface(null,Typeface.BOLD); rows.addView(title);
+        String heading = seller ? "Customer orders" : receiptOrderId != null ? "Demo receipt & tracking" : "My orders";
+        TextView title = text(heading); title.setTextSize(27); title.setTypeface(null,Typeface.BOLD); rows.addView(title);
         rows.addView(text("Placed → Accepted → Ready → Completed\nPayments in this prototype are simulated."));
         Button refresh = button("Refresh orders"); refresh.setOnClickListener(v -> repository.refresh()); rows.addView(refresh);
-        if (seller) renderVendor(); else renderCustomer();
+        if (seller) renderVendor();
+        else if (receiptOrderId != null) renderReceipt();
+        else renderCustomer();
         Button back=button("Back"); back.setOnClickListener(v -> finish()); rows.addView(back);
     }
     private void renderCustomer() {
@@ -85,13 +104,76 @@ public class OrderHistoryActivity extends AppCompatActivity {
             boolean found=false;
             for (OrderItemEntity item : items) if (order.orderId.equals(item.orderId)) { addCustomerItem(card,item); found=true; }
             if (!found) card.addView(text("Item details are unavailable for this saved order."));
+            Button receipt = button("View receipt & tracking");
+            receipt.setOnClickListener(v -> startActivity(receiptIntent(this, order.orderId)));
+            card.addView(receipt);
             rows.addView(card);
         }
     }
+
+    private void renderReceipt() {
+        for (DemoOrderEntity order : orders) {
+            if (!receiptOrderId.equals(order.orderId)) continue;
+            LinearLayout receipt = card();
+            TextView reference = text("Order reference\n" + order.orderId);
+            reference.setTextIsSelectable(true);
+            receipt.addView(reference);
+            receipt.addView(text("Status: " + label(order.status) + "\n"
+                    + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(order.createdAt))
+                    + "\nFulfillment: " + label(order.fulfillmentMethod)
+                    + "\nPayment: " + simulatedPayment(order.paymentMethod)));
+            if ("DELIVERY".equals(order.fulfillmentMethod) && order.deliveryAddress != null
+                    && !order.deliveryAddress.trim().isEmpty()) {
+                receipt.addView(text("Delivery address: " + order.deliveryAddress));
+            }
+            boolean hasItems = false;
+            for (OrderItemEntity item : items) {
+                if (!order.orderId.equals(item.orderId)) continue;
+                hasItems = true;
+                receipt.addView(text(item.titleSnapshot + " × " + item.quantity
+                        + " · " + money(item.unitPriceMinor * item.quantity)
+                        + "\n" + money(item.unitPriceMinor) + " each · " + label(item.vendorStatus)));
+                String next = OrderRepository.nextStatus(item.vendorStatus);
+                if (item.vendorAccountId == null && !RemoteConfig.enabled() && next != null) {
+                    Button simulate = button("Simulate " + label(next));
+                    simulate.setOnClickListener(v -> {
+                        simulate.setEnabled(false);
+                        repository.advanceDemoItem(item.orderItemId, result -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            if (!result.isSuccess()) {
+                                simulate.setEnabled(true);
+                                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    });
+                    receipt.addView(simulate);
+                }
+            }
+            if (!hasItems) receipt.addView(text(itemsLoaded ? "Item details are unavailable." : "Loading items…"));
+            receipt.addView(text("Subtotal: " + money(order.subtotalMinor)
+                    + "\nDelivery fee: " + money(order.deliveryFeeMinor)
+                    + "\nTotal: " + money(order.totalMinor)
+                    + "\nNo real payment was taken."));
+            rows.addView(receipt);
+            return;
+        }
+        rows.addView(text(ordersLoaded ? "Receipt unavailable. You can refresh orders to check again." : "Loading receipt…"));
+    }
+
+    private static String money(long minor) {
+        return String.format(Locale.ROOT, "ZMW %.2f", minor / 100d);
+    }
+
+    private static String simulatedPayment(String method) {
+        if ("MOBILE_MONEY_SIMULATED".equals(method)) return "Simulated Mobile Money";
+        if ("CASH_SIMULATED".equals(method)) return "Simulated cash";
+        return "Simulated payment";
+    }
+
     private void addCustomerItem(LinearLayout card, OrderItemEntity item) {
         card.addView(text(item.titleSnapshot + " × " + item.quantity + "\n" + label(item.vendorStatus)));
         Button detail=button("View product"); detail.setOnClickListener(v -> openProduct(item.productId)); card.addView(detail);
-        if ("COMPLETED".equals(item.vendorStatus)) {
+        if (item.vendorAccountId != null && "COMPLETED".equals(item.vendorStatus)) {
             Button review=button("Leave a review"); review.setOnClickListener(v -> review(item)); card.addView(review);
         }
     }

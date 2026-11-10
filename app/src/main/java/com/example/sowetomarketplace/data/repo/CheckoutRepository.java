@@ -61,7 +61,7 @@ public class CheckoutRepository {
             items.add(new OrderItemEntity(UUID.randomUUID().toString(), orderId, product.id, product.sellerAccountId, product.title, unitMinor, cartItem.quantity, "PLACED"));
             product.stockQuantity -= cartItem.quantity;
             product.listingStatus = product.stockQuantity <= 0 ? "PAUSED" : product.stockQuantity <= 2 ? "LOW_STOCK" : "LIVE";
-            product.updatedAt = System.currentTimeMillis(); changedProducts.add(product);
+            product.updatedAt = Math.max(System.currentTimeMillis(), product.updatedAt + 1); changedProducts.add(product);
         }
         long deliveryFee = "DELIVERY".equals(request.fulfillmentMethod) ? 2500 : 0;
         DemoOrderEntity order = new DemoOrderEntity(orderId, request.customerAccountId, request.fulfillmentMethod,

@@ -63,6 +63,41 @@ public class ListingCompletionTest {
         owned.removeObserver(watcher);
     }
 
+    @Test public void staleLocalListingEditCannotRestoreStockAfterCheckout() throws Exception {
+        UserSession session = UserSession.get();
+        String sellerId = session.getAccountId();
+        Product listing = new Product("stale-stock", "Tomatoes", "", "Food", 20,
+                "ZMW", "", "Maker Store", "", 0, 0, false, 8, 17);
+        listing.sellerAccountId = sellerId;
+        listing.stockQuantity = 5;
+        listing.updatedAt = 100;
+        AppDatabase db = AppDatabase.getDatabase(RuntimeEnvironment.getApplication());
+        AppDatabase.databaseWriteExecutor.submit(() -> {
+            db.productDao().insert(ProductEntity.fromDomain(listing));
+            db.cartDao().save(new com.example.sowetomarketplace.data.local.PersistedCartEntity("buyer", listing.id, 2, 100));
+        }).get(5, TimeUnit.SECONDS);
+
+        session.authenticate(new com.example.sowetomarketplace.data.local.AccountEntity(
+                "buyer", "buyer@example.test", "Buyer", "CUSTOMER", null, "", "", 100));
+        java.util.concurrent.atomic.AtomicReference<com.example.sowetomarketplace.data.repo.RepositoryResult<?>> order =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        new com.example.sowetomarketplace.data.repo.CheckoutRepository(db).placeOrder(
+                new com.example.sowetomarketplace.data.repo.CheckoutRepository.Request(
+                        "buyer", "PICKUP", "", "", "CASH_SIMULATED"), order::set);
+        await(() -> order.get() != null);
+        assertTrue(order.get().message, order.get().isSuccess());
+
+        session.loginAsSeller("Maker", "maker@example.test", "Maker Store");
+        assertEquals(sellerId, session.getAccountId());
+        java.util.concurrent.atomic.AtomicReference<com.example.sowetomarketplace.data.repo.RepositoryResult<Product>> saved =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        MarketRepository.get().saveOwnedProduct(listing, sellerId, saved::set);
+        await(() -> saved.get() != null);
+        assertFalse(saved.get().isSuccess());
+        assertEquals(3, (int) AppDatabase.databaseWriteExecutor.submit(
+                () -> db.productDao().byId(listing.id).stockQuantity).get(5, TimeUnit.SECONDS));
+    }
+
     @Test public void listingTextAndFulfilmentSurviveRecreation() {
         org.robolectric.android.controller.ActivityController<NewListingActivity> controller = Robolectric.buildActivity(NewListingActivity.class).setup();
         NewListingActivity first = controller.get();

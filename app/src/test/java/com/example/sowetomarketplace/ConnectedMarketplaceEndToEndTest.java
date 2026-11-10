@@ -45,22 +45,30 @@ public class ConnectedMarketplaceEndToEndTest {
  private void signIn(UserSession.UserRole role,String email)throws Exception{
   UserSession.get().logout();RepositoryResult<AccountEntity> result=await(cb->AccountRepository.get(RuntimeEnvironment.getApplication()).signIn(role,email,PASSWORD,cb::accept));assertTrue(result.message,result.isSuccess());UserSession.get().authenticate(result.value);
  }
- @Test public void customerAndVendorWorkflowUsesAuthoritativeSharedServer()throws Exception{
-  AccountEntity vendor=register(UserSession.UserRole.SELLER,"vendor@e2e.test","Fresh farm");MarketRepository.init(RuntimeEnvironment.getApplication());
+ @Test public void sharedFlow()throws Exception{
+  AccountEntity buyer=register(UserSession.UserRole.CUSTOMER,"dual@e2e.test","Buyer");
+  UserSession.get().logout();
+  AccountEntity vendor=register(UserSession.UserRole.SELLER,"dual@e2e.test","Fresh farm");
+  assertNotEquals(buyer.accountId,vendor.accountId);MarketRepository.init(RuntimeEnvironment.getApplication());
   Product product=new Product("shared-tomato","Tomatoes","Fresh market produce","Fresh produce",25,"ZMW","","Fresh farm","",0,0,false);product.stockQuantity=5;product.priceUnit="kg";
   RepositoryResult<Product> saved=await(cb->MarketRepository.get().saveOwnedProduct(product,vendor.accountId,cb));assertTrue(saved.message,saved.isSuccess());
   assertEquals("kg",saved.value.priceUnit);
   // Another unauthenticated client sees the publication from the shared database.
   assertEquals(1,new RemoteApi(RemoteConfig.baseUrl(),"").request("GET","/catalog",null).getAsJsonObject().getAsJsonArray("products").size());
-  UserSession.get().logout();AccountEntity buyer=register(UserSession.UserRole.CUSTOMER,"buyer@e2e.test","Buyer");CartRepository.init(RuntimeEnvironment.getApplication());
+  signIn(UserSession.UserRole.CUSTOMER,"dual@e2e.test");CartRepository.init(RuntimeEnvironment.getApplication());
   CartRepository.get().loadForAccount(buyer.accountId);CartRepository.get().addToCart(saved.value);
   AppDatabase.databaseWriteExecutor.submit(()->{}).get(5,java.util.concurrent.TimeUnit.SECONDS);
   RepositoryResult<DemoOrderEntity> placed=await(cb->new CheckoutRepository(db).placeOrder(new CheckoutRepository.Request(buyer.accountId,"PICKUP","","","MOBILE_MONEY_SIMULATED"),cb));
   assertTrue(placed.message,placed.isSuccess());assertEquals(2500,placed.value.totalMinor);assertEquals(0,placed.value.deliveryFeeMinor);
   String itemId=AppDatabase.databaseWriteExecutor.submit(()->db.orderDao().itemsSync(placed.value.orderId).get(0).orderItemId).get();
-  signIn(UserSession.UserRole.SELLER,"vendor@e2e.test");
+  signIn(UserSession.UserRole.SELLER,"dual@e2e.test");
+  RepositoryResult<Integer> stale=await(cb->MarketRepository.get().updateOwnedStock(
+          saved.value.id,vendor.accountId,saved.value.updatedAt,5,cb));
+  assertFalse("A stock edit opened before the order must fail",stale.isSuccess());
+  assertEquals(4,new RemoteApi(RemoteConfig.baseUrl(),"").request("GET","/products/"+saved.value.id,null)
+          .getAsJsonObject().get("stockQuantity").getAsInt());
   for(int i=0;i<3;i++){RepositoryResult<Boolean> advanced=await(cb->OrderRepository.get(RuntimeEnvironment.getApplication()).advanceItem(itemId,cb));assertTrue(advanced.message,advanced.isSuccess());}
-  signIn(UserSession.UserRole.CUSTOMER,"buyer@e2e.test");
+  signIn(UserSession.UserRole.CUSTOMER,"dual@e2e.test");
   RepositoryResult<ReviewEntity> review=await(cb->ReviewRepository.get(RuntimeEnvironment.getApplication()).submit(itemId,5,"Fresh produce",cb));assertTrue(review.message,review.isSuccess());
   assertEquals("COMPLETED",AppDatabase.databaseWriteExecutor.submit(()->db.orderDao().orderById(placed.value.orderId).status).get());
   assertEquals(buyer.accountId,review.value.customerAccountId);

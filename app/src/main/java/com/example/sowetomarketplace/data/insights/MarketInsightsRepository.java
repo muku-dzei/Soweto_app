@@ -10,7 +10,9 @@ import com.example.sowetomarketplace.data.local.AppDatabase;
 import com.example.sowetomarketplace.data.local.DemoOrderEntity;
 import com.example.sowetomarketplace.data.local.OrderItemEntity;
 import com.example.sowetomarketplace.data.local.ProductEntity;
+import com.example.sowetomarketplace.data.model.DemoProductPhotos;
 import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.remote.RemoteConfig;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -50,10 +52,12 @@ public final class MarketInsightsRepository {
     public LiveData<MarketInsightsEngine.Comparison> comparison(MarketInsightsEngine.Request request) {
         MediatorLiveData<MarketInsightsEngine.Comparison> result = new MediatorLiveData<>();
         AtomicInteger generation = new AtomicInteger();
+        boolean shared = RemoteConfig.enabled();
         result.addSource(database.productDao().getAllProducts(), products -> {
             int current = generation.incrementAndGet();
             List<ProductEntity> snapshot = products == null ? new ArrayList<>() : new ArrayList<>(products);
             executor.execute(() -> {
+                if (shared) snapshot.removeIf(product -> product.sellerAccountId == null || product.sellerAccountId.isBlank());
                 MarketInsightsEngine.Comparison comparison = MarketInsightsEngine.compare(listings(snapshot, null), request, System.currentTimeMillis());
                 if (generation.get() == current) result.postValue(comparison);
             });
@@ -97,7 +101,7 @@ public final class MarketInsightsRepository {
     }
 
     public static MarketInsightsEngine.Request request(MarketConnectAiService.SearchQuery query, String categoryOverride) {
-        String category = categoryOverride == null ? query.category.isKnown() ? query.category.label() : "" : categoryOverride;
+        String category = categoryOverride == null ? query.category.isKnown() && !query.keywords.contains("or") ? query.category.label() : "" : categoryOverride;
         return new MarketInsightsEngine.Request(query.keywords, category,
                 query.unit == null ? null : query.unit.label(), query.quantity,
                 minor(query.minPrice), minor(query.maxPrice), query.priceBasis == MarketConnectAiService.PriceBasis.PER_UNIT, query.currency);
@@ -113,7 +117,9 @@ public final class MarketInsightsRepository {
             catch (ArithmeticException invalid) { continue; }
             result.add(new MarketInsightsEngine.Listing(product.id, product.title, categoryName(product.category), product.sellerName,
                     product.sellerAccountId, product.priceUnit, product.currency, minor, product.stockQuantity,
-                    product.listingStatus, product.isDraft, product.updatedAt));
+                    product.listingStatus, product.isDraft, product.updatedAt,
+                    DemoProductPhotos.resolve(product.id, product.sellerAccountId, product.imageUrl),
+                    product.pickupEnabled, product.deliveryEnabled));
         }
         return result;
     }
