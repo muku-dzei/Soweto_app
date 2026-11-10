@@ -16,5 +16,7 @@ public interface AccountDao {
     @Query("UPDATE accounts SET verified = :verified WHERE accountId = :accountId AND role = 'SELLER'") int updateVerified(String accountId, boolean verified);
     @Insert(onConflict = OnConflictStrategy.ABORT) void insert(AccountEntity account);
     @Query("SELECT * FROM accounts WHERE normalizedEmail = :email LIMIT 1") AccountEntity byEmail(String email);
+    @Query("SELECT * FROM accounts WHERE normalizedEmail = :email AND role = :role LIMIT 1")
+    AccountEntity byEmailAndRole(String email, String role);
     @Query("SELECT * FROM accounts WHERE accountId = :accountId LIMIT 1") AccountEntity byId(String accountId);
 }

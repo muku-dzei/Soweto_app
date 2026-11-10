@@ -49,19 +49,22 @@ public class LocalAccountTest {
         assertNull(AccountValidator.validate("seller@example.com", "long-enough", "Seller", UserSession.UserRole.SELLER, "Soweto Crafts"));
     }
 
-    @Test public void registrationRejectsDuplicateEmailAndSignInRejectsWrongRole() throws Exception {
+    @Test public void sameEmailCanRegisterAndSignInAsBothRoles() throws Exception {
         RepositoryResult<AccountEntity> created = await(callback -> repository.register(
                 UserSession.UserRole.CUSTOMER, " Buyer@Example.COM ", "market-pass-1", "Thandi", null, callback));
         assertTrue(created.isSuccess());
         assertEquals("buyer@example.com", created.value.normalizedEmail);
 
-        RepositoryResult<AccountEntity> duplicate = await(callback -> repository.register(
+        RepositoryResult<AccountEntity> vendor = await(callback -> repository.register(
                 UserSession.UserRole.SELLER, "buyer@example.com", "market-pass-2", "Vendor", "Store", callback));
-        assertEquals(RepositoryResult.Code.DUPLICATE_EMAIL, duplicate.code);
-
-        RepositoryResult<AccountEntity> wrongRole = await(callback -> repository.signIn(
-                UserSession.UserRole.SELLER, "buyer@example.com", "market-pass-1", callback));
-        assertEquals(RepositoryResult.Code.ROLE_MISMATCH, wrongRole.code);
+        assertTrue(vendor.message, vendor.isSuccess());
+        assertNotEquals(created.value.accountId, vendor.value.accountId);
+        assertEquals(created.value.accountId, await(callback -> repository.signIn(
+                UserSession.UserRole.CUSTOMER, "buyer@example.com", "market-pass-1", callback)).value.accountId);
+        assertEquals(vendor.value.accountId, await(callback -> repository.signIn(
+                UserSession.UserRole.SELLER, "buyer@example.com", "market-pass-2", callback)).value.accountId);
+        assertEquals(RepositoryResult.Code.DUPLICATE_EMAIL, await(callback -> repository.register(
+                UserSession.UserRole.SELLER, "Buyer@Example.com", "market-pass-3", "Other", "Store", callback)).code);
 
         RepositoryResult<AccountEntity> wrongPassword = await(callback -> repository.signIn(
                 UserSession.UserRole.CUSTOMER, "buyer@example.com", "not-the-password", callback));

@@ -415,6 +415,37 @@ public final class MarketConnectAiService {
                 Pattern.CASE_INSENSITIVE
         );
 
+        private static final String AMOUNT = "([0-9]+(?:\\.[0-9]{1,2})?)(?![\\d.])";
+        private static final Pattern BUDGET_ONLY = Pattern.compile(
+                "(?i)^(?:(?:my\\s+)?budget\\s*(?:is\\s+|[:=]\\s*)?)?(?:zmw\\s*|k\\s*)?" + AMOUNT + "(?:\\s+kwacha)?$");
+        private static final Pattern CURRENCY_AMOUNT = Pattern.compile(
+                "(?i)\\b(?:zmw|k)\\s*" + AMOUNT + "\\b|\\b" + AMOUNT + "\\s+kwacha\\b");
+        private static final Pattern COUNT_WORD = Pattern.compile(
+                "(?i)\\b(one|two|three|four|five|six|seven|eight|nine|ten)(?=\\s+(?:" + UNIT_WORDS
+                        + "|baskets?|bowls?|totes?|necklaces?|shirts?)\\b)");
+        private static final Pattern COUNTED_PRODUCT = Pattern.compile(
+                "(?i)\\b(\\d+)\\s+(baskets?|bowls?|totes?|necklaces?|shirts?)(?=\\b)"
+                        + "|\\b(\\d+)\\s+(bags?)(?=\\s*(?:$|(?:for|under|below|at|with|up|total|budget|zmw|kwacha|or)\\b))");
+
+        private static String normalizeCounts(String text) {
+            List<String> numbers = Arrays.asList("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten");
+            Matcher words = COUNT_WORD.matcher(text);
+            StringBuffer normalized = new StringBuffer();
+            while (words.find()) {
+                words.appendReplacement(normalized, String.valueOf(numbers.indexOf(words.group(1).toLowerCase(Locale.ROOT)) + 1));
+            }
+            words.appendTail(normalized);
+            Matcher counted = COUNTED_PRODUCT.matcher(normalized.toString());
+            StringBuffer items = new StringBuffer();
+            while (counted.find()) {
+                String quantity = counted.group(1) != null ? counted.group(1) : counted.group(3);
+                String product = counted.group(2) != null ? counted.group(2) : counted.group(4);
+                counted.appendReplacement(items, quantity + " pieces " + product);
+            }
+            counted.appendTail(items);
+            return items.toString();
+        }
+
         public AIResult<SearchQuery> parse(String text) {
             long start = System.currentTimeMillis();
             if (text == null || text.trim().isEmpty()) {
@@ -422,7 +453,7 @@ public final class MarketConnectAiService {
                         new Meta("local-rules", 0, false));
             }
 
-            String working = text.trim();
+            String working = normalizeCounts(text.trim().replaceAll("(?<=\\d),(?=\\d{3}\\b)", ""));
             String lower = working.toLowerCase(Locale.ROOT);
 
             BigDecimal minPrice = null;
@@ -461,6 +492,22 @@ public final class MarketConnectAiService {
                         working = underMatcher.replaceFirst("");
                     } catch (Exception ignored) {}
                 }
+            }
+
+            if (maxPrice == null) {
+                Matcher budgetOnly = BUDGET_ONLY.matcher(working.trim());
+                Matcher currencyAmount = CURRENCY_AMOUNT.matcher(working);
+                if (budgetOnly.matches()) {
+                    maxPrice = new BigDecimal(budgetOnly.group(1));
+                    working = "";
+                } else if (currencyAmount.find()) {
+                    String amount = currencyAmount.group(1) == null ? currencyAmount.group(2) : currencyAmount.group(1);
+                    maxPrice = new BigDecimal(amount);
+                    working = currencyAmount.replaceFirst(" ");
+                }
+            }
+            if (maxPrice != null && (maxPrice.signum() <= 0 || minPrice != null && minPrice.compareTo(maxPrice) > 0)) {
+                clarifications.add(new Clarification("budget", "Enter a positive budget and put the lower amount first."));
             }
 
             if (Pattern.compile("(?<![\\p{L}\\d])\\d+(?:\\.\\d+)?(?![\\p{L}\\d])").matcher(working).find()) {
@@ -509,8 +556,8 @@ public final class MarketConnectAiService {
         }
 
         private List<String> extractKeywords(String working) {
-            String clean = working.replaceAll("(?i)\\b(where|can|i|find|me|show|please|buy|want|need|price|of|cheap|cheapest|under|below|for|zmw|kwacha|k|in|at|soweto|lusaka|matero|kamwala)\\b", " ")
-                    .replaceAll("\\s+", " ")
+            String clean = working.replaceAll("(?i)\\b(where|what|can|i|my|is|have|find|me|show|please|buy|want|need|price|of|cheap|cheapest|under|below|for|zmw|kwacha|k|in stock|in|at|soweto|lusaka|matero|kamwala|total|budget|with|from|by|a|an|the|looking|up|to|only|available)\\b", " ")
+                    .replaceAll("[^\\p{L}\\p{N}]+", " ")
                     .trim();
             if (clean.isEmpty()) return Collections.emptyList();
             return Arrays.asList(clean.split(" "));

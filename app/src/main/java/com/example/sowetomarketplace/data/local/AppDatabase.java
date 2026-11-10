@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 
 @Database(entities = {ProductEntity.class, FavoriteEntity.class, AddressEntity.class,
         DemoOrderEntity.class, AccountEntity.class, PersistedCartEntity.class,
-        OrderItemEntity.class, ReviewEntity.class, CategoryEntity.class, ActivityEventEntity.class}, version = 5, exportSchema = false)
+        OrderItemEntity.class, ReviewEntity.class, CategoryEntity.class, ActivityEventEntity.class}, version = 6, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract ProductDao productDao();
@@ -40,7 +40,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     AppDatabase.class, com.example.sowetomarketplace.data.remote.RemoteConfig.databaseName())
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                             .addCallback(sRoomDatabaseCallback)
                             .build();
                 }
@@ -108,6 +108,13 @@ public abstract class AppDatabase extends RoomDatabase {
             db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_categories_name ON categories(name)");
             db.execSQL("CREATE TABLE IF NOT EXISTS activity_events (eventId TEXT NOT NULL, actorAccountId TEXT, action TEXT, createdAt INTEGER NOT NULL, PRIMARY KEY(eventId))");
             seedCategories(db);
+        }
+    };
+
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("DROP INDEX index_accounts_normalizedEmail");
+            db.execSQL("CREATE UNIQUE INDEX index_accounts_normalizedEmail_role ON accounts(normalizedEmail, role)");
         }
     };
 

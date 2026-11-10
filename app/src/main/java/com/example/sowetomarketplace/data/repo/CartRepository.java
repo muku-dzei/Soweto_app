@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.example.sowetomarketplace.data.local.*;
 import com.example.sowetomarketplace.data.model.*;
+import com.example.sowetomarketplace.data.remote.RemoteConfig;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,7 +38,7 @@ public class CartRepository {
             List<CartItem> restored=new ArrayList<>();
             for(PersistedCartEntity saved:db.cartDao().itemsSync(owner)){
                 ProductEntity product=db.productDao().byId(saved.productId);
-                if(product!=null&&available(product.toDomain())&&saved.quantity>0)
+                if(product!=null&&canPurchase(product.toDomain())&&saved.quantity>0)
                     restored.add(new CartItem(product.toDomain(),Math.min(MarketLimits.MAX_QUANTITY,Math.min(saved.quantity,product.stockQuantity))));
             }
             synchronized(this){
@@ -50,7 +51,7 @@ public class CartRepository {
     }
     private void bindCurrent(){UserSession session=UserSession.get();if(session.isAuthenticated()&&session.isCustomer()&&!session.getAccountId().equals(state.owner))loadForAccount(session.getAccountId());}
     public synchronized void addToCart(Product product){
-        if(!available(product))return;bindCurrent();
+        if(!canPurchase(product))return;bindCurrent();
         mutate(rows->{CartItem item=find(rows,product.id);if(item==null)rows.add(new CartItem(product,1));else if(item.quantity<Math.min(MarketLimits.MAX_QUANTITY,product.stockQuantity))item.quantity++;});
     }
     public synchronized void removeFromCart(CartItem item){if(item==null)return;bindCurrent();String id=item.product.id;mutate(rows->rows.removeIf(row->row.product.id.equals(id)));}
@@ -76,7 +77,11 @@ public class CartRepository {
     private static void saveSnapshot(AppDatabase db,String owner,List<CartItem> rows){
         db.runInTransaction(()->{db.cartDao().clear(owner);for(CartItem item:rows)db.cartDao().save(new PersistedCartEntity(owner,item.product.id,item.quantity,System.currentTimeMillis()));});
     }
-    private static boolean available(Product p){return p!=null&&MarketLimits.validPrice(p.price)&&!p.isDraft&&p.stockQuantity>0&&("LIVE".equals(p.listingStatus)||"LOW_STOCK".equals(p.listingStatus));}
+    public static boolean canPurchase(Product product) {
+        return product != null && (product.sellerAccountId != null || !RemoteConfig.enabled())
+                && MarketLimits.validPrice(product.price) && !product.isDraft && product.stockQuantity > 0
+                && ("LIVE".equals(product.listingStatus) || "LOW_STOCK".equals(product.listingStatus));
+    }
     private static CartItem find(List<CartItem> rows,String id){for(CartItem row:rows)if(row.product.id.equals(id))return row;return null;}
     private static List<CartItem> copy(List<CartItem> rows){List<CartItem> result=new ArrayList<>();for(CartItem row:rows)result.add(new CartItem(row.product,row.quantity));return result;}
     private void publish(){List<CartItem> snapshot=copy(items);if(Looper.myLooper()==Looper.getMainLooper())live.setValue(snapshot);else live.postValue(snapshot);}

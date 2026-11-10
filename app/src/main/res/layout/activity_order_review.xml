@@ -12,10 +12,37 @@
    <RadioButton android:id="@+id/radioPickup" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pickup from market · Free"/>
   </RadioGroup>
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Payment method" android:textColor="@color/blue_800" android:textStyle="bold"/>
-  <RadioGroup android:id="@+id/groupReviewPayment" android:layout_width="match_parent" android:layout_height="wrap_content">
-   <RadioButton android:id="@+id/radioReviewMobile" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:text="Mobile Money (simulated)"/>
+  <RadioGroup android:id="@+id/groupReviewPayment" android:layout_width="match_parent" android:layout_height="wrap_content" android:checkedButton="@id/radioReviewMobile">
+   <RadioButton android:id="@+id/radioReviewMobile" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mobile Money (simulated)"/>
    <RadioButton android:id="@+id/radioReviewCash" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cash on delivery (simulated)"/>
   </RadioGroup>
+  <LinearLayout
+      android:id="@+id/mobileMoneyFields"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:orientation="vertical">
+   <TextView
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       android:labelFor="@id/editMobileMoneyNumber"
+       android:text="Mobile Money phone number"
+       android:textColor="@color/blue_800"
+       android:textStyle="bold" />
+   <EditText
+       android:id="@+id/editMobileMoneyNumber"
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       android:minHeight="48dp"
+       android:hint="e.g. 09X XXX XXXX"
+       android:inputType="phone"
+       android:singleLine="true" />
+   <TextView
+       android:layout_width="match_parent"
+       android:layout_height="wrap_content"
+       android:text="Use a demo wallet number. No money will be transferred."
+       android:textColor="@color/ink_700" />
+  </LinearLayout>
   <TextView android:id="@+id/textReviewTotal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textColor="@color/blue_900" android:textSize="20sp" android:textStyle="bold"/>
   <TextView android:id="@+id/textDemoNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@color/sand_100" android:padding="14dp" android:text="Payment is simulated; no real payment is taken. Placing an order saves a prototype order record." android:textColor="@color/ink_700"/>
   <com.google.android.material.button.MaterialButton android:id="@+id/btnPlaceDemoOrder" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="20dp" android:text="Place demo order"/>

@@ -93,7 +93,10 @@ public class NewListingActivity extends AppCompatActivity {
                         Toast.makeText(this, "This listing is unavailable or belongs to another vendor.", Toast.LENGTH_LONG).show(); finish(); return;
                     }
                     draft.original = product; draft.listingId.setValue(product.id);
-                    if (!draft.restoredEdits) populate(product);
+                    if (draft.originalRevision == null) {
+                        draft.originalRevision = product.updatedAt;
+                        populate(product);
+                    }
                     bindDraft(); setSavingEnabled(true);
                 });
             }
@@ -175,7 +178,7 @@ public class NewListingActivity extends AppCompatActivity {
         product.listingStatus = asDraft ? "DRAFT" : result.stock <= 0 ? "PAUSED" : result.stock <= 2 ? "LOW_STOCK" : "LIVE";
         if (old != null) { product.updatedAt = old.updatedAt; product.rating = old.rating; product.aspectRatioHeight = old.aspectRatioHeight; }
         draft.saving = true; setSavingEnabled(false);
-        MarketRepository.get().saveOwnedProduct(product, UserSession.get().getAccountId(), saved -> {
+        MarketRepository.get().saveOwnedProduct(product, UserSession.get().getAccountId(), draft.originalRevision, saved -> {
             draft.saving = false;
             if (isDestroyed()) return;
             setSavingEnabled(true);
@@ -213,6 +216,7 @@ public class NewListingActivity extends AppCompatActivity {
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         if (draft == null) return;
+        if (draft.originalRevision != null) state.putLong("originalRevision", draft.originalRevision);
         state.putString("title", draft.title.getValue()); state.putString("description", draft.description.getValue());
         state.putString("price", draft.price.getValue()); state.putString("stock", draft.stockText.getValue());
         state.putString("category", draft.category.getValue()); state.putString("unit", draft.priceUnit.getValue());
@@ -223,7 +227,7 @@ public class NewListingActivity extends AppCompatActivity {
         if (cameraUri != null) state.putString("camera", cameraUri.toString());
     }
     private void restoreDraft(Bundle state) {
-        draft.restoredEdits = true;
+        if (state.containsKey("originalRevision")) draft.originalRevision = state.getLong("originalRevision");
         draft.title.setValue(state.getString("title", "")); draft.description.setValue(state.getString("description", ""));
         draft.price.setValue(state.getString("price", "")); draft.stockText.setValue(state.getString("stock", "1"));
         draft.category.setValue(state.getString("category", "Home & Decor")); draft.priceUnit.setValue(state.getString("unit", "piece"));

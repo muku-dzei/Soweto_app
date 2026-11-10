@@ -61,7 +61,8 @@ public class LoginActivity extends AppCompatActivity {
         boolean admin = currentRole == UserSession.UserRole.ADMIN;
         ((TextView)findViewById(R.id.tvSubtitle)).setText(seller ? "Grow your local Soweto business" : "Connect with local makers & growers");
         roleHeader.setText((admin ? "Administrator" : seller ? "Vendor" : "Customer") + (registering ? " Setup" : " Sign In"));
-        roleNote.setText(registering ? "Create an account stored securely on this device."
+        roleNote.setText(registering ? (seller ? "You can use your customer email to create a separate vendor account."
+                : "Create a customer account to shop and track your orders.")
                 : seller ? "Manage your store, inventory, and local orders." : "Browse and purchase from local entrepreneurs.");
         displayNameLayout.setVisibility(registering ? View.VISIBLE : View.GONE);
         storeLayout.setVisibility(registering && seller ? View.VISIBLE : View.GONE);

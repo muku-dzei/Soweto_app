@@ -129,49 +129,97 @@ public class MarketRepository {
             new Handler(Looper.getMainLooper()).post(onSaved);
         });
     }
-    public void saveOwnedProduct(Product product, String sellerAccountId, java.util.function.Consumer<RepositoryResult<Product>> callback) {
-        final OperationIdentity actor=OperationIdentity.capture();
+    public void saveOwnedProduct(Product product, String sellerAccountId, Consumer<RepositoryResult<Product>> callback) {
+        Long expectedRevision = product != null && product.updatedAt > 0 ? product.updatedAt : null;
+        saveOwnedProduct(product, sellerAccountId, expectedRevision, callback);
+    }
+
+    public void saveOwnedProduct(Product product, String sellerAccountId, Long expectedRevision,
+                                 Consumer<RepositoryResult<Product>> callback) {
         if (product == null || sellerAccountId == null || sellerAccountId.isEmpty()) {
-            callback.accept(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "A signed-in vendor is required")); return;
+            callback.accept(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "A signed-in vendor is required"));
+            return;
         }
+        OperationIdentity actor = OperationIdentity.capture();
+        AppDatabase database = AppDatabase.getDatabase(context);
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            try { actor.requireActor(sellerAccountId,com.example.sowetomarketplace.data.model.UserSession.UserRole.SELLER); }
-            catch(RuntimeException failure){new Handler(Looper.getMainLooper()).post(()->callback.accept(RemoteSync.failure(failure)));return;}
-            ProductEntity existing = productDao.byId(product.id);
-            if (existing != null && existing.sellerAccountId == null) {
-                new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Demonstration products are read-only"))); return;
-            }
-            if (existing != null && !sellerAccountId.equals(existing.sellerAccountId)) {
-                new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This listing belongs to another vendor"))); return;
-            }
+            RepositoryResult<Product> result;
             try {
-                long expectedVersion = product.updatedAt;
-                product.sellerAccountId = sellerAccountId;
-                if (!actor.shared) product.updatedAt = System.currentTimeMillis();
-                Product result = product;
-                if (actor.shared) {
-                    actor.requireCurrent();
-                    ProductEntity payload = ProductEntity.fromDomain(product); payload.imageUrl = RemoteSync.uploadImage(product.imageUrl,actor);
-                    actor.requireCurrent();
-                    JsonObject body=RemoteApi.GSON.toJsonTree(payload).getAsJsonObject();
-                    if(existing!=null)body.addProperty("expectedUpdatedAt",expectedVersion>0?expectedVersion:existing.updatedAt);
-                    ProductEntity saved = RemoteApi.GSON.fromJson(actor.api().request(existing == null ? "POST" : "PUT", existing == null ? "/products" : "/products/" + RemoteApi.segment(product.id), body), ProductEntity.class);
-                    actor.requireCurrent();
-                    RemoteSync.resolveImage(saved); productDao.insert(saved); result = saved.toDomain();
-                } else productDao.insert(ProductEntity.fromDomain(product));
-                Product answer = result; new Handler(Looper.getMainLooper()).post(() -> callback.accept(RepositoryResult.success(answer)));
-            } catch (RuntimeException failure) { new Handler(Looper.getMainLooper()).post(() -> callback.accept(RemoteSync.failure(failure))); }
+                actor.requireActor(sellerAccountId, com.example.sowetomarketplace.data.model.UserSession.UserRole.SELLER);
+                ProductEntity listing = ProductEntity.fromDomain(product);
+                listing.sellerAccountId = sellerAccountId;
+                result = actor.shared
+                        ? saveSharedListing(listing, expectedRevision, actor)
+                        : database.runInTransaction(() -> saveLocalListing(listing, expectedRevision));
+            } catch (RuntimeException failure) {
+                result = RemoteSync.failure(failure);
+            }
+            RepositoryResult<Product> answer = result;
+            new Handler(Looper.getMainLooper()).post(() -> callback.accept(answer));
         });
     }
-    public void updateOwnedStock(String id, String sellerAccountId, int stock, Consumer<RepositoryResult<Integer>> callback) {
+
+    private RepositoryResult<Product> saveLocalListing(ProductEntity listing, Long expectedRevision) {
+        ProductEntity current = productDao.byId(listing.id);
+        if (current == null && expectedRevision != null) {
+            return RepositoryResult.failure(RepositoryResult.Code.UNAVAILABLE_ITEM, "This listing is no longer available");
+        }
+        if (current != null) {
+            if (!listing.sellerAccountId.equals(current.sellerAccountId)) {
+                return RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This listing does not belong to your vendor account");
+            }
+            long reviewedRevision = expectedRevision == null ? listing.updatedAt : expectedRevision;
+            if (reviewedRevision != current.updatedAt) return listingConflict();
+        }
+        listing.updatedAt = current == null ? System.currentTimeMillis()
+                : Math.max(System.currentTimeMillis(), current.updatedAt + 1);
+        productDao.insert(listing);
+        return RepositoryResult.success(listing.toDomain());
+    }
+
+    private RepositoryResult<Product> saveSharedListing(ProductEntity listing, Long expectedRevision, OperationIdentity actor) {
+        ProductEntity current = productDao.byId(listing.id);
+        if (current != null && !listing.sellerAccountId.equals(current.sellerAccountId)) {
+            return RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "This listing does not belong to your vendor account");
+        }
+        boolean editing = expectedRevision != null || current != null;
+        actor.requireCurrent();
+        listing.imageUrl = RemoteSync.uploadImage(listing.imageUrl, actor);
+        JsonObject body = RemoteApi.GSON.toJsonTree(listing).getAsJsonObject();
+        if (editing) body.addProperty("expectedUpdatedAt", expectedRevision == null ? listing.updatedAt : expectedRevision);
+        try {
+            actor.requireCurrent();
+            ProductEntity saved = RemoteApi.GSON.fromJson(actor.api().request(
+                    editing ? "PUT" : "POST", editing ? "/products/" + RemoteApi.segment(listing.id) : "/products", body),
+                    ProductEntity.class);
+            actor.requireCurrent();
+            RemoteSync.resolveImage(saved);
+            productDao.insert(saved);
+            return RepositoryResult.success(saved.toDomain());
+        } catch (RemoteApi.Failure failure) {
+            if (editing && failure.status == 409) return listingConflict();
+            throw failure;
+        }
+    }
+
+    private static <T> RepositoryResult<T> listingConflict() {
+        return RepositoryResult.failure(RepositoryResult.Code.LISTING_CONFLICT,
+                "This listing changed. Reload it and review the current stock before saving.");
+    }
+
+    public void updateOwnedStock(String id, String sellerAccountId, long expectedRevision, int stock,
+                                 Consumer<RepositoryResult<Integer>> callback) {
         if (stock < 0) { callback.accept(RepositoryResult.failure(RepositoryResult.Code.VALIDATION, "Stock cannot be negative")); return; }
         productById(id, product -> {
             if (product == null || sellerAccountId == null || !sellerAccountId.equals(product.sellerAccountId)) { callback.accept(RepositoryResult.failure(RepositoryResult.Code.ROLE_MISMATCH, "Listing ownership could not be verified")); return; }
+            if (product.updatedAt != expectedRevision) { callback.accept(listingConflict()); return; }
             product.stockQuantity = stock;
             product.listingStatus = product.isDraft ? "DRAFT" : stock == 0 ? "PAUSED" : stock <= 2 ? "LOW_STOCK" : "LIVE";
-            saveOwnedProduct(product, sellerAccountId, result -> callback.accept(result.isSuccess() ? RepositoryResult.success(stock) : RepositoryResult.failure(result.code, result.message)));
+            saveOwnedProduct(product, sellerAccountId, expectedRevision, result -> callback.accept(result.isSuccess()
+                    ? RepositoryResult.success(stock) : RepositoryResult.failure(result.code, result.message)));
         });
     }
+
     public LiveData<List<Product>> searchNaturalLanguage(String query) {
         MutableLiveData<MarketConnectAiService.SearchQuery> parsedQuery = new MutableLiveData<>();
         LiveData<List<Product>> results = Transformations.switchMap(parsedQuery, parsed ->

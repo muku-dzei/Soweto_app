@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,6 +19,7 @@ import com.example.sowetomarketplace.data.local.ReviewEntity;
 import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.model.UserSession;
 import com.example.sowetomarketplace.data.repo.CartRepository;
+import com.example.sowetomarketplace.data.repo.CustomerRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
 import com.example.sowetomarketplace.data.repo.ReviewRepository;
 import com.example.sowetomarketplace.data.repo.VendorProfileRepository;
@@ -46,13 +48,28 @@ public class ProductDetailActivity extends AppCompatActivity {
             if (isCustomer()) startActivity(new Intent(this, CartActivity.class));
         });
         findViewById(R.id.buttonDetailAddToCart).setOnClickListener(v -> {
-            if (product == null || !isCustomer() || !available(product)) return;
+            if (product == null || !isCustomer() || !CartRepository.canPurchase(product)) return;
             int before = CartRepository.get().getTotalItemCount();
             CartRepository.get().addToCart(product);
             Toast.makeText(this, CartRepository.get().getTotalItemCount() > before ? "Added to cart" : "The available stock is already in your cart", Toast.LENGTH_SHORT).show();
         });
         productId = getIntent().getStringExtra(EXTRA_PRODUCT_ID);
         if (productId == null || productId.isEmpty()) { unavailable(); return; }
+        ImageButton favorite = findViewById(R.id.buttonDetailFavorite);
+        if (isCustomer()) {
+            String accountId = UserSession.get().getAccountId();
+            CustomerRepository customer = CustomerRepository.get(this);
+            customer.favorites(accountId).observe(this, items -> {
+                boolean saved = items != null && items.stream().anyMatch(item -> productId.equals(item.productId));
+                favorite.setImageResource(saved ? R.drawable.ic_market_heart_filled : R.drawable.ic_market_heart_outline);
+                favorite.setContentDescription(saved ? "Remove from favourites" : "Save to favourites");
+            });
+            favorite.setOnClickListener(v -> {
+                if (product != null && isCustomer() && accountId.equals(UserSession.get().getAccountId())) {
+                    customer.toggleFavorite(accountId, productId);
+                }
+            });
+        }
         MarketRepository.init(this);
         MarketRepository.get().product(productId).observe(this, value -> {
             if (value != null) render(value); else if (fetched) unavailable();
@@ -79,7 +96,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         text(R.id.textDetailDescription, value.description == null || value.description.trim().isEmpty() ? "No description provided." : value.description);
         text(R.id.textDetailSeller, value.sellerName);
         text(R.id.textDetailLocation, value.sellerLocation == null || value.sellerLocation.isEmpty() ? "Seller location not provided" : "Location: " + value.sellerLocation);
-        text(R.id.textDetailStock, available(value) ? value.stockQuantity + " " + value.priceUnit + (value.stockQuantity == 1 ? " available" : " units available") : "Currently unavailable · " + value.listingStatus);
+        text(R.id.textDetailStock, CartRepository.canPurchase(value) ? value.stockQuantity + " " + value.priceUnit + (value.stockQuantity == 1 ? " available" : " units available") : "Currently unavailable · " + value.listingStatus);
         String methods = value.pickupEnabled && value.deliveryEnabled ? "Pickup and local delivery available" : value.pickupEnabled ? "Pickup available" : value.deliveryEnabled ? "Local delivery available" : "No fulfilment method available";
         text(R.id.textDetailFulfilment, methods);
         text(R.id.textDetailHours, String.format(Locale.ROOT, "Seller hours: %02d:00–%02d:00", value.openingHour, value.closingHour));
@@ -106,14 +123,14 @@ public class ProductDetailActivity extends AppCompatActivity {
     private void updateActions() {
         boolean customer = isCustomer();
         TextView add = findViewById(R.id.buttonDetailAddToCart);
-        add.setEnabled(customer && product != null && available(product));
-        add.setText(!customer ? "Sign in as a customer to buy" : product != null && product.sellerAccountId == null ? "Example listing" : product != null && available(product) ? "Add to cart" : "Currently unavailable");
+        boolean purchasable = CartRepository.canPurchase(product);
+        add.setEnabled(customer && purchasable);
+        add.setText(!customer ? "Sign in as a customer to buy"
+                : purchasable ? "Add to cart" : "Currently unavailable");
         findViewById(R.id.buttonDetailCart).setVisibility(customer ? View.VISIBLE : View.GONE);
+        findViewById(R.id.buttonDetailFavorite).setVisibility(customer && product != null ? View.VISIBLE : View.GONE);
     }
     private boolean isCustomer() { return UserSession.get().isAuthenticated() && UserSession.get().isCustomer(); }
-    private static boolean available(Product value) {
-        return value.sellerAccountId != null && !value.isDraft && value.stockQuantity > 0 && ("LIVE".equals(value.listingStatus) || "LOW_STOCK".equals(value.listingStatus));
-    }
     private void renderReviews(List<ReviewEntity> reviews) {
         LinearLayout rows = findViewById(R.id.detailReviewContainer); rows.removeAllViews();
         if (reviews == null || reviews.isEmpty()) { text(R.id.textDetailRating, "No reviews yet"); return; }

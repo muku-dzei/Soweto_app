@@ -18,14 +18,22 @@ public final class MarketInsightsEngine {
     public static final int WINDOW_DAYS = 7;
     private MarketInsightsEngine() {}
     public enum Freshness { RECENT, STALE, UNKNOWN }
+    public enum Fulfilment { ANY, PICKUP, DELIVERY }
 
     public static final class Listing {
-        public final String id, title, category, sellerName, vendorId, unit, currency, status;
+        public final String id, title, category, sellerName, vendorId, unit, currency, status, imageUrl;
         public final long unitPriceMinor, updatedAt;
         public final int stock;
-        public final boolean draft;
+        public final boolean draft, pickup, delivery;
         public Listing(String id, String title, String category, String sellerName, String vendorId, String unit,
                        String currency, long unitPriceMinor, int stock, String status, boolean draft, long updatedAt) {
+            this(id, title, category, sellerName, vendorId, unit, currency, unitPriceMinor,
+                    stock, status, draft, updatedAt, "", true, true);
+        }
+        public Listing(String id, String title, String category, String sellerName, String vendorId, String unit,
+                       String currency, long unitPriceMinor, int stock, String status, boolean draft, long updatedAt,
+                       String imageUrl, boolean pickup, boolean delivery) {
+            this.imageUrl = safe(imageUrl); this.pickup = pickup; this.delivery = delivery;
             this.id = id; this.title = safe(title); this.category = safe(category); this.sellerName = safe(sellerName);
             this.vendorId = safe(vendorId); this.unit = normalizeUnit(unit); this.currency = safe(currency).toUpperCase(Locale.ROOT);
             this.unitPriceMinor = unitPriceMinor; this.stock = stock; this.status = safe(status); this.draft = draft; this.updatedAt = updatedAt;
@@ -38,6 +46,7 @@ public final class MarketInsightsEngine {
         public final BigDecimal quantity;
         public final Long budgetMinor, minimumMinor, maximumTotalMinor;
         public final boolean perUnitBudget;
+        public final Fulfilment fulfilment;
         public Request(List<String> keywords, String category, String unit, BigDecimal quantity, Long budgetMinor, boolean perUnitBudget, String currency) {
             this(keywords, category, unit, quantity, null, budgetMinor, perUnitBudget, currency);
         }
@@ -45,6 +54,11 @@ public final class MarketInsightsEngine {
             this(keywords, category, unit, quantity, minimumMinor, budgetMinor, perUnitBudget, currency, null);
         }
         public Request(List<String> keywords, String category, String unit, BigDecimal quantity, Long minimumMinor, Long budgetMinor, boolean perUnitBudget, String currency, Long maximumTotalMinor) {
+            this(keywords, category, unit, quantity, minimumMinor, budgetMinor, perUnitBudget, currency, maximumTotalMinor, Fulfilment.ANY);
+        }
+        public Request(List<String> keywords, String category, String unit, BigDecimal quantity, Long minimumMinor,
+                       Long budgetMinor, boolean perUnitBudget, String currency, Long maximumTotalMinor, Fulfilment fulfilment) {
+            this.fulfilment = fulfilment;
             this.keywords = keywords == null ? Collections.emptyList() : new ArrayList<>(keywords);
             this.category = safe(category); this.unit = unit == null ? "" : normalizeUnit(unit);
             this.quantity = quantity == null ? BigDecimal.ONE : quantity;
@@ -85,29 +99,38 @@ public final class MarketInsightsEngine {
         public final List<Offer> offers;
         public final List<PriceGroup> groups;
         public final String message;
-        private Comparison(List<Offer> offers, List<PriceGroup> groups, String message) {
+        public final Offer closestOverBudget;
+        private Comparison(List<Offer> offers, List<PriceGroup> groups, String message, Offer closestOverBudget) {
+            this.closestOverBudget = closestOverBudget;
             this.offers = Collections.unmodifiableList(offers); this.groups = Collections.unmodifiableList(groups); this.message = message;
         }
     }
     public static Comparison compare(List<Listing> listings, Request request, long now) {
         List<Offer> offers = new ArrayList<>();
-        if (request.quantity.signum() <= 0) return new Comparison(offers, Collections.emptyList(), "Enter a quantity greater than zero.");
+        if (request.quantity.signum() <= 0) return new Comparison(offers, Collections.emptyList(), "Enter a quantity greater than zero.", null);
+        Offer closest = null;
+        String[] alternatives = normalize(String.join(" ", request.keywords)).split("\\bor\\b", -1);
         for (Listing listing : listings) {
             if (!listing.active() || !listing.currency.equals(request.currency)) continue;
             if (!request.category.isEmpty() && !normalize(listing.category).equals(normalize(request.category))) continue;
             if (!request.unit.isEmpty() && !listing.unit.equals(request.unit)) continue;
             if (request.quantity.compareTo(BigDecimal.valueOf(listing.stock)) > 0) continue;
-            String searchable = normalize(listing.title);
-            boolean matches = true;
-            for (String keyword : request.keywords) if (!keyword.isBlank() && !searchable.contains(normalize(keyword))) { matches = false; break; }
-            if (!matches) continue;
+            if (request.fulfilment == Fulfilment.PICKUP && !listing.pickup
+                    || request.fulfilment == Fulfilment.DELIVERY && !listing.delivery) continue;
+            if (!matchesKeywords(listing, alternatives)) continue;
             long total;
             try { total = BigDecimal.valueOf(listing.unitPriceMinor).multiply(request.quantity).setScale(0, RoundingMode.HALF_UP).longValueExact(); }
             catch (ArithmeticException tooLarge) { continue; }
-            if (request.budgetMinor != null && (request.perUnitBudget ? listing.unitPriceMinor : total) > request.budgetMinor) continue;
-            if (request.minimumMinor != null && (request.perUnitBudget ? listing.unitPriceMinor : total) < request.minimumMinor) continue;
-            if (request.maximumTotalMinor != null && total > request.maximumTotalMinor) continue;
-            offers.add(new Offer(listing, request.quantity, total, now));
+            long comparisonPrice = request.perUnitBudget ? listing.unitPriceMinor : total;
+            if (request.minimumMinor != null && comparisonPrice < request.minimumMinor) continue;
+            Offer offer = new Offer(listing, request.quantity, total, now);
+            if (request.budgetMinor != null && comparisonPrice > request.budgetMinor
+                    || request.maximumTotalMinor != null && total > request.maximumTotalMinor) {
+                if (closest == null || total < closest.totalMinor
+                        || total == closest.totalMinor && listing.id.compareTo(closest.listing.id) < 0) closest = offer;
+                continue;
+            }
+            offers.add(offer);
         }
         offers.sort(Comparator.comparingLong((Offer o) -> o.totalMinor).thenComparing(o -> o.listing.id));
         Map<String, List<Offer>> grouped = new LinkedHashMap<>();
@@ -120,8 +143,35 @@ public final class MarketInsightsEngine {
         for (List<Offer> values : grouped.values()) groups.add(new PriceGroup(values));
         return new Comparison(offers, groups, offers.isEmpty()
                 ? "No active offers match that product, unit, quantity and budget. Try fewer keywords, another category, or ask a seller about the unit."
-                : "Rule-based comparison of listed prices. Groups use the same title, category, currency and selling unit. Prices do not establish product quality.");
+                : "Comparison of active listings using listed prices and stock.", closest);
     }
+
+    private static boolean matchesKeywords(Listing listing, String[] alternatives) {
+        if (alternatives.length == 1 && alternatives[0].isBlank()) return true;
+        Set<String> searchable = new HashSet<>();
+        for (String word : normalize(listing.title + " " + listing.sellerName + " " + listing.category).split(" ")) {
+            searchable.add(wordRoot(word));
+        }
+        for (String alternative : alternatives) {
+            if (alternative.isBlank()) continue;
+            boolean match = true;
+            for (String keyword : alternative.trim().split(" ")) {
+                if (!searchable.contains(wordRoot(keyword))) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return true;
+        }
+        return false;
+    }
+
+    private static String wordRoot(String word) {
+        if (word.endsWith("oes") || word.endsWith("xes")) return word.substring(0, word.length() - 2);
+        return word.length() > 3 && word.endsWith("s") && !word.endsWith("ss")
+                ? word.substring(0, word.length() - 1) : word;
+    }
+
     public static final class Sale {
         public final String productId, title, status;
         public final int quantity;

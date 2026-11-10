@@ -11,6 +11,10 @@ import java.util.*;
 
 /** One synchronized JDBC connection serializes transactions across HTTP workers. */
 final class MarketplaceStore implements AutoCloseable {
+    private static final String ACCOUNT_SCHEMA = "(accountId TEXT PRIMARY KEY,normalizedEmail TEXT NOT NULL,"
+            + "displayName TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('CUSTOMER','SELLER','ADMIN')),"
+            + "storeName TEXT,verified INTEGER NOT NULL DEFAULT 0,passwordSalt TEXT NOT NULL,"
+            + "passwordHash TEXT NOT NULL,createdAt INTEGER NOT NULL,UNIQUE(normalizedEmail,role))";
     private static final String PUBLIC_ACCOUNT = "accountId,normalizedEmail,displayName,role,storeName,verified,createdAt";
     private static final String PRODUCT = "id,title,description,category,priceMinor/100.0 AS price,currency,imageUrl,sellerName,sellerAvatarUrl,likes,comments,aiTagged,openingHour,closingHour,stockQuantity,listingStatus,pickupEnabled,deliveryEnabled,isDraft,sellerLocation,rating,sellerAccountId,updatedAt,priceUnit";
     private static final String VISIBLE = "isDraft=0 AND listingStatus IN ('LIVE','LOW_STOCK') AND stockQuantity>0";
@@ -28,7 +32,7 @@ final class MarketplaceStore implements AutoCloseable {
     }
 
     private void schema() throws SQLException {
-        execute("CREATE TABLE IF NOT EXISTS accounts(accountId TEXT PRIMARY KEY,normalizedEmail TEXT NOT NULL UNIQUE,displayName TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('CUSTOMER','SELLER','ADMIN')),storeName TEXT,verified INTEGER NOT NULL DEFAULT 0,passwordSalt TEXT NOT NULL,passwordHash TEXT NOT NULL,createdAt INTEGER NOT NULL)");
+        execute("CREATE TABLE IF NOT EXISTS accounts" + ACCOUNT_SCHEMA);
         execute("CREATE TABLE IF NOT EXISTS sessions(tokenHash TEXT PRIMARY KEY,accountId TEXT NOT NULL REFERENCES accounts(accountId),expiresAt INTEGER NOT NULL)");
         execute("CREATE TABLE IF NOT EXISTS categories(categoryId TEXT PRIMARY KEY,name TEXT NOT NULL COLLATE NOCASE UNIQUE)");
         execute("CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,title TEXT NOT NULL,description TEXT NOT NULL,category TEXT NOT NULL,priceMinor INTEGER NOT NULL CHECK(priceMinor>0),currency TEXT NOT NULL,imageUrl TEXT,sellerName TEXT NOT NULL,sellerAvatarUrl TEXT,likes INTEGER NOT NULL DEFAULT 0,comments INTEGER NOT NULL DEFAULT 0,aiTagged INTEGER NOT NULL DEFAULT 0,openingHour INTEGER NOT NULL,closingHour INTEGER NOT NULL,stockQuantity INTEGER NOT NULL CHECK(stockQuantity>=0),listingStatus TEXT NOT NULL,pickupEnabled INTEGER NOT NULL,deliveryEnabled INTEGER NOT NULL,isDraft INTEGER NOT NULL,sellerLocation TEXT NOT NULL,rating REAL NOT NULL DEFAULT 0,sellerAccountId TEXT NOT NULL REFERENCES accounts(accountId),updatedAt INTEGER NOT NULL,priceUnit TEXT NOT NULL DEFAULT 'piece',deleted INTEGER NOT NULL DEFAULT 0)");
@@ -41,11 +45,34 @@ final class MarketplaceStore implements AutoCloseable {
         execute("CREATE TABLE IF NOT EXISTS reviews(reviewId TEXT PRIMARY KEY,orderItemId TEXT NOT NULL REFERENCES order_items(orderItemId),productId TEXT NOT NULL REFERENCES products(id),vendorAccountId TEXT NOT NULL REFERENCES accounts(accountId),customerAccountId TEXT NOT NULL REFERENCES accounts(accountId),reviewerName TEXT NOT NULL,rating REAL NOT NULL CHECK(rating>=1 AND rating<=5),comment TEXT NOT NULL,createdAt INTEGER NOT NULL,UNIQUE(customerAccountId,productId))");
         execute("CREATE TABLE IF NOT EXISTS activity_events(eventId TEXT PRIMARY KEY,actorAccountId TEXT REFERENCES accounts(accountId),action TEXT NOT NULL,createdAt INTEGER NOT NULL)");
         execute("CREATE TABLE IF NOT EXISTS images(imageId TEXT PRIMARY KEY,ownerAccountId TEXT NOT NULL REFERENCES accounts(accountId),mimeType TEXT NOT NULL,content BLOB NOT NULL,createdAt INTEGER NOT NULL)");
-        // Seed only once, so an administrator's category deletions survive a restart.
-        if (one("PRAGMA user_version").get("user_version").getAsInt() == 0) {
-            for (String category : List.of("Food", "Clothing", "Home", "Jewelry", "Beauty", "Agriculture", "Other"))
-                execute("INSERT OR IGNORE INTO categories VALUES(?,?)", uuid(), category);
-            execute("PRAGMA user_version=1");
+        migrateAccounts();
+    }
+
+    private void migrateAccounts() throws SQLException {
+        // SQLite cannot drop a table-level UNIQUE constraint in place.
+        if (one("PRAGMA user_version").get("user_version").getAsInt() >= 2) return;
+        execute("PRAGMA foreign_keys=OFF");
+        try {
+            transaction(() -> {
+                int version = one("PRAGMA user_version").get("user_version").getAsInt();
+                if (version >= 2) return null;
+                execute("CREATE TABLE accounts_v2" + ACCOUNT_SCHEMA);
+                execute("INSERT INTO accounts_v2 SELECT * FROM accounts");
+                execute("DROP TABLE accounts");
+                execute("ALTER TABLE accounts_v2 RENAME TO accounts");
+                if (one("PRAGMA foreign_key_check") != null) {
+                    throw new SQLException("Account migration would leave invalid references");
+                }
+                // Seed only on a new database so category deletions survive upgrades.
+                if (version == 0) {
+                    for (String category : List.of("Food", "Clothing", "Home", "Jewelry", "Beauty", "Agriculture", "Other"))
+                        execute("INSERT OR IGNORE INTO categories VALUES(?,?)", uuid(), category);
+                }
+                execute("PRAGMA user_version=2");
+                return null;
+            });
+        } finally {
+            execute("PRAGMA foreign_keys=ON");
         }
     }
 
@@ -54,13 +81,16 @@ final class MarketplaceStore implements AutoCloseable {
         String password = environment.getOrDefault("MARKET_ADMIN_PASSWORD", "");
         if (email.isEmpty() && password.isEmpty()) return;
         if (email.isEmpty() || password.isEmpty()) throw new IllegalArgumentException("Configure both MARKET_ADMIN_EMAIL and MARKET_ADMIN_PASSWORD");
-        validateCredentials(email, password); email = normalize(email);
-        JsonObject existing = one("SELECT role FROM accounts WHERE normalizedEmail=?", email);
-        if (existing != null) {
-            if (!"ADMIN".equals(str(existing,"role",""))) throw new IllegalArgumentException("Configured admin email belongs to a non-admin account");
-            return;
-        }
-        insertAccount("ADMIN", email, password, "Marketplace administrator", null);
+        validateCredentials(email, password);
+        String normalizedEmail = normalize(email);
+        transaction(() -> {
+            JsonObject existing = one("SELECT role FROM accounts WHERE normalizedEmail=?", normalizedEmail);
+            if (existing == null) insertAccount("ADMIN", normalizedEmail, password, "Marketplace administrator", null);
+            else if (!"ADMIN".equals(str(existing, "role", ""))) {
+                throw new IllegalArgumentException("Configured admin email belongs to a non-admin account");
+            }
+            return null;
+        });
     }
 
     synchronized JsonObject register(JsonObject input) throws SQLException {
@@ -70,10 +100,14 @@ final class MarketplaceStore implements AutoCloseable {
         String email = normalize(str(input,"email","")); String password = str(input,"password","");
         validateCredentials(email,password);
         String name = required(input,"displayName",120); String store = "SELLER".equals(role) ? required(input,"storeName",120) : null;
-        if (one("SELECT accountId FROM accounts WHERE normalizedEmail=?",email)!=null) throw new ApiException(409,"An account already uses this email");
-        JsonObject account = insertAccount(role,email,password,name,store);
-        event(str(account,"accountId",""),"ACCOUNT_REGISTERED");
-        return session(account);
+        return transaction(() -> {
+            if (one("SELECT accountId FROM accounts WHERE normalizedEmail=? AND (role=? OR role='ADMIN')", email, role) != null) {
+                throw new ApiException(409, "This email is already in use for this role or reserved for administration");
+            }
+            JsonObject account = insertAccount(role, email, password, name, store);
+            event(str(account, "accountId", ""), "ACCOUNT_REGISTERED");
+            return session(account);
+        });
     }
 
     private JsonObject insertAccount(String role,String email,String password,String name,String store) throws SQLException {
@@ -85,9 +119,18 @@ final class MarketplaceStore implements AutoCloseable {
     synchronized JsonObject login(JsonObject input) throws SQLException {
         String password = str(input,"password","");
         if(password.length()>1024) throw new ApiException(400,"Password is too long");
-        JsonObject row=one("SELECT * FROM accounts WHERE normalizedEmail=?",normalize(str(input,"email","")));
-        if(row==null || !PasswordService.verify(password,str(row,"passwordSalt",""),str(row,"passwordHash",""))) throw new ApiException(401,"Email or password is incorrect");
-        if(!str(row,"role","").equals(str(input,"role",""))) throw new ApiException(403,"This account uses a different role");
+        String email = normalize(str(input, "email", ""));
+        String role = str(input, "role", "");
+        JsonObject row = one("SELECT * FROM accounts WHERE normalizedEmail=? AND role=?", email, role);
+        if (row == null) {
+            JsonObject other = one("SELECT * FROM accounts WHERE normalizedEmail=? LIMIT 1", email);
+            if (other != null && PasswordService.verify(password, str(other, "passwordSalt", ""), str(other, "passwordHash", ""))) {
+                throw new ApiException(403, "This account uses a different role");
+            }
+        }
+        if (row == null || !PasswordService.verify(password, str(row, "passwordSalt", ""), str(row, "passwordHash", ""))) {
+            throw new ApiException(401, "Email or password is incorrect");
+        }
         return session(account(str(row,"accountId","")));
     }
 

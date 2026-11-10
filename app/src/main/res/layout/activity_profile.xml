@@ -1,26 +1,167 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface">
- <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-   <ImageView android:layout_width="52dp" android:layout_height="52dp" android:src="@drawable/ic_soweto_emblem" android:contentDescription="Soweto Marketplace emblem"/>
-   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
-    <TextView android:id="@+id/textStoreName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="My Store" android:textColor="@color/blue_900" android:textSize="24sp" android:textStyle="bold"/>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Persisted listings and stock" android:textColor="@color/ink_500"/>
-   </LinearLayout>
-   <com.google.android.material.button.MaterialButton android:id="@+id/btnNewListing" android:layout_width="wrap_content" android:layout_height="48dp" android:text="New listing"/>
-  </LinearLayout>
-  <TextView android:id="@+id/textShelfSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="@color/sand_100" android:padding="16dp" android:text="Loading your shelf…" android:textColor="@color/blue_900" android:textSize="18sp" android:textStyle="bold"/>
-  <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:scrollbars="none">
-   <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
-    <Button android:id="@+id/segAll" android:layout_width="wrap_content" android:layout_height="48dp" android:text="All"/>
-    <Button android:id="@+id/segToday" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Low stock"/>
-    <Button android:id="@+id/segDrafts" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Drafts"/>
-    <Button android:id="@+id/segPaused" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Paused"/>
-   </LinearLayout>
-  </HorizontalScrollView>
-  <LinearLayout android:id="@+id/vendorListingContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical"/>
-  <com.google.android.material.button.MaterialButton android:id="@+id/btnVendorInsights" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="18dp" android:text="Sales and stock insights"/>
-  <com.google.android.material.button.MaterialButton android:id="@+id/btnVendorOrders" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="18dp" android:text="View customer orders"/>
-  <com.google.android.material.button.MaterialButton android:id="@+id/btnLogoutVendor" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp" android:text="Sign out"/>
- </LinearLayout>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVendorShelfBack"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Back" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="@color/blue_800"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="My Store"
+                    android:textColor="@color/sand_100"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/textStoreName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/white"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/textStoreVerification"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="✓ Verified seller"
+                    android:textColor="@color/sand_100"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNewListing"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="+ New listing"
+                    android:textColor="@color/white"
+                    app:strokeColor="@color/sand_100" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVendorOrders"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="View customer orders" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVendorInsights"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Sales and stock insights" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:accessibilityHeading="true"
+            android:text="Inventory"
+            android:textColor="@color/blue_900"
+            android:textSize="23sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textShelfSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Loading your shelf…"
+            android:textColor="@color/ink_700"
+            android:textSize="14sp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/vendorListingFilters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:checkedChip="@id/segAll"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/segAll"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="All" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/segToday"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Low stock" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/segDrafts"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Drafts" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/segPaused"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Paused" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:id="@+id/vendorListingContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogoutVendor"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:text="Sign out" />
+    </LinearLayout>
 </ScrollView>

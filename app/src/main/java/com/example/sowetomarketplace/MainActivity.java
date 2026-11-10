@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,20 +34,27 @@ import android.widget.ScrollView;
 import com.example.sowetomarketplace.data.ai.MarketConnectAiService;
 import com.example.sowetomarketplace.data.model.Product;
 import com.example.sowetomarketplace.data.model.UserSession;
+import com.example.sowetomarketplace.data.local.FavoriteEntity;
 import com.example.sowetomarketplace.data.repo.CartRepository;
+import com.example.sowetomarketplace.data.repo.CustomerRepository;
 import com.example.sowetomarketplace.data.repo.MarketRepository;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.example.sowetomarketplace.ui.cart.CartActivity;
+import com.example.sowetomarketplace.ui.guide.MarketGuideActivity;
+import com.example.sowetomarketplace.ui.orders.OrderHistoryActivity;
 
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
+    public static final String EXTRA_SHOW_TRENDS = "show_market_trends";
 
     private final List<Product> allProducts = new ArrayList<>();
     private final Observer<List<Product>> productObserver = products -> {
@@ -91,6 +99,10 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         adapter = new ProductAdapter(Coil.imageLoader(getApplicationContext()));
         recyclerView.setAdapter(adapter);
+        UserSession session = UserSession.get();
+        if (session.isAuthenticated() && session.isCustomer()) {
+            CustomerRepository.get(this).favorites(session.getAccountId()).observe(this, adapter::updateFavorites);
+        }
 
         findViewById(R.id.category_all).setOnClickListener(v -> setCategory("All"));
         findViewById(R.id.category_new_in).setOnClickListener(v -> setCategory("NEW IN"));
@@ -121,49 +133,31 @@ public class MainActivity extends AppCompatActivity {
             profileAvatar.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
         }
 
-        View fabCart = findViewById(R.id.fabCart);
-        if (fabCart != null) {
-            fabCart.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
-        }
-
-        View cardBottomCartBar = findViewById(R.id.cardBottomCartBar);
-        View btnBottomCartBar = findViewById(R.id.btnBottomCartBar);
-        if (btnBottomCartBar != null) {
-            btnBottomCartBar.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
-        }
-
-        TextView tvBottomCartCount = findViewById(R.id.tvBottomCartCount);
-        TextView tvBottomCartTotal = findViewById(R.id.tvBottomCartTotal);
-        com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton fabCartBtn = (com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton) fabCart;
-
-        CartRepository.get().getCartItems().observe(this, cartItems -> {
-            int totalCount = CartRepository.get().getTotalItemCount();
-            double totalAmount = CartRepository.get().getTotalAmount();
-
-            if (fabCartBtn != null) {
-                fabCartBtn.setText(String.format(Locale.getDefault(), "🛒 Cart (%d)", totalCount));
-            }
-
-            if (cardBottomCartBar != null) {
-                if (totalCount > 0) {
-                    cardBottomCartBar.setVisibility(View.VISIBLE);
-                    if (tvBottomCartCount != null) {
-                        tvBottomCartCount.setText(totalCount + (totalCount == 1 ? " Item in Cart" : " Items in Cart"));
-                    }
-                    if (tvBottomCartTotal != null) {
-                        tvBottomCartTotal.setText(String.format(Locale.getDefault(), "ZMW %,.2f", totalAmount));
-                    }
-                } else {
-                    cardBottomCartBar.setVisibility(View.GONE);
-                }
-            }
+        View cartBar = findViewById(R.id.cardBottomCartBar);
+        cartBar.setVisibility(session.isSeller() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btnBottomCartBar).setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
+        TextView cartCount = findViewById(R.id.tvBottomCartCount);
+        TextView cartTotal = findViewById(R.id.tvBottomCartTotal);
+        CartRepository.get().getCartItems().observe(this, items -> {
+            CartRepository cart = CartRepository.get();
+            int count = cart.getTotalItemCount();
+            cartCount.setText(String.format(Locale.getDefault(), "Cart (%d)", count));
+            cartTotal.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+            cartTotal.setText(String.format(Locale.getDefault(), "Estimated total · ZMW %,.2f", cart.getTotalAmount()));
         });
+
+        findViewById(R.id.btnOpenMarketGuide).setOnClickListener(v -> openMarketGuide());
 
         View btnAddListing = findViewById(R.id.btnAddListing);
         if (btnAddListing != null) {
             btnAddListing.setOnClickListener(v -> startActivity(new Intent(this,
                     com.example.sowetomarketplace.ui.listing.NewListingActivity.class)));
         }
+
+        findViewById(R.id.btnVendorDashboardOrders).setOnClickListener(v ->
+                startActivity(new Intent(this, OrderHistoryActivity.class)));
+        findViewById(R.id.btnVendorDashboardInventory).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         boolean isSeller = UserSession.get().isSeller();
@@ -186,17 +180,18 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == R.id.tab_ask) {
-                startActivity(new Intent(this, com.example.sowetomarketplace.ui.guide.MarketGuideActivity.class));
-                return true;
+                openMarketGuide();
+                return false;
             }
             if (id == R.id.tab_profile) {
-                startActivity(new android.content.Intent(this, ProfileActivity.class));
-                return true;
+                startActivity(new Intent(this, ProfileActivity.class));
+                return false;
             }
             return false;
         });
 
         loadDataForCurrentRole();
+        if (getIntent().getBooleanExtra(EXTRA_SHOW_TRENDS, false)) bottomNav.setSelectedItemId(R.id.tab_trends);
         if (UserSession.get().isSeller()) {
             new com.example.sowetomarketplace.data.insights.MarketInsightsRepository(this).vendorSummary(UserSession.get().getAccountId()).observe(this, summary -> {
                 ((TextView)findViewById(R.id.textVendorCompletedItems)).setText(String.valueOf(summary.completedItemCount));
@@ -207,8 +202,26 @@ public class MainActivity extends AppCompatActivity {
                 ((TextView)findViewById(R.id.tvCustomerReviewsText)).setText(text.length()==0?"No completed-purchase reviews yet.":text.toString());
             });
         }
-        com.example.sowetomarketplace.data.remote.RemoteSync.status().observe(this, value -> { if (com.example.sowetomarketplace.data.remote.RemoteConfig.enabled() && value != null && !value.isEmpty()) tvGreetingTime.setText(value); });
+        com.example.sowetomarketplace.data.remote.RemoteSync.status().observe(this, value -> {
+            if (com.example.sowetomarketplace.data.remote.RemoteConfig.enabled() && value != null
+                    && !value.isEmpty() && !"Shared market is up to date".equals(value)) {
+                ((TextView) findViewById(R.id.tvTimeContext)).setText(value);
+            } else {
+                ((TextView) findViewById(R.id.tvTimeContext)).setText("Find local products and sellers that fit your budget.");
+            }
+        });
     }
+    private void openMarketGuide() {
+        startActivity(new Intent(this, MarketGuideActivity.class));
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        BottomNavigationView nav = findViewById(R.id.bottomNav);
+        nav.setSelectedItemId(intent.getBooleanExtra(EXTRA_SHOW_TRENDS, false) ? R.id.tab_trends : R.id.tab_feed);
+    }
+
     @Override protected void onResume() { super.onResume(); if (!UserSession.get().isAdmin()) com.example.sowetomarketplace.data.remote.RemoteSync.refresh(); }
 
 
@@ -238,12 +251,13 @@ public class MainActivity extends AppCompatActivity {
 
         if (session.isSeller()) {
             tvUserBadge.setText("SELLER");
+            tvUserBadge.setVisibility(View.VISIBLE);
             tvUserName.setText(session.getStoreName());
             layoutSellerDashboard.setVisibility(View.VISIBLE);
             layoutCustomerView.setVisibility(View.GONE);
             tvSectionTitle.setText("My Store Products & Inventory");
         } else {
-            tvUserBadge.setText("CUSTOMER");
+            tvUserBadge.setVisibility(View.GONE);
             tvUserName.setText(session.getUserName());
             layoutSellerDashboard.setVisibility(View.GONE);
             layoutCustomerView.setVisibility(View.VISIBLE);
@@ -328,6 +342,18 @@ public class MainActivity extends AppCompatActivity {
 
         private final List<Product> items = new ArrayList<>();
         private final ImageLoader imageLoader;
+        private Set<String> favorites = new HashSet<>();
+
+        void updateFavorites(List<FavoriteEntity> saved) {
+            Set<String> next = new HashSet<>();
+            if (saved != null) for (FavoriteEntity favorite : saved) next.add(favorite.productId);
+            Set<String> previous = favorites;
+            favorites = next;
+            for (int i = 0; i < items.size(); i++) {
+                String id = items.get(i).id;
+                if (previous.contains(id) != next.contains(id)) notifyItemChanged(i);
+            }
+        }
 
         ProductAdapter(ImageLoader imageLoader) {
             this.imageLoader = imageLoader;
@@ -404,15 +430,24 @@ public class MainActivity extends AppCompatActivity {
             holder.priceText.setText(product.formattedPrice());
             holder.sellerText.setText(product.sellerName);
             holder.likesText.setText(String.valueOf(product.likes));
-            holder.likesText.setOnClickListener(v -> {
-                if (UserSession.get().isAuthenticated() && UserSession.get().isCustomer()) {
-                    com.example.sowetomarketplace.data.repo.CustomerRepository.get(v.getContext()).toggleFavorite(UserSession.get().getAccountId(),product.id);
-                    Toast.makeText(v.getContext(),"Saved favourites updated",Toast.LENGTH_SHORT).show();
+            holder.commentsText.setText(String.valueOf(product.comments));
+            UserSession session = UserSession.get();
+            boolean showFavorite = session.isAuthenticated() && session.isCustomer();
+            holder.favorite.setVisibility(showFavorite ? View.VISIBLE : View.GONE);
+            boolean saved = favorites.contains(product.id);
+            holder.favorite.setImageResource(saved ? R.drawable.ic_market_heart_filled : R.drawable.ic_market_heart_outline);
+            holder.favorite.setContentDescription((saved ? "Remove from favourites: " : "Save to favourites: ") + product.title);
+            holder.favorite.setOnClickListener(v -> {
+                if (session.isAuthenticated() && session.isCustomer()) {
+                    CustomerRepository.get(v.getContext()).toggleFavorite(session.getAccountId(), product.id);
                 }
             });
-            holder.commentsText.setText(String.valueOf(product.comments));
-            holder.aiBadge.setVisibility(product.aiTagged ? View.VISIBLE : View.GONE);
-            holder.availabilityText.setText(product.sellerAccountId == null ? "Example listing" : product.stockQuantity + " " + product.priceUnit + " available");
+            holder.categoryText.setVisibility(session.isSeller() ? View.VISIBLE : View.GONE);
+            holder.availabilityText.setVisibility(session.isSeller() ? View.VISIBLE : View.GONE);
+            boolean purchasable = CartRepository.canPurchase(product);
+            holder.availabilityText.setText(product.sellerAccountId == null
+                    ? (purchasable ? "Demo listing · " + product.stockQuantity + " available" : "Example listing")
+                    : product.stockQuantity + " " + product.priceUnit + " available");
 
             if (holder.tvOperatingHours != null) {
                 holder.tvOperatingHours.setText(product.operatingHoursText());
@@ -420,11 +455,14 @@ public class MainActivity extends AppCompatActivity {
 
             if (holder.btnBuy != null) {
                 holder.btnBuy.setVisibility(UserSession.get().isSeller() ? View.GONE : View.VISIBLE);
-                holder.btnBuy.setEnabled(product.sellerAccountId != null);
-                holder.btnBuy.setText(product.sellerAccountId == null ? "Example" : "Add to cart");
+                holder.btnBuy.setEnabled(purchasable);
+                holder.btnBuy.setText(purchasable ? "Add to cart" : product.sellerAccountId == null ? "Example" : "Unavailable");
                 holder.btnBuy.setOnClickListener(v -> {
-                    CartRepository.get().addToCart(product);
-                    Toast.makeText(v.getContext(), "Added \"" + product.title + "\" to cart!", Toast.LENGTH_SHORT).show();
+                    CartRepository cart = CartRepository.get();
+                    int before = cart.getTotalItemCount();
+                    cart.addToCart(product);
+                    Toast.makeText(v.getContext(), cart.getTotalItemCount() > before
+                            ? "Added to cart" : "No more units available to add", Toast.LENGTH_SHORT).show();
                 });
             }
 
@@ -470,6 +508,7 @@ public class MainActivity extends AppCompatActivity {
             final TextView availabilityText;
             final TextView tvOperatingHours;
             final MaterialButton btnBuy;
+            final ImageButton favorite;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
@@ -485,6 +524,7 @@ public class MainActivity extends AppCompatActivity {
                 availabilityText = itemView.findViewById(R.id.availabilityText);
                 tvOperatingHours = itemView.findViewById(R.id.tvOperatingHours);
                 btnBuy = itemView.findViewById(R.id.btnBuy);
+                favorite = itemView.findViewById(R.id.buttonFavoriteProduct);
 
                 likesText.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_heart, 0, 0, 0);
                 commentsText.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_comment, 0, 0, 0);

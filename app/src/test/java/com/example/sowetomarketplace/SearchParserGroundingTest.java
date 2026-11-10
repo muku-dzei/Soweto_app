@@ -31,4 +31,35 @@ public class SearchParserGroundingTest {
         MarketConnectAiService.SearchQuery query = parse("in Bemba 10kg rice");
         assertTrue(query.clarifications.stream().anyMatch(c -> c.question.contains("English")));
     }
+    @Test public void budgetOnlySearchHasNoProductKeywords() {
+        for (String text : new String[] {"350", "ZMW 350", "K350", "my budget is 350 kwacha"}) {
+            MarketConnectAiService.SearchQuery query = parse(text);
+            assertFalse(text, query.needsClarification());
+            assertTrue(text, query.keywords.isEmpty());
+            assertEquals(text, new BigDecimal("350"), query.maxPrice);
+        }
+    }
+
+    @Test public void countedBagsAreProductsWhenNoPackageContentsFollow() {
+        MarketConnectAiService.SearchQuery query = parse("I need two bags for under ZMW 400 total");
+        assertFalse(query.needsClarification());
+        assertEquals(new BigDecimal("2"), query.quantity);
+        assertEquals(MarketConnectAiService.Unit.PIECE, query.unit);
+        assertEquals("bags", query.keywordText());
+        assertEquals(new BigDecimal("400"), query.maxPrice);
+        MarketConnectAiService.SearchQuery packaged = parse("two bags of rice under K200");
+        assertEquals(MarketConnectAiService.Unit.BAG, packaged.unit);
+        assertEquals("rice", packaged.keywordText());
+    }
+
+    @Test public void shoppingPhrasesKeepAlternativesAndSellerNames() {
+        assertEquals("baskets or bags", parse("Show me baskets or bags under ZMW 350").keywordText());
+        MarketConnectAiService.SearchQuery counted = parse("two bags or baskets under ZMW 400");
+        assertEquals("bags or baskets", counted.keywordText());
+        assertEquals(new BigDecimal("2"), counted.quantity);
+        MarketConnectAiService.SearchQuery query = parse("What can I buy from Southern Weavers with K1,250?");
+        assertFalse(query.needsClarification());
+        assertEquals("Southern Weavers", query.keywordText());
+        assertEquals(new BigDecimal("1250"), query.maxPrice);
+    }
 }

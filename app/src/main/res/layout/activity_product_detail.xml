@@ -18,7 +18,16 @@
         <TextView android:id="@+id/textDetailSeller" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:textColor="@color/blue_900" android:textSize="19sp" android:textStyle="bold"/>
         <TextView android:id="@+id/textDetailVerification" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/blue_700" android:textSize="15sp"/>
         <TextView android:id="@+id/textDetailLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/blue_800" android:textSize="16sp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailAddToCart" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="22dp" android:enabled="false" android:text="Add to cart"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="22dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailAddToCart"
+                android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1"
+                android:enabled="false" android:text="Add to cart"/>
+            <ImageButton android:id="@+id/buttonDetailFavorite" android:layout_width="48dp" android:layout_height="48dp"
+                android:layout_marginStart="8dp" android:background="@drawable/bg_market_favourite"
+                android:contentDescription="Save to favourites" android:src="@drawable/ic_market_heart_outline"
+                android:visibility="gone"/>
+        </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/buttonDetailCart" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="52dp" android:text="View cart"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="26dp" android:text="Customer reviews" android:textColor="@color/blue_900" android:textSize="21sp" android:textStyle="bold"/>
         <TextView android:id="@+id/textDetailRating" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="No reviews yet" android:textColor="@color/blue_800" android:textSize="17sp"/>

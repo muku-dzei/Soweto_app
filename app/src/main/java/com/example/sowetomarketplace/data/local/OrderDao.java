@@ -20,6 +20,8 @@ public interface OrderDao {
     @Query("SELECT * FROM order_items WHERE vendorAccountId = :vendorAccountId ORDER BY orderId") LiveData<List<OrderItemEntity>> vendorItems(String vendorAccountId);
     @Query("UPDATE order_items SET vendorStatus = :status WHERE orderItemId = :orderItemId AND vendorAccountId = :vendorAccountId")
     int updateVendorStatus(String vendorAccountId, String orderItemId, String status);
+    @Query("UPDATE order_items SET vendorStatus = :status WHERE orderItemId = :itemId AND vendorAccountId IS NULL")
+    int updateDemoStatus(String itemId, String status);
     @Query("SELECT * FROM order_items WHERE vendorAccountId = :accountId ORDER BY orderId") List<OrderItemEntity> vendorItemsSync(String accountId);
     @Query("SELECT * FROM order_items") List<OrderItemEntity> allItemsSync();
     @Query("SELECT order_items.* FROM order_items INNER JOIN demo_orders ON order_items.orderId = demo_orders.orderId WHERE demo_orders.customerAccountId = :accountId ORDER BY demo_orders.createdAt DESC")

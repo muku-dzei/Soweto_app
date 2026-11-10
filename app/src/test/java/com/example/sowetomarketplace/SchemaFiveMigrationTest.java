@@ -7,6 +7,7 @@ import androidx.room.Room;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory;
+import com.example.sowetomarketplace.data.local.AccountEntity;
 import com.example.sowetomarketplace.data.local.AppDatabase;
 import com.example.sowetomarketplace.data.local.ProductEntity;
 import org.junit.Test;
@@ -42,10 +43,14 @@ public class SchemaFiveMigrationTest {
                         }).build());
         old.getWritableDatabase(); old.close();
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, name)
-                .addMigrations(AppDatabase.MIGRATION_4_5).allowMainThreadQueries().build();
+                .addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).allowMainThreadQueries().build();
         try {
             assertEquals("hash", migrated.accountDao().byId("buyer").passwordHash);
             assertFalse(migrated.accountDao().byId("seller").verified);
+            migrated.accountDao().insert(new AccountEntity("second-role", "buyer@example.com", "Buyer",
+                    "SELLER", "Buyer Store", "vendor-salt", "vendor-hash", 125));
+            assertEquals("buyer", migrated.accountDao().byEmailAndRole("buyer@example.com", "CUSTOMER").accountId);
+            assertEquals("second-role", migrated.accountDao().byEmailAndRole("buyer@example.com", "SELLER").accountId);
             ProductEntity product = migrated.productDao().byId("maize");
             assertEquals("seller", product.sellerAccountId);
             assertEquals("piece", product.priceUnit);

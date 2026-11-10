@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -72,6 +73,23 @@ public class MarketplaceServerTest {
         assertEquals(200, call("GET", "auth/me", seller.token, null).status);
     }
 
+    @Test public void sameEmailSignsInAsSeparateCustomerAndVendor() throws Exception {
+        Session buyer = register("CUSTOMER", "shared@example.test", "Buyer");
+        Map<String, Object> vendorSignup = account("SELLER", " SHARED@example.test ", "Vendor");
+        vendorSignup.put("password", "Different-vendor-password!");
+        JsonObject registered = ok(201, call("POST", "auth/register", null, vendorSignup));
+        String vendorId = registered.getAsJsonObject("account").get("accountId").getAsString();
+
+        assertNotEquals(buyer.id(), vendorId);
+        assertEquals(buyer.id(), login("CUSTOMER", "shared@example.test").id());
+        JsonObject vendorLogin = ok(200, call("POST", "auth/login", null, map("role", "SELLER",
+                "email", "shared@example.test", "password", "Different-vendor-password!")));
+        assertEquals(vendorId, vendorLogin.getAsJsonObject("account").get("accountId").getAsString());
+        error(401, call("POST", "auth/login", null, map("role", "SELLER", "email", "shared@example.test", "password", PASSWORD)));
+        error(409, call("POST", "auth/register", null, vendorSignup));
+        error(409, call("POST", "auth/register", null, account("CUSTOMER", "admin@example.test", "Other")));
+    }
+
     @Test public void listingCrudDerivesOwnershipAndKeepsDraftsPrivate() throws Exception {
         Session seller = register("SELLER", "one@example.test", "First Shop");
         Session other = register("SELLER", "two@example.test", "Second Shop");
@@ -127,13 +145,29 @@ public class MarketplaceServerTest {
         assertTrue(updated.get("updatedAt").getAsLong() > freshVersion);
     }
 
-    @Test public void accountsTokensListingsAndOrdersSurviveServerRestart() throws Exception {
+    @Test public void accountsTokensListingsAndOrdersSurviveLegacySchemaUpgrade() throws Exception {
         Session seller = register("SELLER", "seller@example.test", "Durable Store");
         Session buyer = register("CUSTOMER", "buyer@example.test", "Durable Buyer");
         String productId = create(seller, "durable", 36.50, 5);
         JsonObject order = ok(201, call("POST", "orders", buyer.token, order("restart-order", "PICKUP", item(productId, 2))));
         String orderId = order.getAsJsonObject("order").get("orderId").getAsString();
-        server.close(); server = null; startServer(Map.of());
+        server.close();
+        server = null;
+        // Recreate the account schema from the original server while keeping its populated dependents.
+        try (var connection = DriverManager.getConnection("jdbc:sqlite:" + database);
+             var statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys=OFF");
+            statement.execute("CREATE TABLE legacy_accounts(accountId TEXT PRIMARY KEY,"
+                    + "normalizedEmail TEXT NOT NULL UNIQUE,displayName TEXT NOT NULL,role TEXT NOT NULL,"
+                    + "storeName TEXT,verified INTEGER NOT NULL DEFAULT 0,passwordSalt TEXT NOT NULL,"
+                    + "passwordHash TEXT NOT NULL,createdAt INTEGER NOT NULL)");
+            statement.execute("INSERT INTO legacy_accounts SELECT * FROM accounts");
+            statement.execute("DROP TABLE accounts");
+            statement.execute("ALTER TABLE legacy_accounts RENAME TO accounts");
+            statement.execute("PRAGMA user_version=1");
+        }
+        startServer(Map.of());
+        assertNotEquals(buyer.id(), register("SELLER", "buyer@example.test", "Second role").id());
         assertEquals(buyer.id(), ok(200, call("GET", "auth/me", buyer.token, null)).get("accountId").getAsString());
         JsonObject fetched = ok(200, call("GET", "products/" + productId, null, null));
         assertEquals(3, fetched.get("stockQuantity").getAsInt());

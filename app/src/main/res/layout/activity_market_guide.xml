@@ -1,20 +1,220 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/surface">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
-        <Button android:id="@+id/guideBack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Back" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Market Guide" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/blue_900" android:layout_marginTop="12dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Optional, rule-based help in English. Search products normally or include a quantity and budget: 10 kg rice under K200." android:textSize="16sp" android:textColor="@color/ink_700" android:layout_marginTop="12dp" />
-        <EditText android:id="@+id/guideQuery" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:hint="Product, quantity and budget" android:inputType="textCapSentences" android:imeOptions="actionSearch" android:singleLine="true" android:layout_marginTop="16dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Category override" android:textColor="@color/blue_900" android:labelFor="@id/guideCategory" android:layout_marginTop="12dp" />
-        <Spinner android:id="@+id/guideCategory" android:layout_width="match_parent" android:layout_height="56dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Maximum total budget (ZMW, optional)" android:textColor="@color/blue_900" android:labelFor="@id/guideBudget" android:layout_marginTop="12dp" />
-        <EditText android:id="@+id/guideBudget" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:hint="For example 200.00" android:inputType="numberDecimal" android:singleLine="true" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Available stock only · Active offers with enough stock for your requested quantity" android:textColor="@color/ink_700" android:textSize="15sp" android:layout_marginTop="8dp" />
-        <Button android:id="@+id/guideCompare" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Find and compare offers" />
-        <Button android:id="@+id/guideHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Order, payment and other help" />
-        <TextView android:id="@+id/guideMessage" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" android:textColor="@color/ink_700" android:textSize="16sp" android:layout_marginTop="16dp" />
-        <LinearLayout android:id="@+id/guideResults" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Help with an order? Open My orders to see item progress. Delivery and pickup options appear on each listing and at checkout. Ask the seller about product quality, package sizes or language assistance. The guide cannot verify quality or explain why sellers set different prices." android:textColor="@color/ink_700" android:textSize="15sp" android:layout_marginTop="24dp" android:paddingBottom="24dp" />
-    </LinearLayout>
-</ScrollView>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/guideBack"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="Back" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/guideHelp"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="Help" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:text="Market Guide"
+                android:textColor="@color/blue_900"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Find products and sellers within your budget."
+                android:textColor="@color/ink_700"
+                android:textSize="16sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:hint="Product or budget"
+                app:boxCornerRadiusBottomEnd="16dp"
+                app:boxCornerRadiusBottomStart="16dp"
+                app:boxCornerRadiusTopEnd="16dp"
+                app:boxCornerRadiusTopStart="16dp"
+                app:endIconMode="clear_text"
+                app:startIconDrawable="@drawable/ic_search">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/guideQuery"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionSearch"
+                    android:inputType="textCapSentences"
+                    android:singleLine="true" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/guideQuickBudget"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="8dp"
+                        android:text="Under ZMW 350" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/guideQuickPickup"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="8dp"
+                        android:text="Pickup under ZMW 350" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/guideQuickBags"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="Two bags under ZMW 400" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/guideCompare"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="6dp"
+                android:text="Find listings" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/guideFilterToggle"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="Show filters" />
+
+            <LinearLayout
+                android:id="@+id/guideOptionalFilters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/guideCategory"
+                    android:text="Category"
+                    android:textColor="@color/blue_900" />
+
+                <Spinner
+                    android:id="@+id/guideCategory"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/guideBudget"
+                    android:text="Maximum total budget (ZMW)"
+                    android:textColor="@color/blue_900" />
+
+                <EditText
+                    android:id="@+id/guideBudget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="For example, 350.00"
+                    android:inputType="numberDecimal"
+                    android:minHeight="48dp"
+                    android:singleLine="true" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/guideActiveFilters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:chipSpacingHorizontal="8dp" />
+
+            <TextView
+                android:id="@+id/guideMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/blue_900"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/guideResultNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/ink_700"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/guideResults"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/guideBottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface_elevated"
+        app:itemIconTint="@color/market_navigation_tint"
+        app:itemTextColor="@color/market_navigation_tint"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu" />
+</LinearLayout>

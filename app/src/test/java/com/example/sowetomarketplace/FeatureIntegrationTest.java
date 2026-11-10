@@ -246,7 +246,7 @@ public class FeatureIntegrationTest {
         old.execSQL("INSERT INTO products VALUES ('old', 'Old listing', 'Before merge', 'Fashion', 80, 'ZMW', '', 'My Store', NULL, 1, 0, 1)");
         old.setVersion(1); old.close();
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-test")
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5).allowMainThreadQueries().build();
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).allowMainThreadQueries().build();
         Product restored = migrated.productDao().getAllProductsSync().get(0).toDomain();
         assertEquals("old", restored.id);
         assertEquals(80, restored.price, 0);
@@ -265,7 +265,7 @@ public class FeatureIntegrationTest {
         old.execSQL("INSERT INTO products VALUES ('v2', 'Version two', '', 'HOME', 40, 'ZMW', '', 'Seed', NULL, 0, 0, 0, 8, 17)");
         old.setVersion(2); old.close();
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-v2")
-                .addMigrations(AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5).allowMainThreadQueries().build();
+                .addMigrations(AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).allowMainThreadQueries().build();
         assertEquals("v2", migrated.productDao().getAllProductsSync().get(0).id);
         assertNull(migrated.productDao().getAllProductsSync().get(0).sellerAccountId);
         migrated.close();
@@ -281,7 +281,7 @@ public class FeatureIntegrationTest {
         old.execSQL("INSERT INTO favorites VALUES ('legacy@example.com', 'missing', 1)");
         old.setVersion(3); old.close();
         AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, "migration-v3")
-                .addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5).allowMainThreadQueries().build();
+                .addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6).allowMainThreadQueries().build();
         assertNull(migrated.customerDao().favorite("legacy@example.com", "missing"));
         assertNotNull(migrated.accountDao());
         migrated.close();
