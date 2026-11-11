@@ -103,12 +103,15 @@ The generated APK is `app/build/outputs/apk/debug/app-debug.apk`. Test reports a
 
 Prepared deliverables:
 
-Use the [latest APK and release record](docs/LATEST_APK.md) for the buyer/seller update. Earlier versioned artifacts and verification records describe their original builds.
+- [Owner login and vendor insights setup](docs/OWNER_ACCESS.md)
+- [Profile/owner-access screenshots and checks — 1.1.4](docs/artifacts/soweto-marketplace-1.1.4-checks.zip)
+
+Use the [latest APK and release record](docs/LATEST_APK.md) for the buyer/seller update and profile/owner-access fixes. Earlier versioned artifacts and verification records describe their original builds.
 
 - [Latest actual screenshots](docs/artifacts/soweto-marketplace-1.1.3-screens.zip)
 - [Matching Java server — 1.1.3](docs/artifacts/soweto-java-shared-server-1.1.3.zip)
 
-- [Latest debug APK — 1.1.3](docs/artifacts/soweto-marketplace-1.1.3-debug.apk)
+- [Latest debug APK — 1.1.4](docs/artifacts/soweto-marketplace-1.1.4-debug.apk)
 - [Earlier layout-render archive (demo fixtures)](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
 - [Actual Android emulator screenshots and runtime checks](docs/artifacts/soweto-marketplace-device-checks.zip)
 - [Runtime validation and Android 7 registration fix](docs/RUNTIME_VALIDATION.md)

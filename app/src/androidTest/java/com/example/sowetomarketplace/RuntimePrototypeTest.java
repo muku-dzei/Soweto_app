@@ -4,6 +4,7 @@ import static androidx.test.espresso.Espresso.closeSoftKeyboard;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.longClick;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
@@ -76,6 +77,51 @@ public class RuntimePrototypeTest {
     private boolean credentialsVisible;
     private String activeStep = "launch";
 
+    @Test public void customerProfileNightModeContrast() throws Exception {
+        runWithEvidence(() -> {
+            Intent launch=target().getPackageManager().getLaunchIntentForPackage(target().getPackageName());
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            target().startActivity(launch);
+            await(withId(R.id.tvUserName));
+            Intent profile=new Intent(target(), ProfileActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            target().startActivity(profile);
+            await(withId(R.id.textFavoriteCount));
+            int original=androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
+            try {
+                instrumentation.runOnMainSync(() -> androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES));
+                await(withId(R.id.textFavoriteCount));
+                for(int id:new int[]{R.id.textFavoriteCount,R.id.textAddress,R.id.textOrderCount}) {
+                    onView(withId(id)).check((view,missing) -> {
+                        if(missing!=null)throw missing;
+                        android.widget.TextView text=(android.widget.TextView)view;
+                        android.view.ViewParent parent=text.getParent();
+                        while(!(parent instanceof com.google.android.material.card.MaterialCardView))parent=parent.getParent();
+                        int background=((com.google.android.material.card.MaterialCardView)parent).getCardBackgroundColor().getDefaultColor();
+                        assertTrue("Customer summary requires readable night-mode contrast",androidx.core.graphics.ColorUtils.calculateContrast(text.getCurrentTextColor(),background)>=4.5);
+                    });
+                }
+                checkpoint("customer_profile_readable_in_night_mode");
+            } finally {
+                int restore=original==-100?androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM:original;
+                instrumentation.runOnMainSync(() -> androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(restore));
+            }
+        });
+    }
+
+    @Test public void ownerEntryRequiresAdministratorLogin() throws Exception {
+        runWithEvidence(() -> {
+            target().startActivity(new Intent(target(),RoleSelectionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            await(withId(R.id.customerButton));
+            assertFalse("No public administrator button",exists(withText("Market administrator")));
+            checkpoint("welcome_without_public_admin_button");
+            openRole(R.id.roleEmblem);
+            await(withId(R.id.etPassword));
+            await(allOf(withId(R.id.tvRoleHeader),withText(containsString("Administrator"))));
+            assertFalse("Owner gesture must not grant admin privileges",com.example.sowetomarketplace.data.model.UserSession.get().isAdmin());
+            checkpoint("owner_entry_requires_credentials");
+        });
+    }
+
     @Test public void passwordHashingWorksOnMinimumAndroid() {
         com.example.sowetomarketplace.auth.PasswordHasher hasher = new com.example.sowetomarketplace.auth.PasswordHasher();
         String secret = "RuntimeOnly-" + UUID.randomUUID();
@@ -92,7 +138,7 @@ public class RuntimePrototypeTest {
             launchFreshEntry();
             await(withId(R.id.customerButton));
             await(withId(R.id.vendorButton));
-            await(withId(R.id.adminButton));
+            await(withId(R.id.roleEmblem));
             checkpoint("launch_role_selection");
             tap(withId(R.id.vendorButton));
             await(allOf(withId(R.id.tvRoleHeader), withText("Vendor Sign In")));
@@ -290,13 +336,13 @@ public class RuntimePrototypeTest {
             await(withId(R.id.btnLogoutCustomer));
             signOut(false);
 
-            if (serverUrl.isEmpty()) register(R.id.adminButton, administratorEmail, "Runtime Administrator", null, true);
+            if (serverUrl.isEmpty()) register(R.id.roleEmblem, administratorEmail, "Runtime Administrator", null, true);
             else {
                 String email = arguments.getString("adminEmail", "");
                 String password = arguments.getString("adminPassword", "");
                 assertFalse("Pass the temporary server administrator's adminEmail argument", email.isEmpty());
                 assertFalse("Pass the temporary server administrator's adminPassword argument", password.isEmpty());
-                signIn(R.id.adminButton, email, password, R.id.textAdminSummary);
+                signIn(R.id.roleEmblem, email, password, R.id.textAdminSummary);
             }
             await(withId(R.id.textAdminSummary));
             await(withText(containsString(storeName + " · Not verified")));
@@ -360,7 +406,7 @@ public class RuntimePrototypeTest {
 
     private void register(int roleButton, String email, String name, String store, boolean administrator) {
         activeStep = administrator ? "administrator_registration" : store == null ? "customer_registration" : "vendor_registration";
-        tap(withId(roleButton));
+        openRole(roleButton);
         await(withId(R.id.etEmail));
         if (administrator) await(allOf(withId(R.id.btnSignIn), withText("Set up local administrator")));
         else tap(withId(R.id.tvSignUp));
@@ -381,7 +427,7 @@ public class RuntimePrototypeTest {
 
     private void signIn(int roleButton, String email, String password, int destinationId) {
         activeStep = "returning_account_sign_in";
-        tap(withId(roleButton));
+        openRole(roleButton);
         await(withId(R.id.etEmail));
         credentialsVisible = true;
         type(R.id.etEmail, email);
@@ -424,6 +470,13 @@ public class RuntimePrototypeTest {
         onView(withId(id)).check((view, missing) -> {
             if (missing == null) assertFalse("Vendor control should be hidden for a customer", view.isShown());
         });
+    }
+
+    private void openRole(int roleButton) {
+        if (roleButton == R.id.roleEmblem) {
+            await(withId(roleButton));
+            onView(withId(roleButton)).perform(longClick());
+        } else tap(withId(roleButton));
     }
 
     private void tap(Matcher<View> matcher) {

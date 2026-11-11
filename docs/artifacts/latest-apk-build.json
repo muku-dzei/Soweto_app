@@ -1,13 +1,11 @@
 {
-  "versionName": "1.1.3-prototype",
-  "versionCode": 5,
-  "source_base_commit": "df9e8dec5cea65b95498dafdb9dd92f74cc47cfc",
+  "versionName": "1.1.4-prototype",
+  "versionCode": 6,
   "date": "2026-11-11",
-  "application_changes": "Latest merged buyer/seller implementation; only version metadata changed for packaging.",
-  "test_isolation_fix": "Reset cached MarketRepository before each OrderTrackingTest fresh database; full suite now passes.",
+  "source_base_commit": "17aaedcca174e991bce72e0b3e4e3ae3c5251a62",
   "tests": {
     "android": {
-      "tests": 118,
+      "tests": 120,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -19,25 +17,27 @@
       "skipped": 0
     }
   },
-  "native_checks": [
-    "Upgrade from versionCode4 without clearing app data",
-    "Existing customer session restored through Room v5 to v6 migration",
-    "Updated marketplace, customer profile and Market Guide opened"
+  "changes": [
+    "Pin customer summary card to readable light surface in night mode; disable forced dark for this profile",
+    "Remove public Market administrator button",
+    "Owner long-press on role-screen emblem opens guarded administrator login; existing first-local-admin setup retained"
   ],
-  "native_limits": "This release has launch/navigation/upgrade smoke evidence, not a repeated full connected device walkthrough. The older 1.1.2 runtime report remains historical.",
-  "apk_matches_installed_sha256": "f77e4409b6be677964051b80ed89e3219cb9b506875a05f3d46ceb1067ce1e2f",
+  "native_checks": [
+    "customer_profile_readable_in_night_mode",
+    "welcome_without_public_admin_button",
+    "owner_entry_requires_credentials"
+  ],
+  "native_target": "API24 emulator; night mode exercised with AppCompat; physical Samsung not directly attached",
+  "apk_matches_installed_sha256": "c5dff8ccc5c21545d0b525b1cc5368920a6cd378b7472b954ead8053c9c5b463",
+  "accounts": "No embedded default admin/vendor password. Device-local accounts are created on that device by the user. Existing accounts/data are retained on upgrade.",
   "artifacts": {
-    "soweto-marketplace-1.1.3-debug.apk": {
-      "sha256": "f77e4409b6be677964051b80ed89e3219cb9b506875a05f3d46ceb1067ce1e2f",
-      "bytes": 8960927
+    "soweto-marketplace-1.1.4-debug.apk": {
+      "sha256": "c5dff8ccc5c21545d0b525b1cc5368920a6cd378b7472b954ead8053c9c5b463",
+      "bytes": 8961363
     },
-    "soweto-marketplace-1.1.3-screens.zip": {
-      "sha256": "4913d53d198057199578d96349cc6fe665a3b77c12685f53871ba2f9fe9c94f8",
-      "bytes": 178345
-    },
-    "soweto-java-shared-server-1.1.3.zip": {
-      "sha256": "eca1522669aebd557bed0550e3c9f553c2bf3260ae0e4c887621bc100ffe9295",
-      "bytes": 13114251
+    "soweto-marketplace-1.1.4-checks.zip": {
+      "sha256": "2fb8901f026f42d15e7fc082fb710ac123c69efd22608b70190ec31fa01ea8e6",
+      "bytes": 104537
     }
   }
 }

@@ -1,16 +1,12 @@
-# Latest APK: 1.1.3-prototype
+# Latest APK: 1.1.4-prototype
 
-VersionCode 5 packages the buyer/seller update merged into master at df9e8de (feature commit 1cdd0f3). The previous 1.1.2 APK predated those source changes, even though it remained in the download folder. Use this explicitly versioned download.
+VersionCode 6 fixes the customer-profile night-mode panel and removes the public administrator button. Owner access uses a long-press on the welcome emblem followed by actual administrator authentication.
 
-- [Latest APK](artifacts/soweto-marketplace-1.1.3-debug.apk)
-- [Actual emulator screenshots](artifacts/soweto-marketplace-1.1.3-screens.zip)
-- [Matching Java shared server](artifacts/soweto-java-shared-server-1.1.3.zip)
-- [Build and verification metadata](artifacts/latest-apk-build.json)
+- [Latest APK](artifacts/soweto-marketplace-1.1.4-debug.apk)
+- [Owner and vendor account setup](OWNER_ACCESS.md)
+- [Actual screenshots and checks](artifacts/soweto-marketplace-1.1.4-checks.zip)
+- [Verification metadata](artifacts/latest-apk-build.json)
 
-The merged source updates marketplace cards, seller inventory, Market Guide, checkout/receipts, account-role handling and order flows. Two demo photos are bundled; other remote demo photos can still show placeholders. The emblem and existing colour resources were retained. Application and server source remain Java; Android layouts remain XML.
+120 Android JVM tests and 19 server tests pass. Two selected API24 device tests pass for night-mode profile readability and owner-entry authentication. The downloaded APK checksum matches the installed APK. These are focused device checks; they do not claim a new full shared-market walkthrough. The Java server from 1.1.3 remains unchanged/compatible.
 
-Verification on 11 November 2026: 118 Android JVM tests and 19 Java server tests passed; debug APK, lint and server distribution builds completed. A full-suite failure exposed a cached DAO in the OrderTrackingTest fixture; resetting the repository for the fresh test database resolves it without changing application behaviour.
-
-The installed API24 APK was read back and its checksum matches the download. Upgrade preserved the existing customer account and opened the new marketplace, profile and Market Guide. This is smoke/upgrade evidence; do not treat the older 1.1.2 full device report as a new full device run for this release.
-
-Install over the previous debug APK to preserve data when Android accepts the same signing key. Do not uninstall merely to refresh the interface, because uninstalling removes local records. Choose local demo without a server, or use the matching server for shared mode. Payments remain simulated and guidance remains rule-based.
+Install over the existing app to retain local data. Your local-phone accounts must be created on that phone; there is no shipped universal owner password. See the setup guide before signing in. Existing versioned artifacts and historical reports remain available.
