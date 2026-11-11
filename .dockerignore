@@ -1,0 +1,14 @@
+.git
+.gradle
+**/build
+app
+marketplace-server
+Soweto_app
+docs
+.env
+.env.*
+**/*.sqlite
+**/*.sqlite-*
+**/*.db
+**/*.db-*
+local.properties

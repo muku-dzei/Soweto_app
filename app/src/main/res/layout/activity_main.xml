@@ -312,119 +312,150 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Category Chips -->
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:clipToPadding="false"
-                    android:scrollbars="none">
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/category_all"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_chip_selected"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="All"
-                            android:textColor="#183A2C"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/category_new_in"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_chip"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="New In"
-                            android:textColor="#334155"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/category_sale"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_chip"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="Sale"
-                            android:textColor="#334155"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/category_clothing"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_chip"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="Clothing"
-                            android:textColor="#334155"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/category_jewelry"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_chip"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="Jewellery"
-                            android:textColor="#334155"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/category_home"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_chip"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="Home &amp; Decor"
-                            android:textColor="#334155"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/category_food"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_chip"
-                            android:paddingLeft="16dp"
-                            android:paddingTop="10dp"
-                            android:paddingRight="16dp"
-                            android:paddingBottom="10dp"
-                            android:text="Food"
-                            android:textColor="#334155"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </HorizontalScrollView>
             </LinearLayout>
 
+            <!-- Filters belong to the shared marketplace, not one account role. -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:clipToPadding="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/category_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_chip_selected"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="All"
+                        android:textColor="#183A2C"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_new_in"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="New In"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_sale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Sale"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_clothing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Clothing"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_jewelry"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Jewellery"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_home"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Home &amp; Decor"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_food"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Food"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_games"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Games"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/category_electronics"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_chip"
+                        android:paddingLeft="16dp"
+                        android:paddingTop="10dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:text="Electronics"
+                        android:textColor="#334155"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView android:id="@+id/catalogModeNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:padding="12dp" android:background="@color/sand_100" android:textColor="@color/blue_800" android:textSize="13sp" />
             <TextView
                 android:id="@+id/tvSectionTitle"
                 android:layout_width="match_parent"

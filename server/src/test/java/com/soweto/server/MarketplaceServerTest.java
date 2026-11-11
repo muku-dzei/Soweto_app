@@ -52,6 +52,27 @@ public class MarketplaceServerTest {
         base = URI.create("http://127.0.0.1:" + server.getPort() + "/api/v1/");
     }
 
+    @Test public void publishedListingAppearsToIndependentCustomerClient() throws Exception {
+        Session vendor=register("SELLER","phone-a@example.test","Phone A store");
+        Session buyer=register("CUSTOMER","phone-b@example.test","Phone B customer");
+        Map<String,Object> listing=product("cross-phone-listing","Shared phone listing",65,8);
+        ok(201,call("POST","products",vendor.token,listing));
+        HttpClient secondPhone=HttpClient.newHttpClient();
+        HttpRequest refresh=HttpRequest.newBuilder(base.resolve("catalog"))
+                .header("Authorization","Bearer "+buyer.token).GET().build();
+        HttpResponse<String> first=secondPhone.send(refresh,HttpResponse.BodyHandlers.ofString());
+        assertEquals(200,first.statusCode());
+        JsonArray catalog=JsonParser.parseString(first.body()).getAsJsonObject().getAsJsonArray("products");
+        assertTrue(catalog.asList().stream().anyMatch(p->"cross-phone-listing".equals(p.getAsJsonObject().get("id").getAsString())));
+        listing.put("title","Updated from vendor phone");listing.put("stockQuantity",5);
+        ok(200,call("PUT","products/cross-phone-listing",vendor.token,listing));
+        HttpResponse<String> updated=secondPhone.send(refresh,HttpResponse.BodyHandlers.ofString());
+        assertTrue(updated.body().contains("Updated from vendor phone"));
+        ok(200,call("DELETE","products/cross-phone-listing",vendor.token,null));
+        HttpResponse<String> removed=secondPhone.send(refresh,HttpResponse.BodyHandlers.ofString());
+        assertFalse(removed.body().contains("cross-phone-listing"));
+    }
+
     @Test public void authenticationUsesSanitizedAccountsAndRevocableSessions() throws Exception {
         error(401, call("GET", "auth/me", null, null));
         Session seller = register("SELLER", "  Seller@Example.test  ", "A Maker");

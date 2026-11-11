@@ -1,0 +1,24 @@
+# Blueprint template only: not a deployed service.
+# Persistent disks require a paid plan. Check current Render pricing before creating.
+services:
+  - type: web
+    name: soweto-market-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    disk:
+      name: marketplace-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: MARKET_HOST
+        value: 0.0.0.0
+      - key: MARKET_PORT
+        value: "10000"
+      - key: MARKET_DB
+        value: /data/marketplace.sqlite
+      - key: MARKET_ADMIN_EMAIL
+        sync: false
+      - key: MARKET_ADMIN_PASSWORD
+        sync: false

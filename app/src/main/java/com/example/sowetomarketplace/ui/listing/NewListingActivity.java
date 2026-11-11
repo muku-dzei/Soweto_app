@@ -60,6 +60,11 @@ public class NewListingActivity extends AppCompatActivity {
         super.onCreate(state);
         if (!RoleGuard.requireSeller(this)) return;
         setContentView(R.layout.activity_new_listing);
+        ((TextView)findViewById(R.id.textListingVisibility)).setText(
+            com.example.sowetomarketplace.data.remote.RemoteConfig.enabled()
+            ? "Published products are shared with other phones using this market. Drafts remain private."
+            : "Local mode: this listing stays on this phone. Connect to a shared HTTPS market before creating a listing for other phones.");
+        ((TextView)findViewById(R.id.buttonPublishListing)).setText(com.example.sowetomarketplace.data.remote.RemoteConfig.enabled() ? "Publish to shared market" : "Publish on this phone");
         MarketRepository.init(this);
         draft = new ViewModelProvider(this).get(ListingDraftViewModel.class);
         if (state != null) restoreDraft(state);

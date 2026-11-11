@@ -18,7 +18,7 @@ public class ConnectionSettingsActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);setContentView(R.layout.activity_connection_settings);
         address=findViewById(R.id.editServerAddress);message=findViewById(R.id.textConnectionStatus);address.setText(RemoteConfig.baseUrl());
-        message.setText(RemoteConfig.enabled()?"Current market: "+RemoteConfig.baseUrl():"Current market: local demo on this device");
+        message.setText(RemoteConfig.enabled()?"Shared market: "+RemoteConfig.baseUrl()+"\nOther phones must use this same server address.":"Local mode: products stay on this phone. To share across different networks, deploy a public HTTPS server and connect every phone to it.");
         findViewById(R.id.buttonConnectMarket).setOnClickListener(v->connect());
         findViewById(R.id.buttonLocalMarket).setOnClickListener(v->select(""));
         findViewById(R.id.buttonConnectionBack).setOnClickListener(v->finish());

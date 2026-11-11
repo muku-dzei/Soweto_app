@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
             allProducts.addAll(products);
         }
         applyCategoryFilter();
-        TextView listings=findViewById(R.id.textVendorListingCount);if(listings!=null&&UserSession.get().isSeller())listings.setText(String.valueOf(allProducts.size()));
+
     };
     private ProductAdapter adapter;
     private LiveData<List<Product>> activeSource;
@@ -93,6 +93,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
         initViews();
+        ((TextView)findViewById(R.id.catalogModeNotice)).setText(
+            com.example.sowetomarketplace.data.remote.RemoteConfig.enabled()
+            ? "Shared market · published products can be seen on other phones using this server."
+            : "Sample catalog · local mode saves on this phone only. Connect to a shared market to share listings.");
         setupUserInterfaceForRole();
 
         RecyclerView recyclerView = findViewById(R.id.productList);
@@ -110,6 +114,8 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.category_clothing).setOnClickListener(v -> setCategory("CLOTHING"));
         findViewById(R.id.category_home).setOnClickListener(v -> setCategory("Home & Decor"));
         findViewById(R.id.category_food).setOnClickListener(v -> setCategory("Food"));
+        findViewById(R.id.category_games).setOnClickListener(v -> setCategory("Games"));
+        findViewById(R.id.category_electronics).setOnClickListener(v -> setCategory("Electronics"));
         findViewById(R.id.category_jewelry).setOnClickListener(v -> setCategory("JEWELRY"));
 
         com.google.android.material.textfield.TextInputEditText etSearchBox = findViewById(R.id.etSearchBox);
@@ -172,6 +178,9 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             if (id == R.id.tab_trends) {
+                tvSectionTitle.setText("Trending across the marketplace");
+                layoutSellerDashboard.setVisibility(View.GONE);
+                layoutCustomerView.setVisibility(View.GONE);
                 showProducts(MarketRepository.get().trends());
                 return true;
             }
@@ -193,6 +202,8 @@ public class MainActivity extends AppCompatActivity {
         loadDataForCurrentRole();
         if (getIntent().getBooleanExtra(EXTRA_SHOW_TRENDS, false)) bottomNav.setSelectedItemId(R.id.tab_trends);
         if (UserSession.get().isSeller()) {
+            MarketRepository.get().sellerProductsForAccount(UserSession.get().getAccountId()).observe(this,
+                mine -> ((TextView)findViewById(R.id.textVendorListingCount)).setText(String.valueOf(mine==null?0:mine.size())));
             new com.example.sowetomarketplace.data.insights.MarketInsightsRepository(this).vendorSummary(UserSession.get().getAccountId()).observe(this, summary -> {
                 ((TextView)findViewById(R.id.textVendorCompletedItems)).setText(String.valueOf(summary.completedItemCount));
                 ((TextView)findViewById(R.id.textVendorRevenue)).setText(String.format(Locale.ROOT,"ZMW %.2f",summary.revenueMinor/100d));
@@ -255,23 +266,19 @@ public class MainActivity extends AppCompatActivity {
             tvUserName.setText(session.getStoreName());
             layoutSellerDashboard.setVisibility(View.VISIBLE);
             layoutCustomerView.setVisibility(View.GONE);
-            tvSectionTitle.setText("My Store Products & Inventory");
+            tvSectionTitle.setText("Marketplace products · all sellers");
         } else {
             tvUserBadge.setVisibility(View.GONE);
             tvUserName.setText(session.getUserName());
             layoutSellerDashboard.setVisibility(View.GONE);
             layoutCustomerView.setVisibility(View.VISIBLE);
-            tvSectionTitle.setText("Trending Marketplace Products • Open Now First");
+            tvSectionTitle.setText("Marketplace products · open sellers first");
         }
     }
 
     private void loadDataForCurrentRole() {
-        UserSession session = UserSession.get();
-        if (session.isSeller()) {
-            showProducts(MarketRepository.get().sellerProductsForAccount(session.getAccountId()));
-        } else {
-            showProducts(MarketRepository.get().feed());
-        }
+        setupUserInterfaceForRole();
+        showProducts(MarketRepository.get().feed());
     }
 
     private void showProducts(LiveData<List<Product>> source) {
@@ -289,6 +296,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateCategoryChips() {
+        setCategoryChip(R.id.category_games, "Games".equals(selectedCategory));
+        setCategoryChip(R.id.category_electronics, "Electronics".equals(selectedCategory));
         setCategoryChip(R.id.category_all, "All".equals(selectedCategory));
         setCategoryChip(R.id.category_new_in, "NEW IN".equals(selectedCategory));
         setCategoryChip(R.id.category_sale, "SALE".equals(selectedCategory));
@@ -445,9 +454,9 @@ public class MainActivity extends AppCompatActivity {
             holder.categoryText.setVisibility(session.isSeller() ? View.VISIBLE : View.GONE);
             holder.availabilityText.setVisibility(session.isSeller() ? View.VISIBLE : View.GONE);
             boolean purchasable = CartRepository.canPurchase(product);
-            holder.availabilityText.setText(product.sellerAccountId == null
-                    ? (purchasable ? "Demo listing · " + product.stockQuantity + " available" : "Example listing")
-                    : product.stockQuantity + " " + product.priceUnit + " available");
+            holder.availabilityText.setText(purchasable
+                    ? "In stock · " + product.stockQuantity + " " + product.priceUnit + " available"
+                    : "Currently unavailable");
 
             if (holder.tvOperatingHours != null) {
                 holder.tvOperatingHours.setText(product.operatingHoursText());
@@ -456,7 +465,7 @@ public class MainActivity extends AppCompatActivity {
             if (holder.btnBuy != null) {
                 holder.btnBuy.setVisibility(UserSession.get().isSeller() ? View.GONE : View.VISIBLE);
                 holder.btnBuy.setEnabled(purchasable);
-                holder.btnBuy.setText(purchasable ? "Add to cart" : product.sellerAccountId == null ? "Example" : "Unavailable");
+                holder.btnBuy.setText(purchasable ? "Add to cart" : "Unavailable");
                 holder.btnBuy.setOnClickListener(v -> {
                     CartRepository cart = CartRepository.get();
                     int before = cart.getTotalItemCount();

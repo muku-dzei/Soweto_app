@@ -83,7 +83,7 @@ Bootstrap does not replace an existing password or promote an existing Customer/
 
 For two physical devices, connect both and the server computer to the same reachable LAN, allow the configured server port through the computer's firewall, and enter the same computer address in each app, for example `http://192.168.1.10:8080`. An Android emulator on the server computer uses `http://10.0.2.2:8080`. A phone's `localhost` points to the phone itself.
 
-The debug app accepts local-network HTTP addresses; HTTPS is required for nonlocal addresses. The supplied server runs on your computer. Public hosting, HTTPS deployment and app-store publication are outside this deliverable.
+The debug app accepts local-network HTTP addresses; HTTPS is required for nonlocal addresses. The supplied server runs on your computer. Public hosting instructions and a persistent Docker deployment template are supplied in [the hosting guide](docs/PUBLIC_HOSTING.md). No public service has been deployed; app-store publication remains separate.
 
 ## Build and verify
 
@@ -106,12 +106,13 @@ Prepared deliverables:
 - [Owner login and vendor insights setup](docs/OWNER_ACCESS.md)
 - [Profile/owner-access screenshots and checks — 1.1.4](docs/artifacts/soweto-marketplace-1.1.4-checks.zip)
 
-Use the [latest APK and release record](docs/LATEST_APK.md) for the buyer/seller update and profile/owner-access fixes. Earlier versioned artifacts and verification records describe their original builds.
+Use the [latest APK and release record](docs/LATEST_APK.md) for marketplace ownership fixes, expanded catalog, shared-hosting setup and profile/owner-access fixes. Earlier versioned artifacts and verification records describe their original builds.
 
-- [Latest actual screenshots](docs/artifacts/soweto-marketplace-1.1.3-screens.zip)
-- [Matching Java server — 1.1.3](docs/artifacts/soweto-java-shared-server-1.1.3.zip)
+- [Latest actual screenshots and checks — 1.1.5](docs/artifacts/soweto-marketplace-1.1.5-checks.zip)
+- [Matching Java server — 1.1.5](docs/artifacts/soweto-java-shared-server-1.1.5.zip)
 
-- [Latest debug APK — 1.1.4](docs/artifacts/soweto-marketplace-1.1.4-debug.apk)
+- [Latest debug APK — 1.1.5](docs/artifacts/soweto-marketplace-1.1.5-debug.apk)
+- [Public hosting setup](docs/PUBLIC_HOSTING.md) · [Downloadable PDF](docs/artifacts/soweto-public-hosting-guide.pdf)
 - [Earlier layout-render archive (demo fixtures)](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
 - [Actual Android emulator screenshots and runtime checks](docs/artifacts/soweto-marketplace-device-checks.zip)
 - [Runtime validation and Android 7 registration fix](docs/RUNTIME_VALIDATION.md)

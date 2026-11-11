@@ -60,7 +60,8 @@ public class SchemaFiveMigrationTest {
             assertNull(migrated.orderDao().completedCustomerItem("item", "seller"));
             assertEquals(1, migrated.cartDao().itemsSync("buyer").size());
             assertNotNull(migrated.customerDao().favorite("buyer", "maize"));
-            assertEquals(7, migrated.categoryDao().allSync().size());
+            assertEquals(8, migrated.categoryDao().allSync().size());
+            assertNotNull(migrated.categoryDao().byName("Games"));
             assertTrue(migrated.reviewDao().allSync().isEmpty());
             assertTrue(migrated.activityEventDao().allSync().isEmpty());
         } finally { migrated.close(); context.deleteDatabase(name); }

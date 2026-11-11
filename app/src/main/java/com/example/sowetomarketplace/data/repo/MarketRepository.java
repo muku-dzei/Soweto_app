@@ -65,7 +65,7 @@ public class MarketRepository {
         return Transformations.map(feed(), products -> {
             List<Product> sorted = new ArrayList<>(products);
             sorted.sort((a, b) -> Integer.compare(b.likes, a.likes));
-            return new ArrayList<>(sorted.subList(0, Math.min(3, sorted.size())));
+            return sorted;
         });
     }
     public LiveData<List<Product>> sellerProducts(String sellerName) {

@@ -1,12 +1,17 @@
-# Latest APK: 1.1.4-prototype
+# Latest APK: 1.1.5-prototype
 
-VersionCode 6 fixes the customer-profile night-mode panel and removes the public administrator button. Owner access uses a long-press on the welcome emblem followed by actual administrator authentication.
+VersionCode 7 separates public marketplace discovery from owned vendor inventory. Home and Trends browse other sellers; My Store contains only the signed-in vendor’s products. Trends shows the full available ranked feed. Games, shawarma, eggs and electronics join the local sample catalog, using bundled illustrations. Product cards show stock instead of repeated “Demo listing” labels; the sample catalog and simulated-payment notices remain.
 
-- [Latest APK](artifacts/soweto-marketplace-1.1.4-debug.apk)
+- [Install APK](artifacts/soweto-marketplace-1.1.5-debug.apk)
+- [Actual Android screenshots and verification](artifacts/soweto-marketplace-1.1.5-checks.zip)
+- [Browse screenshots](images/catalog-1.1.5/README.md)
+- [Public hosting instructions](PUBLIC_HOSTING.md) · [PDF](artifacts/soweto-public-hosting-guide.pdf)
+- [Matching Java server](artifacts/soweto-java-shared-server-1.1.5.zip)
 - [Owner and vendor account setup](OWNER_ACCESS.md)
-- [Actual screenshots and checks](artifacts/soweto-marketplace-1.1.4-checks.zip)
 - [Verification metadata](artifacts/latest-apk-build.json)
 
-120 Android JVM tests and 19 server tests pass. Two selected API24 device tests pass for night-mode profile readability and owner-entry authentication. The downloaded APK checksum matches the installed APK. These are focused device checks; they do not claim a new full shared-market walkthrough. The Java server from 1.1.3 remains unchanged/compatible.
+123 Android JVM tests and 20 server tests pass. The API24 native vendor discovery test passes six screenshot checkpoints: marketplace games, trending food/electronics, private owned shelf and publishing visibility. The packaged APK checksum matches the installed emulator APK. Independent HTTP clients and a Java 17 Docker runtime pass sharing, update, deletion and persistent-volume restart checks.
 
-Install over the existing app to retain local data. Your local-phone accounts must be created on that phone; there is no shipped universal owner password. See the setup guide before signing in. Existing versioned artifacts and historical reports remain available.
+**Worldwide sharing is not deployed yet.** Follow the hosting guide to create a persistent public HTTPS server, then connect every phone to the same URL and register shared accounts. Local demo saves only on that phone. Existing local accounts/listings are not automatically uploaded. The standalone server source build passes; a full source Docker build was blocked by container DNS in this workspace and must complete on the hosting provider. Two physical phones on different networks have not been tested against a public deployment.
+
+Install over the existing app to retain local data. The emblem and brand colors remain. There is no universal administrator password. Earlier versioned artifacts remain as historical evidence.

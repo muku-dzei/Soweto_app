@@ -27,3 +27,5 @@ Vendor sales insights and the administrator dashboard are separate. Admin status
 ## Profile repair
 
 The blank green panel was a night-theme background/text contrast conflict. The summary now keeps its readable card surface while showing favourites, delivery address and orders. The logo, colour resource values and existing records are preserved. Night-mode contrast regression and emulator checks pass; the physical Samsung screenshot device was not directly connected.
+
+For cross-phone use on different networks, follow [Public hosting and phone setup](PUBLIC_HOSTING.md). Local owner/vendor logins do not automatically exist on that server.

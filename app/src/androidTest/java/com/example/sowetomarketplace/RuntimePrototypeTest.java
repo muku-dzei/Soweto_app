@@ -77,6 +77,46 @@ public class RuntimePrototypeTest {
     private boolean credentialsVisible;
     private String activeStep = "launch";
 
+    @Test public void vendorMarketplaceDiscoveryAndOwnedShelf() throws Exception {
+        runWithEvidence(() -> {
+            Intent entry=target().getPackageManager().getLaunchIntentForPackage(target().getPackageName());
+            entry.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            target().startActivity(entry);
+            await(withId(R.id.tvUserName));
+            tap(withId(R.id.tab_profile));
+            if (exists(withId(R.id.btnLogoutCustomer))) signOut(false);
+            else { await(withId(R.id.btnLogoutVendor)); signOut(true); }
+            register(R.id.vendorButton,vendorEmail,"Catalog Vendor","Presentation Store",false);
+            await(withId(R.id.tvSectionTitle));
+            onView(withId(R.id.tvSectionTitle)).check(matches(withText(containsString("Marketplace products"))));
+            tap(withId(R.id.category_games));
+            await(withText("Wireless Game Controller"));
+            onView(withText("Wireless Game Controller")).perform(reveal());
+            checkpoint("vendor_home_games_from_marketplace");
+            tap(withId(R.id.category_all));
+            tap(withId(R.id.tab_trends));
+            onView(withId(R.id.tvSectionTitle)).check(matches(withText(containsString("Trending across"))));
+            assertHidden(R.id.layoutSellerDashboard);
+            tap(withId(R.id.category_food));
+            await(withText("Chicken Shawarma Wrap"));
+            onView(withText("Chicken Shawarma Wrap")).perform(reveal());
+            checkpoint("trending_food_from_other_stores");
+            tap(withId(R.id.category_electronics));
+            await(withText("Android Smartphone"));
+            onView(withText("Android Smartphone")).perform(reveal());
+            checkpoint("trending_electronics");
+            tap(withId(R.id.tab_profile));
+            await(withId(R.id.btnNewListing));
+            await(withText(containsString("No listings in this group")));
+            assertFalse("Other merchants must not become owned inventory",exists(withText("Chicken Shawarma Wrap")));
+            checkpoint("owned_shelf_excludes_other_merchants");
+            tap(withId(R.id.btnNewListing));
+            await(withId(R.id.textListingVisibility));
+            onView(withId(R.id.textListingVisibility)).check(matches(withText(containsString("stays on this phone"))));
+            checkpoint("listing_visibility_explained_before_publish");
+        });
+    }
+
     @Test public void customerProfileNightModeContrast() throws Exception {
         runWithEvidence(() -> {
             Intent launch=target().getPackageManager().getLaunchIntentForPackage(target().getPackageName());
@@ -491,6 +531,17 @@ public class RuntimePrototypeTest {
             @Override public Matcher<View> getConstraints() { return isAssignableFrom(View.class); }
             @Override public String getDescription() { return "scroll the real parent to reveal this control"; }
             @Override public void perform(UiController ui, View view) {
+                // Nested vertical + horizontal scrolling needs both parents revealed.
+                android.view.ViewParent parent=view.getParent();
+                while(parent!=null) {
+                    if(parent instanceof android.widget.HorizontalScrollView) {
+                        android.widget.HorizontalScrollView scroll=(android.widget.HorizontalScrollView)parent;
+                        Rect bounds=new Rect(0,0,view.getWidth(),view.getHeight());
+                        scroll.offsetDescendantRectToMyCoords(view,bounds);
+                        scroll.scrollTo(Math.max(0,scroll.getScrollX()+bounds.left-scroll.getPaddingLeft()),scroll.getScrollY());
+                    }
+                    parent=parent.getParent();
+                }
                 view.requestRectangleOnScreen(new Rect(0, 0, view.getWidth(), view.getHeight()), true);
                 ui.loopMainThreadUntilIdle();
                 ui.loopMainThreadForAtLeast(150);

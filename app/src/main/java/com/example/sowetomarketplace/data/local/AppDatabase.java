@@ -119,7 +119,7 @@ public abstract class AppDatabase extends RoomDatabase {
     };
 
     private static void seedCategories(SupportSQLiteDatabase db) {
-        String[] names = {"Food", "Fashion", "Home & Decor", "Electronics", "Beauty", "Jewelry", "Other"};
+        String[] names = {"Food", "Fashion", "Home & Decor", "Electronics", "Beauty", "Jewelry", "Other", "Games"};
         for (int i = 0; i < names.length; i++) {
             db.execSQL("INSERT OR IGNORE INTO categories (categoryId, name) VALUES (?, ?)",
                     new Object[]{"category-" + i, names[i]});
@@ -132,24 +132,58 @@ public abstract class AppDatabase extends RoomDatabase {
             super.onCreate(db);
             seedCategories(db);
             if (!com.example.sowetomarketplace.data.remote.RemoteConfig.enabled()) {
-                for(ProductEntity product:getInitialProducts()) {
+                for(ProductEntity product:getInitialProducts()) insertSampleProduct(db, product);
+            }
+        }
+        @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
+            super.onOpen(db);
+            if (!com.example.sowetomarketplace.data.remote.RemoteConfig.enabled()) {
+                for (Product product : additionalCatalogProducts()) insertSampleProduct(db, ProductEntity.fromDomain(product));
+            }
+        }
+    };
+
+    private static void insertSampleProduct(SupportSQLiteDatabase db, ProductEntity product) {
                     android.content.ContentValues row=new android.content.ContentValues();
                     row.put("id",product.id);row.put("title",product.title);row.put("description",product.description);row.put("category",product.category);
                     row.put("price",product.price);row.put("currency",product.currency);row.put("imageUrl",product.imageUrl);row.put("sellerName",product.sellerName);row.put("sellerAvatarUrl",product.sellerAvatarUrl);
                     row.put("likes",product.likes);row.put("comments",product.comments);row.put("aiTagged",product.aiTagged?1:0);row.put("openingHour",product.openingHour);row.put("closingHour",product.closingHour);
                     row.put("stockQuantity",product.stockQuantity);row.put("listingStatus",product.listingStatus);row.put("pickupEnabled",product.pickupEnabled?1:0);row.put("deliveryEnabled",product.deliveryEnabled?1:0);
                     row.put("isDraft",product.isDraft?1:0);row.put("sellerLocation",product.sellerLocation);row.put("rating",product.rating);row.put("sellerAccountId",product.sellerAccountId);row.put("updatedAt",product.updatedAt);row.put("priceUnit",product.priceUnit);
-                    db.insert("products",android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,row);
-                }
-            }
-        }
-    };
+                    db.insert("products",android.database.sqlite.SQLiteDatabase.CONFLICT_IGNORE,row);
+    }
 
     private static List<ProductEntity> getInitialProducts() {
-        List<Product> products = sampleFeed(); products.addAll(sampleTrends());
+        List<Product> products = sampleFeed(); products.addAll(sampleTrends()); products.addAll(additionalCatalogProducts());
         List<ProductEntity> entities = new ArrayList<>();
         for (Product product : products) entities.add(ProductEntity.fromDomain(product));
         return entities;
+    }
+
+    private static List<Product> additionalCatalogProducts() {
+        List<Product> list = new ArrayList<>();
+        Product shawarma=new Product("catalog-shawarma","Chicken Shawarma Wrap","Freshly prepared wrap. One item per serving.","Food",65,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_wrap","Market Kitchen",null,0,0,false,0,24);
+        shawarma.stockQuantity=12; shawarma.updatedAt=System.currentTimeMillis(); list.add(shawarma);
+        Product eggs=new Product("catalog-eggs","Farm Eggs (tray of 30)","One item is one tray containing 30 eggs.","Food",90,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_eggs","Market Groceries",null,0,0,false,0,24);
+        eggs.stockQuantity=10; eggs.updatedAt=System.currentTimeMillis(); list.add(eggs);
+        Product controller=new Product("catalog-controller","Wireless Game Controller","Wireless controller for compatible games and devices.","Games",450,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_controller","Market Games",null,0,0,false,0,24);
+        controller.stockQuantity=8; controller.updatedAt=System.currentTimeMillis(); list.add(controller);
+        Product chess=new Product("catalog-chess","Chess Board Set","Board and complete set of chess pieces.","Games",180,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_chess","Market Games",null,0,0,false,0,24);
+        chess.stockQuantity=10; chess.updatedAt=System.currentTimeMillis(); list.add(chess);
+        Product phone=new Product("catalog-phone","Android Smartphone","Everyday smartphone. Sample configuration for catalog browsing.","Electronics",1800,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_phone","Market Electronics",null,0,0,false,0,24);
+        phone.stockQuantity=4; phone.updatedAt=System.currentTimeMillis(); list.add(phone);
+        Product headphones=new Product("catalog-headphones","Wireless Headphones","Over-ear headphones for music and games.","Electronics",300,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_headphones","Market Electronics",null,0,0,false,0,24);
+        headphones.stockQuantity=18; headphones.updatedAt=System.currentTimeMillis(); list.add(headphones);
+        Product laptop=new Product("catalog-laptop","Everyday Laptop","Portable laptop for study and everyday computing.","Electronics",4500,"ZMW",
+            "android.resource://com.example.sowetomarketplace/drawable/catalog_laptop","Market Electronics",null,0,0,false,0,24);
+        laptop.stockQuantity=3; laptop.updatedAt=System.currentTimeMillis(); list.add(laptop);
+        return list;
     }
 
     private static List<Product> sampleFeed() {
