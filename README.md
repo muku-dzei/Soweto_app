@@ -22,7 +22,7 @@ Payments are simulated: neither cash nor mobile-money selection transfers funds.
 | Area | Implementation |
 |---|---|
 | Android source | Java 17 and XML Views; AndroidX and Material Components |
-| Android storage | Room v5; account/connection settings in SharedPreferences |
+| Android storage | Room v6; account/connection settings in SharedPreferences |
 | Shared server | Java 17, JDK HttpServer, JDBC SQLite and Gson |
 | Images | Android camera/gallery and Coil; shared uploads stored by the server |
 | Tests | JUnit, Robolectric, Espresso on Android, and real HTTP/server integration tests |
@@ -48,7 +48,7 @@ On the role screen, select **Choose local or shared market**. Changing markets s
 | **Use local demo** | This device's Room database | Offline flow review; switch roles on the same device |
 | **Connect to shared market** | Your Java server's SQLite database; Room holds a device cache | A trader and customer using different devices |
 
-Built-in example cards are labelled **Example listing** and are read-only. Create a Vendor listing to demonstrate a purchase and its fulfilment.
+Built-in examples support local demo purchases and simulated tracking; they do not represent real sellers or payments. Create an owned Vendor listing to demonstrate fulfilment between separate vendor and customer accounts.
 
 Local demo accounts are created on that device. To create the first local administrator, choose **Market administrator** while in local mode and complete the initial setup form with your own name, email and password. Later administrator visits use sign-in. Public Customer/Trader registration cannot grant administrator access.
 
@@ -103,7 +103,12 @@ The generated APK is `app/build/outputs/apk/debug/app-debug.apk`. Test reports a
 
 Prepared deliverables:
 
-- [Proposal-completion debug APK](docs/artifacts/soweto-marketplace-proposal-complete-debug.apk)
+Use the [latest APK and release record](docs/LATEST_APK.md) for the buyer/seller update. Earlier versioned artifacts and verification records describe their original builds.
+
+- [Latest actual screenshots](docs/artifacts/soweto-marketplace-1.1.3-screens.zip)
+- [Matching Java server — 1.1.3](docs/artifacts/soweto-java-shared-server-1.1.3.zip)
+
+- [Latest debug APK — 1.1.3](docs/artifacts/soweto-marketplace-1.1.3-debug.apk)
 - [Earlier layout-render archive (demo fixtures)](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
 - [Actual Android emulator screenshots and runtime checks](docs/artifacts/soweto-marketplace-device-checks.zip)
 - [Runtime validation and Android 7 registration fix](docs/RUNTIME_VALIDATION.md)

@@ -42,6 +42,8 @@ public class OrderTrackingTest {
     @Before public void setup() throws Exception {
         awaitDatabase();
         AppDatabase.resetForTests();
+        // The repository caches a DAO; bind it to this test's fresh database.
+        com.example.sowetomarketplace.data.repo.MarketRepository.resetForTests();
         RuntimeEnvironment.getApplication().deleteDatabase("soweto_market_database");
         db = AppDatabase.getDatabase(RuntimeEnvironment.getApplication());
         UserSession.get().loginAsSeller("Vendor", "vendor@tracking.test", "Tracking store");

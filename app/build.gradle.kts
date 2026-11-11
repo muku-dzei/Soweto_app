@@ -10,8 +10,8 @@ android {
         applicationId = "com.example.sowetomarketplace"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.1.2-prototype"
+        versionCode = 5
+        versionName = "1.1.3-prototype"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

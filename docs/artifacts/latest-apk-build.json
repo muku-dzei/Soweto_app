@@ -1,0 +1,43 @@
+{
+  "versionName": "1.1.3-prototype",
+  "versionCode": 5,
+  "source_base_commit": "df9e8dec5cea65b95498dafdb9dd92f74cc47cfc",
+  "date": "2026-11-11",
+  "application_changes": "Latest merged buyer/seller implementation; only version metadata changed for packaging.",
+  "test_isolation_fix": "Reset cached MarketRepository before each OrderTrackingTest fresh database; full suite now passes.",
+  "tests": {
+    "android": {
+      "tests": 118,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "server": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "native_checks": [
+    "Upgrade from versionCode4 without clearing app data",
+    "Existing customer session restored through Room v5 to v6 migration",
+    "Updated marketplace, customer profile and Market Guide opened"
+  ],
+  "native_limits": "This release has launch/navigation/upgrade smoke evidence, not a repeated full connected device walkthrough. The older 1.1.2 runtime report remains historical.",
+  "apk_matches_installed_sha256": "f77e4409b6be677964051b80ed89e3219cb9b506875a05f3d46ceb1067ce1e2f",
+  "artifacts": {
+    "soweto-marketplace-1.1.3-debug.apk": {
+      "sha256": "f77e4409b6be677964051b80ed89e3219cb9b506875a05f3d46ceb1067ce1e2f",
+      "bytes": 8960927
+    },
+    "soweto-marketplace-1.1.3-screens.zip": {
+      "sha256": "4913d53d198057199578d96349cc6fe665a3b77c12685f53871ba2f9fe9c94f8",
+      "bytes": 178345
+    },
+    "soweto-java-shared-server-1.1.3.zip": {
+      "sha256": "eca1522669aebd557bed0550e3c9f553c2bf3260ae0e4c887621bc100ffe9295",
+      "bytes": 13114251
+    }
+  }
+}
