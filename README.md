@@ -108,10 +108,10 @@ Prepared deliverables:
 
 Use the [latest APK and release record](docs/LATEST_APK.md) for marketplace ownership fixes, expanded catalog, shared-hosting setup and profile/owner-access fixes. Earlier versioned artifacts and verification records describe their original builds.
 
-- [Latest actual screenshots and checks — 1.1.5](docs/artifacts/soweto-marketplace-1.1.5-checks.zip)
+- [Latest actual screenshots and checks — 1.1.6](docs/artifacts/soweto-marketplace-1.1.6-checks.zip)
 - [Matching Java server — 1.1.5](docs/artifacts/soweto-java-shared-server-1.1.5.zip)
 
-- [Latest debug APK — 1.1.5](docs/artifacts/soweto-marketplace-1.1.5-debug.apk)
+- [Latest debug APK — 1.1.6](docs/artifacts/soweto-marketplace-1.1.6-debug.apk)
 - [Public hosting setup](docs/PUBLIC_HOSTING.md) · [Downloadable PDF](docs/artifacts/soweto-public-hosting-guide.pdf)
 - [Earlier layout-render archive (demo fixtures)](docs/artifacts/soweto-marketplace-proposal-complete-screens.zip)
 - [Actual Android emulator screenshots and runtime checks](docs/artifacts/soweto-marketplace-device-checks.zip)

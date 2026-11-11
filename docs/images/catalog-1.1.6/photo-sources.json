@@ -1,0 +1,42 @@
+{
+  "source": "User-supplied ZIP: ChatGPT Image Nov 12, 2026, 12_06_06 AM.zip",
+  "processing": "Original PNG bytes copied without edits. Square card framing uses existing Android image scale behavior.",
+  "usage_terms": "Uploaded by the user; original photographer and external license not supplied or independently verified.",
+  "photos": [
+    {
+      "resource": "catalog_wrap",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_06_39 AM.png",
+      "sha256": "59f4b459e184ef8d96d376d92a375bbb5f1ea9b14ec09774c7471c9ca2d04393"
+    },
+    {
+      "resource": "catalog_eggs",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_05_54 AM.png",
+      "sha256": "a3a0aea523492db4bc45fe547d0561c1938bc0da49d465ff7c89e1a935256114"
+    },
+    {
+      "resource": "catalog_controller",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_06_06 AM.png",
+      "sha256": "0f171d4c1dfa97ae8d398d08dcf708ff55500bfc713baab541e41cecb937cbe0"
+    },
+    {
+      "resource": "catalog_chess",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_06_12 AM.png",
+      "sha256": "9dabaa4cd7744608293eeefbfceed6c5904d04ec2f56bd724106b899f8568850"
+    },
+    {
+      "resource": "catalog_phone",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_06_17 AM.png",
+      "sha256": "895ca89fc299fe015f35607a73427029d6488a536327c05c0be56dcc9b7ba3ad"
+    },
+    {
+      "resource": "catalog_headphones",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_06_23 AM.png",
+      "sha256": "a66c5bae22ae34c5f0bc3eae4b391a75b579148c3e1249a2ca9916fd7095f1f7"
+    },
+    {
+      "resource": "catalog_laptop",
+      "uploaded_filename": "ChatGPT Image Nov 12, 2026, 12_06_28 AM.png",
+      "sha256": "044c68bb8d11cffc9e72a47b3e6240c7e213596cbe51989b96b1da861ef3451f"
+    }
+  ]
+}

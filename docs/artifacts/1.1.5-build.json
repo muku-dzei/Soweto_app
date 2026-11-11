@@ -1,0 +1,66 @@
+{
+  "versionName": "1.1.5-prototype",
+  "versionCode": 7,
+  "date": "2026-11-11",
+  "source_base_commit": "b35a968b00f73bd8fa199e2df3cbf5cc9e429c31",
+  "tests": {
+    "android": {
+      "tests": 123,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "server": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "changes": [
+    "Marketplace and Trends browse all sellers; My Store remains owned inventory",
+    "Games, shawarma, eggs and electronics added to local sample catalog",
+    "Stock labels replace repetitive Demo listing wording; sample and payment notices remain",
+    "Clear local versus shared publishing status and public hosting configuration"
+  ],
+  "native_checks": {
+    "tests_passed": 1,
+    "checkpoints": 6,
+    "target": "API24 emulator",
+    "run_id": "1794421742086"
+  },
+  "shared_server_checks": {
+    "passed": true,
+    "checks": [
+      "Java17 runtime container healthy",
+      "Separate buyer client sees seller publication",
+      "Separate buyer client sees stock edit after refresh",
+      "Accounts, session and product survive container restart with persistent volume",
+      "Buyer no longer sees deleted publication"
+    ],
+    "clients": "Independent vendor/customer HTTP clients",
+    "scope": "Local Docker runtime and persistent volume, not public internet deployment",
+    "image": "soweto-market-runtime:1.1.5"
+  },
+  "deployment_status": "No public server deployed. Full source Docker build blocked by container DNS; standalone Gradle build and Java17 runtime container passed. Follow PUBLIC_HOSTING.md.",
+  "apk_matches_installed_sha256": "dd642f0bf18a97f96908a35401bdc6b8906a7a93220575e9beee76f897f41a3d",
+  "accounts": "No embedded default owner password. Existing local accounts/data retained on upgrade; shared accounts must be registered on the server.",
+  "artifacts": {
+    "soweto-marketplace-1.1.5-debug.apk": {
+      "sha256": "dd642f0bf18a97f96908a35401bdc6b8906a7a93220575e9beee76f897f41a3d",
+      "bytes": 8987427
+    },
+    "soweto-marketplace-1.1.5-checks.zip": {
+      "sha256": "37f1ea3684aaf8d6d83791b32884d795966917514c6060cd56b2b73f0b3ce707",
+      "bytes": 244392
+    },
+    "soweto-java-shared-server-1.1.5.zip": {
+      "sha256": "7bff4aacae59ac676784a53997911d6d22e4eaa269bd109370656e78f7d908a7",
+      "bytes": 13122123
+    },
+    "soweto-public-hosting-guide.pdf": {
+      "sha256": "870fbe515d02d774d44e5c2be24ecea37e9143d4930aaf24e456f1def466672a",
+      "bytes": 49776
+    }
+  }
+}

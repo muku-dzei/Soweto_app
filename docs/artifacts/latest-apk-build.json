@@ -1,58 +1,51 @@
 {
-  "versionName": "1.1.5-prototype",
-  "versionCode": 7,
-  "date": "2026-11-11",
-  "source_base_commit": "b35a968b00f73bd8fa199e2df3cbf5cc9e429c31",
+  "versionName": "1.1.6-prototype",
+  "versionCode": 8,
+  "date": "2026-11-12",
+  "source_base_commit": "f76bcd20adf7aafff58f980e6bcc80c984e9637d",
+  "changes": [
+    "Replace seven local sample catalog illustrations with the exact user-uploaded PNG photographs",
+    "Retain stable resource names for existing local catalogs; no database or vendor-image override changes",
+    "Emblem, colors, prices, stock and application behavior unchanged"
+  ],
   "tests": {
     "android": {
       "tests": 123,
       "failures": 0,
       "errors": 0,
       "skipped": 0
-    },
-    "server": {
-      "tests": 20,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
     }
   },
-  "changes": [
-    "Marketplace and Trends browse all sellers; My Store remains owned inventory",
-    "Games, shawarma, eggs and electronics added to local sample catalog",
-    "Stock labels replace repetitive Demo listing wording; sample and payment notices remain",
-    "Clear local versus shared publishing status and public hosting configuration"
-  ],
+  "build": "Debug APK, Android test APK and lintDebug completed successfully",
   "native_checks": {
     "tests_passed": 1,
-    "checkpoints": 6,
     "target": "API24 emulator",
-    "run_id": "1794421742086"
-  },
-  "shared_server_checks": {
-    "passed": true,
-    "checks": [
-      "Java17 runtime container healthy",
-      "Separate buyer client sees seller publication",
-      "Separate buyer client sees stock edit after refresh",
-      "Accounts, session and product survive container restart with persistent volume",
-      "Buyer no longer sees deleted publication"
+    "run_id": "1794435030843",
+    "checkpoints": [
+      "vendor_signed_out",
+      "vendor_home_games_from_marketplace",
+      "chess_photo",
+      "trending_food_from_other_stores",
+      "eggs_photo",
+      "trending_electronics",
+      "laptop_photo",
+      "owned_shelf_excludes_other_merchants",
+      "listing_visibility_explained_before_publish"
     ],
-    "clients": "Independent vendor/customer HTTP clients",
-    "scope": "Local Docker runtime and persistent volume, not public internet deployment",
-    "image": "soweto-market-runtime:1.1.5"
+    "visual_review": "Photos visually inspected in food, games and electronics screenshots"
   },
-  "deployment_status": "No public server deployed. Full source Docker build blocked by container DNS; standalone Gradle build and Java17 runtime container passed. Follow PUBLIC_HOSTING.md.",
-  "apk_matches_installed_sha256": "dd642f0bf18a97f96908a35401bdc6b8906a7a93220575e9beee76f897f41a3d",
-  "accounts": "No embedded default owner password. Existing local accounts/data retained on upgrade; shared accounts must be registered on the server.",
+  "server": "Unchanged from 1.1.5. Historical server test results are in 1.1.5-build.json; not rerun for this asset update.",
+  "deployment_status": "Public HTTPS server not deployed. Local demo remains phone-local. See PUBLIC_HOSTING.md.",
+  "apk_matches_installed_sha256": "d6a50045f0e7cc5d521a21d3d7969f40d25a0687f0e32f9476546f66f0687ea3",
+  "photo_sources": "../images/catalog-1.1.6/photo-sources.json",
   "artifacts": {
-    "soweto-marketplace-1.1.5-debug.apk": {
-      "sha256": "dd642f0bf18a97f96908a35401bdc6b8906a7a93220575e9beee76f897f41a3d",
-      "bytes": 8987427
+    "soweto-marketplace-1.1.6-debug.apk": {
+      "sha256": "d6a50045f0e7cc5d521a21d3d7969f40d25a0687f0e32f9476546f66f0687ea3",
+      "bytes": 11419727
     },
-    "soweto-marketplace-1.1.5-checks.zip": {
-      "sha256": "37f1ea3684aaf8d6d83791b32884d795966917514c6060cd56b2b73f0b3ce707",
-      "bytes": 244392
+    "soweto-marketplace-1.1.6-checks.zip": {
+      "sha256": "62eaa3387d897e7d08d4af3a4c75e2b23128d19957dadebe7b4f71b83b3ea8e8",
+      "bytes": 896956
     },
     "soweto-java-shared-server-1.1.5.zip": {
       "sha256": "7bff4aacae59ac676784a53997911d6d22e4eaa269bd109370656e78f7d908a7",

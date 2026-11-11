@@ -93,6 +93,8 @@ public class RuntimePrototypeTest {
             await(withText("Wireless Game Controller"));
             onView(withText("Wireless Game Controller")).perform(reveal());
             checkpoint("vendor_home_games_from_marketplace");
+            onView(withText("Chess Board Set")).perform(reveal());
+            checkpoint("chess_photo");
             tap(withId(R.id.category_all));
             tap(withId(R.id.tab_trends));
             onView(withId(R.id.tvSectionTitle)).check(matches(withText(containsString("Trending across"))));
@@ -101,10 +103,14 @@ public class RuntimePrototypeTest {
             await(withText("Chicken Shawarma Wrap"));
             onView(withText("Chicken Shawarma Wrap")).perform(reveal());
             checkpoint("trending_food_from_other_stores");
+            onView(withText("Farm Eggs (tray of 30)")).perform(reveal());
+            checkpoint("eggs_photo");
             tap(withId(R.id.category_electronics));
             await(withText("Android Smartphone"));
             onView(withText("Android Smartphone")).perform(reveal());
             checkpoint("trending_electronics");
+            onView(withText("Everyday Laptop")).perform(reveal());
+            checkpoint("laptop_photo");
             tap(withId(R.id.tab_profile));
             await(withId(R.id.btnNewListing));
             await(withText(containsString("No listings in this group")));
